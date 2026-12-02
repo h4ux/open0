@@ -59,6 +59,7 @@ Either path may end in `refused {reason}`. `hostsTerminal` (in `authOK` and `pai
 | `videoFrame` 33 | host→client | `pts µs u64 · flags u8 (bit0 keyframe) · length-prefixed NAL units (4-byte)` |
 | `requestKeyframe` 34 | client→host | empty |
 | `quality` 35 | client→host | `{level: low\|balanced\|high}`, if `acceptsQuality`. High is the host's own settings; a client can only go below them |
+| `textFocus` 37 | host→client | `{typing}`, after a click: whether it landed in something to type in. Nothing else about the field. Not sent by sandboxed hosts |
 | `terminalData` 64 | both | raw bytes. Terminal sessions only |
 | `terminalResize` 65 | client→host | `{cols, rows}` |
 | `terminalReplay` 66 | host→client | earlier output, up to 256 KiB. Show it, but don't answer terminal queries in it |

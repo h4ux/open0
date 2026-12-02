@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.3.2
+
+- iPhone and iPad: the keyboard opens when you click something to type in on the Mac (Settings turns this off; needs the new Mac version from GitHub).
+- iPhone: held upright, the Mac's screen moves above the keyboard.
+- iPhone Duo: half folded, it works like a small laptop, with the Mac's screen above and a keyboard and trackpad below.
+
 ## 0.3.1 (iPhone and iPad)
 
 - iPhone and iPad: pinch or tap Zoom to enlarge the Mac's screen. The view follows the pointer, and three fingers move it.

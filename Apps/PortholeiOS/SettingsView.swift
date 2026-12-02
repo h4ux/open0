@@ -7,6 +7,9 @@ struct SettingsView: View {
     @ObservedObject private var push = PushModel.shared
     @ObservedObject private var premium = Premium.shared
     @State private var showPaywall = false
+    @AppStorage(SessionView.autoKeyboardKey) private var autoKeyboard = true
+    @AppStorage(SessionView.laptopKey) private var laptop = true
+    @AppStorage(SessionView.hingeKey) private var hasHinge = false
     @AppStorage(HomeView.listKey) private var asList = false
     @State private var usage = Usage.enabled
     @Environment(\.dismiss) private var dismiss
@@ -20,6 +23,14 @@ struct SettingsView: View {
                         Text("Cards").tag(false)
                         Text("List").tag(true)
                     }
+                }
+                Section {
+                    Toggle("Open keyboard for text fields", isOn: $autoKeyboard)
+                    if hasHinge { Toggle("Laptop layout when half folded", isOn: $laptop) }
+                } header: {
+                    Text("Screen")
+                } footer: {
+                    Text("The keyboard opens when you click something to type in on the Mac. Needs Porthole for Mac 0.3.2 or later from GitHub; the Mac App Store version can't tell.")
                 }
                 Section {
                     LockSettings()

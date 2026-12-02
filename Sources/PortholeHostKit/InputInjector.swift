@@ -30,6 +30,8 @@ public final class InputInjector {
     }
 
     /// Keeps events in order and lets a press last long enough for apps to notice.
+    /// A left click was sent here. Called on the input queue.
+    var onClick: ((CGPoint) -> Void)?
     private let queue = DispatchQueue(label: "porthole.input", qos: .userInteractive)
     private let holdMicros: UInt32 = 30_000
     private var pressedAt: [MouseButton: DispatchTime] = [:]
@@ -114,6 +116,7 @@ public final class InputInjector {
         e.setIntegerValueField(.mouseEventNumber, value: eventNumber)
         e.flags = flags
         e.post(tap: .cghidEventTap)
+        if button == .left, !down { onClick?(position) }
     }
 
     /// dy > 0: fingers moved down → reveal content above (natural scrolling).

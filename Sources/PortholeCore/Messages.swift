@@ -205,6 +205,12 @@ public struct Ping: Codable, Sendable {
     }
 }
 
+/// After a click from the client: whether it landed in something to type in.
+public struct TextFocusState: Codable, Sendable, Equatable {
+    public var typing: Bool
+    public init(typing: Bool) { self.typing = typing }
+}
+
 public enum MouseButton: String, Codable, Sendable {
     case left, right, middle
 }

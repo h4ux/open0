@@ -2,6 +2,7 @@
 // Full-screen session: the Mac's screen edge to edge, with a floating pill
 // that expands into controls and collapses out of the way.
 
+import GameController
 import PortholeCore
 import SwiftUI
 
@@ -16,10 +17,22 @@ struct SessionView: View {
     @State private var held: Set<UInt16> = []
     @State private var showTutorial = false
     @State private var zoom: CGFloat = 1
+    @State private var halfFolded = false
+    @State private var upright = true
+    /// Opened by a click on the Mac, so a click elsewhere closes it again.
+    @State private var keyboardWasAutomatic = false
+    static let autoKeyboardKey = "autoKeyboard", laptopKey = "laptopLayout", hingeKey = "hasHinge"
+    @AppStorage(autoKeyboardKey) private var autoKeyboard = true
+    @AppStorage(laptopKey) private var laptopAllowed = true
+    @AppStorage(hingeKey) private var hasHinge = false
+
+    /// Folded like a small laptop: the hinge runs across the screen.
+    private var laptop: Bool { halfFolded && upright && laptopAllowed }
 
     /// Touch where there is room (iPad, open iPhone Duo), trackpad otherwise.
     /// Follows folding and resizing until the user picks a mode.
     private var pointerMode: PointerMode {
+        if laptop { return .trackpad }
         if let chosen = model.chosenPointerMode { return chosen }
         return horizontalSizeClass == .regular && verticalSizeClass == .regular ? .direct : .trackpad
     }
@@ -27,13 +40,19 @@ struct SessionView: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color.black.ignoresSafeArea()
-            SurfaceRepresentable(model: model, mode: pointerMode, onZoom: { zoom = $0 }) { surface = $0 }
+            SurfaceRepresentable(model: model, mode: pointerMode, laptop: laptop, onZoom: { zoom = $0 }) { surface = $0 }
                 .ignoresSafeArea()
 
             overlayState
-            controls.padding(.top, 8)
-            if pointerMode == .trackpad, model.state == .connected, !keyboardShown {
-                VStack { Spacer(); clickBar.padding(.bottom, 12) }
+            if laptop {
+                laptopDeck
+            } else {
+                controls.padding(.top, 8)
+                if keyboardShown {
+                    VStack { Spacer(); keyRow.padding(6).background(.ultraThinMaterial) }
+                } else if pointerMode == .trackpad, model.state == .connected {
+                    VStack { Spacer(); clickBar.padding(.bottom, 12) }
+                }
             }
             if showTutorial {
                 TutorialView(mode: pointerMode) {
@@ -46,6 +65,13 @@ struct SessionView: View {
         .onChange(of: model.state) { _, state in
             if state == .connected, !TutorialStep.seen(pointerMode) { showTutorial = true }
         }
+        .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { upright = $0 }
+        .onHalfFold { half in
+            halfFolded = half == true
+            if half != nil { hasHinge = true }
+        }
+        .onChange(of: model.typing.count) { typingChanged(model.typing.on) }
+        .onChange(of: laptop) { _, on in if on, keyboardShown { setKeyboard(false) } }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .preferredColorScheme(.dark)
@@ -56,6 +82,38 @@ struct SessionView: View {
             try? await Task.sleep(for: .seconds(4))
             withAnimation(.snappy) { expanded = false }
         }
+    }
+
+    private var laptopDeck: some View {
+        GeometryReader { g in
+            VStack(spacing: 6) {
+                controls
+                if keyboardShown {
+                    keyRow.padding(6)
+                } else if model.state == .connected {
+                    LaptopDeck(held: held, tap: { key in
+                        surface?.tapKey(key)
+                        surface?.releaseModifiers()     // for one key, as on the iPhone's own keyboard
+                        held.removeAll()
+                    }, toggle: toggleHeld)
+                    // Only drawn: touches pass through to the session surface.
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.white.opacity(0.05))
+                        .strokeBorder(Color.white.opacity(0.14))
+                        .frame(maxWidth: 360)
+                        .padding(.vertical, 8)
+                        .padding(.bottom, g.safeAreaInsets.bottom)
+                        .allowsHitTesting(false)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.top, 6)
+            .frame(maxWidth: .infinity)
+            .frame(height: (g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom) / 2, alignment: .top)
+            .offset(y: (g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom) / 2 - g.safeAreaInsets.top)
+        }
+        .ignoresSafeArea(.keyboard)
+        .foregroundStyle(.white)
     }
 
     private var clickBar: some View {
@@ -178,19 +236,19 @@ struct SessionView: View {
                     }
                     .accessibilityLabel("Quality")
                 }
-                Picker("Pointer", selection: Binding(get: { pointerMode }, set: { model.chosenPointerMode = $0 })) {
+                if !laptop { Picker("Pointer", selection: Binding(get: { pointerMode }, set: { model.chosenPointerMode = $0 })) {
                     Image(systemName: "rectangle.and.hand.point.up.left").tag(PointerMode.trackpad)
                     Image(systemName: "hand.tap").tag(PointerMode.direct)
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 96)
+                .frame(width: 96) }
                 round("keyboard", active: keyboardShown) { toggleKeyboard() }
                 round("questionmark") { surface?.releaseModifiers(); held.removeAll(); showTutorial = true }
                 Spacer(minLength: 0)
                 round("chevron.up") { expanded = false }
                 round("xmark", tint: .red) { close() }
             }
-            if keyboardShown || !held.isEmpty {
+            if !keyboardShown, !laptop, !held.isEmpty {
                 keyRow.transition(.opacity)
             }
         }
@@ -247,7 +305,7 @@ struct SessionView: View {
 
     private func modifier(_ label: String, _ usage: UInt16) -> some View {
         Button {
-            if surface?.toggleModifier(usage) == true { held.insert(usage) } else { held.remove(usage) }
+            toggleHeld(usage)
         } label: {
             Text(label).font(.callout.weight(.bold))
                 .frame(minWidth: 40, minHeight: 32)
@@ -266,11 +324,30 @@ struct SessionView: View {
         .buttonStyle(.plain)
     }
 
+    private func toggleHeld(_ usage: UInt16) {
+        if surface?.toggleModifier(usage) == true { held.insert(usage) } else { held.remove(usage) }
+    }
+
     private func toggleKeyboard() {
+        keyboardWasAutomatic = false
+        setKeyboard(!keyboardShown)
+    }
+
+    private func setKeyboard(_ shown: Bool) {
         guard let surface else { return }
-        keyboardShown.toggle()
-        surface.softKeyboardVisible = keyboardShown
+        keyboardShown = shown
+        surface.softKeyboardVisible = shown
         if !surface.isFirstResponder { _ = surface.becomeFirstResponder() }
+    }
+
+    private func typingChanged(_ typing: Bool) {
+        guard autoKeyboard, !laptop, !showTutorial, GCKeyboard.coalesced == nil else { return }
+        if typing, !keyboardShown {
+            setKeyboard(true)
+            keyboardWasAutomatic = true
+        } else if !typing, keyboardShown, keyboardWasAutomatic {
+            setKeyboard(false)
+        }
     }
 
     private func close() {
@@ -284,6 +361,7 @@ struct SessionView: View {
 struct SurfaceRepresentable: UIViewRepresentable {
     @ObservedObject var model: SessionModel
     let mode: PointerMode
+    var laptop = false
     let onZoom: (CGFloat) -> Void
     let onCreate: (InputSurfaceView) -> Void
 
@@ -303,6 +381,7 @@ struct SurfaceRepresentable: UIViewRepresentable {
     }
 
     func updateUIView(_ view: InputSurfaceView, context: Context) {
+        view.laptop = laptop
         view.mode = mode
     }
 }

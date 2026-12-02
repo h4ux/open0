@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Says whether a click from the client landed in something to type in. Only that yes or no
+// leaves the Mac, never what the field is or holds. Needs Accessibility, so a sandboxed host can't.
+
+import AppKit
+import ApplicationServices
+import PortholeCore
+
+final class TextFocus: @unchecked Sendable {
+    static var available: Bool { !Sandbox.active && AXIsProcessTrusted() }
+
+    var onChange: (@Sendable (Bool) -> Void)?
+    private let queue = DispatchQueue(label: "porthole.textfocus", qos: .userInitiated)
+    private var generation = 0
+    private var last: AXUIElement?
+
+    struct Found: Equatable {
+        var role: String?
+        var editableWeb = false
+        var containsClick = false
+        var isNew = false
+    }
+
+    /// Nil = the click says nothing about typing.
+    static func typing(_ f: Found) -> Bool? {
+        let editable = ["AXTextField", "AXTextArea", "AXComboBox"].contains(f.role ?? "") || f.editableWeb
+        guard editable else { return false }
+        // A field can keep the focus while something else, such as a button, is clicked.
+        return f.containsClick || f.isNew ? true : nil
+    }
+
+    func clicked(at point: CGPoint) {
+        queue.async { [self] in
+            generation += 1
+            let mine = generation
+            // Apps move the focus a little after the click; windows and web pages take longer.
+            for delay in [0.15, 0.5] {
+                queue.asyncAfter(deadline: .now() + delay) { [self] in
+                    guard mine == generation else { return }
+                    if check(point) == true { generation += 1 }
+                }
+            }
+        }
+    }
+
+    func stop() { queue.async { self.generation += 1; self.onChange = nil } }
+
+    private func check(_ point: CGPoint) -> Bool? {
+        guard Self.available else { return nil }
+        let system = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(system, 0.4)
+        guard let element = Self.element(system, kAXFocusedUIElementAttribute) else {
+            // Electron apps describe their contents only once asked to.
+            if let app = NSWorkspace.shared.frontmostApplication {
+                let a = AXUIElementCreateApplication(app.processIdentifier)
+                AXUIElementSetMessagingTimeout(a, 0.4)
+                AXUIElementSetAttributeValue(a, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+            }
+            return nil
+        }
+        AXUIElementSetMessagingTimeout(element, 0.4)
+        var found = Found()
+        found.role = Self.value(element, kAXRoleAttribute) as? String
+        found.editableWeb = Self.element(element, "AXEditableAncestor") != nil
+        found.containsClick = Self.frame(element)?.insetBy(dx: -4, dy: -4).contains(point) ?? false
+        found.isNew = last.map { !CFEqual($0, element) } ?? false
+        last = element
+        let result = Self.typing(found)
+        if let result { onChange?(result) }
+        return result
+    }
+
+    private static func value(_ e: AXUIElement, _ name: String) -> CFTypeRef? {
+        var v: CFTypeRef?
+        return AXUIElementCopyAttributeValue(e, name as CFString, &v) == .success ? v : nil
+    }
+
+    private static func element(_ e: AXUIElement, _ name: String) -> AXUIElement? {
+        guard let v = value(e, name), CFGetTypeID(v) == AXUIElementGetTypeID() else { return nil }
+        return (v as! AXUIElement)
+    }
+
+    private static func frame(_ e: AXUIElement) -> CGRect? {
+        guard let p = value(e, kAXPositionAttribute), let s = value(e, kAXSizeAttribute),
+              CFGetTypeID(p) == AXValueGetTypeID(), CFGetTypeID(s) == AXValueGetTypeID() else { return nil }
+        var origin = CGPoint.zero, size = CGSize.zero
+        guard AXValueGetValue(p as! AXValue, .cgPoint, &origin), AXValueGetValue(s as! AXValue, .cgSize, &size) else { return nil }
+        return CGRect(origin: origin, size: size)
+    }
+}

@@ -57,6 +57,8 @@ final class SessionModel: ObservableObject {
             waiting.removeAll()
         }
     }
+    /// The Mac says the last click landed in something to type in, or didn't.
+    @Published private(set) var typing: (on: Bool, count: Int) = (false, 0)
     private var waiting: [TerminalEvent] = []
     private var lastPong = Date()
     private var terminalSize = TerminalSize(cols: 80, rows: 24)
@@ -214,6 +216,10 @@ final class SessionModel: ObservableObject {
                     case .terminalExit:
                         await MainActor.run { self?.state = .ended("The shell ended.") }
                         return
+                    case .textFocus:
+                        if let t = try? frame.decodeJSON(TextFocusState.self) {
+                            await MainActor.run { if let self { self.typing = (t.typing, self.typing.count + 1) } }
+                        }
                     case .pong:
                         if let p = try? frame.decodeJSON(Ping.self) {
                             let ms = Int((Ping.nowMicros() &- p.t) / 1000)

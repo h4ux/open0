@@ -35,6 +35,8 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
     private var lastPinchScale: CGFloat = 1
     private var pinchTouches = 0
     private var keyboardHeight: CGFloat = 0
+    /// Half folded: the picture stays in the upper half, and the lower half is the trackpad.
+    var laptop = false { didSet { if laptop != oldValue { setNeedsLayout() } } }
     private weak var pinchGesture: UIPinchGestureRecognizer?
     private weak var scrollGesture: UIPanGestureRecognizer?
     let renderer: VideoRenderer
@@ -79,11 +81,23 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
     }
 
     private func updateZoomSpace() {
-        zoom.view = bounds
         zoom.video = renderer.videoSize
         let s = safeAreaInsets
+        if laptop {
+            zoom.view = CGRect(x: bounds.minX, y: bounds.minY + s.top, width: bounds.width, height: max(bounds.height / 2 - s.top, 1))
+            zoom.covered = .zero
+            return
+        }
         // Room for the controls at the top and the click buttons or keyboard at the bottom.
-        zoom.covered = UIEdgeInsets(top: s.top + 48, left: s.left, bottom: max(s.bottom + 72, keyboardHeight), right: s.right)
+        let top = s.top + 48, keyboard = keyboardHeight + 56
+        if keyboardHeight > 0, bounds.height > bounds.width, bounds.height - top - keyboard > 100 {
+            // Upright: the whole picture moves above the keyboard.
+            zoom.view = CGRect(x: bounds.minX, y: bounds.minY + top, width: bounds.width, height: bounds.height - top - keyboard)
+            zoom.covered = UIEdgeInsets(top: 0, left: s.left, bottom: 0, right: s.right)
+        } else {
+            zoom.view = bounds
+            zoom.covered = UIEdgeInsets(top: top, left: s.left, bottom: max(s.bottom + 72, keyboardHeight > 0 ? keyboard : 0), right: s.right)
+        }
     }
 
     private func placePicture() {
@@ -100,8 +114,15 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
             let frame = convert(window.convert(end, from: window.screen.coordinateSpace), from: window)
             h = max(0, min(bounds.maxY - frame.minY, bounds.height))
         }
+        guard h != keyboardHeight else { return }
         keyboardHeight = h
-        setNeedsLayout()
+        let time = n.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
+        updateZoomSpace()
+        if let pointer { zoom.reveal(pointer) }
+        CATransaction.begin()
+        CATransaction.setAnimationDuration(time)
+        renderer.layer.frame = zoom.layerFrame
+        CATransaction.commit()
     }
 
     /// The rectangle the (aspect-fit) video occupies inside this view.
@@ -115,7 +136,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
     /// For the on-screen button: zooms toward the pointer, or the middle.
     func setZoom(_ scale: CGFloat) {
         updateZoomSpace()
-        let at = pointer.map(zoom.location) ?? CGPoint(x: bounds.midX, y: bounds.midY)
+        let at = pointer.map(zoom.location) ?? CGPoint(x: zoom.view.midX, y: zoom.view.midY)
         zoom.zoom(to: scale, from: at, to: at)
         if let pointer { zoom.reveal(pointer) }
         zoomChanged()

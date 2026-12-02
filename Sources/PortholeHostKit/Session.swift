@@ -45,6 +45,7 @@ final class Session: @unchecked Sendable {
     }
 
     private let injector = InputInjector()
+    private let textFocus = TextFocus()
     private var streamer: ScreenStreamer?
 
     init(channel: MessageChannel, info: SessionInfo, hostID: String, hostName: String, streamConfig: ScreenStreamer.Config,
@@ -137,6 +138,9 @@ final class Session: @unchecked Sendable {
         do {
             let display = try await ScreenStreamer.mainDisplay()
             injector.displayID = display.displayID
+            let channel = self.channel, textFocus = self.textFocus
+            textFocus.onChange = { channel.send(.textFocus, json: TextFocusState(typing: $0)) }
+            injector.onClick = { textFocus.clicked(at: $0) }
             var level = QualityLevel.high
             let first = makeStreamer(display, level)
             channel.send(.authOK, json: authOK(displays: [first.displayInfo]))
@@ -176,6 +180,7 @@ final class Session: @unchecked Sendable {
                 channel.send(.refused, json: Refused(reason: "Host error: \(error.localizedDescription)"))
             }
         }
+        textFocus.stop()
         injector.releaseEverything()
         await streamer?.stop()
     }
