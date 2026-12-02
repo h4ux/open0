@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: Apache-2.0
+// Turns client InputEvents into real macOS mouse/keyboard events (CGEvent).
+// Requires the Accessibility permission for the process (System Settings ›
+// Privacy & Security › Accessibility).
+
+import ApplicationServices
+import CoreGraphics
+import Foundation
+import PortholeCore
+
+public final class InputInjector {
+    var displayID: CGDirectDisplayID = CGMainDisplayID()
+
+    private let source = CGEventSource(stateID: .hidSystemState)
+    private var position: CGPoint = CGEvent(source: nil)?.location ?? .zero
+    private var buttonsDown: Set<MouseButton> = []
+    private var keysDown: Set<UInt16> = []          // mac virtual key codes
+    private var flags: CGEventFlags = []
+    private var scrollRemainder = CGPoint.zero
+
+    // CGEventField raw values (kCGScrollWheelEventScrollPhase / MomentumPhase).
+    private let scrollPhaseField = CGEventField(rawValue: 99)!
+    private let momentumPhaseField = CGEventField(rawValue: 123)!
+
+    public static func hasAccessibility(prompt: Bool) -> Bool {
+        let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+        return AXIsProcessTrustedWithOptions([key: prompt] as CFDictionary)
+    }
+
+    func handle(_ event: InputEvent) {
+        switch event {
+        case let .pointerMove(x, y):
+            let b = CGDisplayBounds(displayID)
+            position = CGPoint(x: b.minX + clamp01(x) * (b.width - 1), y: b.minY + clamp01(y) * (b.height - 1))
+            postMove()
+
+        case let .pointerDelta(dx, dy):
+            let current = CGEvent(source: nil)?.location ?? position
+            let b = CGDisplayBounds(displayID)
+            position = CGPoint(x: min(max(current.x + dx, b.minX), b.maxX - 1),
+                               y: min(max(current.y + dy, b.minY), b.maxY - 1))
+            postMove()
+
+        case let .button(button, down, clickCount):
+            postButton(button, down: down, clickCount: max(1, clickCount))
+
+        case let .scroll(dx, dy, phase):
+            postScroll(dx: dx, dy: dy, phase: phase)
+
+        case let .key(usage, down):
+            postKey(hidUsage: usage, down: down)
+
+        case let .text(text):
+            postText(text)
+
+        case .releaseAll:
+            releaseAll()
+        }
+    }
+
+    // MARK: Mouse
+
+    private func postMove() {
+        let type: CGEventType
+        let button: CGMouseButton
+        if buttonsDown.contains(.left) { type = .leftMouseDragged; button = .left }
+        else if buttonsDown.contains(.right) { type = .rightMouseDragged; button = .right }
+        else if buttonsDown.contains(.middle) { type = .otherMouseDragged; button = .center }
+        else { type = .mouseMoved; button = .left }
+        guard let e = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: position, mouseButton: button) else { return }
+        e.flags = flags
+        e.post(tap: .cghidEventTap)
+    }
+
+    private func postButton(_ button: MouseButton, down: Bool, clickCount: Int) {
+        let type: CGEventType
+        let cgButton: CGMouseButton
+        switch button {
+        case .left: type = down ? .leftMouseDown : .leftMouseUp; cgButton = .left
+        case .right: type = down ? .rightMouseDown : .rightMouseUp; cgButton = .right
+        case .middle: type = down ? .otherMouseDown : .otherMouseUp; cgButton = .center
+        }
+        if down { buttonsDown.insert(button) } else { buttonsDown.remove(button) }
+        guard let e = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: position, mouseButton: cgButton) else { return }
+        e.setIntegerValueField(.mouseEventClickState, value: Int64(clickCount))
+        e.flags = flags
+        e.post(tap: .cghidEventTap)
+    }
+
+    /// dy > 0: fingers moved down → reveal content above (natural scrolling).
+    private func postScroll(dx: Double, dy: Double, phase: ScrollPhase) {
+        let totalX = dx + scrollRemainder.x, totalY = dy + scrollRemainder.y
+        let ix = Int32(totalX.rounded(.towardZero)), iy = Int32(totalY.rounded(.towardZero))
+        scrollRemainder = CGPoint(x: totalX - Double(ix), y: totalY - Double(iy))
+        if phase == .ended { scrollRemainder = .zero }
+
+        guard let e = CGEvent(scrollWheelEvent2Source: source, units: .pixel, wheelCount: 2,
+                              wheel1: iy, wheel2: ix, wheel3: 0) else { return }
+        switch phase {
+        case .began: e.setIntegerValueField(scrollPhaseField, value: 1)
+        case .changed: e.setIntegerValueField(scrollPhaseField, value: 2)
+        case .ended: e.setIntegerValueField(scrollPhaseField, value: 4)
+        case .momentum: e.setIntegerValueField(momentumPhaseField, value: 2)
+        }
+        e.location = position
+        e.flags = flags
+        e.post(tap: .cghidEventTap)
+    }
+
+    // MARK: Keyboard
+
+    private func postKey(hidUsage: UInt16, down: Bool) {
+        guard let code = KeyMap.macKeyCode(forHIDUsage: hidUsage) else { return }
+
+        if KeyMap.isModifier(hidUsage: hidUsage) || code == 0x39 {
+            updateFlags(macCode: code, down: down)
+            guard let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else { return }
+            e.type = .flagsChanged
+            e.flags = flags
+            e.post(tap: .cghidEventTap)
+        } else {
+            guard let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else { return }
+            e.flags = flags
+            e.post(tap: .cghidEventTap)
+        }
+        if down { keysDown.insert(code) } else { keysDown.remove(code) }
+    }
+
+    private func updateFlags(macCode: UInt16, down: Bool) {
+        let flag: CGEventFlags
+        switch macCode {
+        case 0x37, 0x36: flag = .maskCommand
+        case 0x38, 0x3C: flag = .maskShift
+        case 0x3A, 0x3D: flag = .maskAlternate
+        case 0x3B, 0x3E: flag = .maskControl
+        case 0x39:
+            if down { flags.formSymmetricDifference(.maskAlphaShift) }   // Caps Lock toggles
+            return
+        default: return
+        }
+        if down { flags.insert(flag) } else { flags.remove(flag) }
+    }
+
+    private func postText(_ text: String) {
+        let units = Array(text.utf16)
+        var i = 0
+        while i < units.count {
+            let chunk = Array(units[i..<min(i + 20, units.count)])
+            for down in [true, false] {
+                guard let e = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: down) else { continue }
+                e.flags = []
+                chunk.withUnsafeBufferPointer { e.keyboardSetUnicodeString(stringLength: $0.count, unicodeString: $0.baseAddress) }
+                e.post(tap: .cghidEventTap)
+            }
+            i += 20
+        }
+    }
+
+    // MARK: Safety
+
+    /// Called on disconnect so nothing stays "stuck" down on the Mac.
+    func releaseAll() {
+        for code in keysDown {
+            CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: false)?.post(tap: .cghidEventTap)
+        }
+        keysDown.removeAll()
+        for button in buttonsDown {
+            postButton(button, down: false, clickCount: 1)
+        }
+        buttonsDown.removeAll()
+        flags = []
+    }
+
+    private func clamp01(_ v: Double) -> Double { min(max(v, 0), 1) }
+}

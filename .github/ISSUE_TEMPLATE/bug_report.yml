@@ -1,0 +1,27 @@
+name: Bug report
+description: Something doesn't work
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Remove hostnames, tailnet names, IPs, emails, pairing links and QR codes. Report vulnerabilities privately (see SECURITY.md)."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what did you expect }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes: { label: Porthole, macOS and iOS versions }
+  - type: dropdown
+    id: transport
+    attributes: { label: Transport, options: [Tailscale, Tailcat direct, Tailcat relay, Not sure] }
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed personal and network details
+          required: true

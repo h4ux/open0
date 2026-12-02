@@ -1,0 +1,268 @@
+// SPDX-License-Identifier: Apache-2.0
+// ScreenCaptureKit -> VideoToolbox HEVC (low latency, no B-frames) -> callbacks.
+//
+// Back-pressure: we never drop *encoded* frames (that would corrupt the P-frame
+// chain). Instead, when the network is behind (`shouldEncode` returns false),
+// we skip encoding the captured frame and re-encode the latest skipped frame
+// once the backlog clears, so the client always converges on the current screen.
+
+import CoreMedia
+import Foundation
+import PortholeCore
+import ScreenCaptureKit
+import VideoToolbox
+
+final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
+    struct Config {
+        var maxWidth = 3024
+        var fps = 60
+        var bitrate = 20_000_000
+    }
+
+    let display: SCDisplay
+    let width: Int
+    let height: Int
+    let config: Config
+
+    var onFormat: ((VideoFormat) -> Void)?
+    var onFrame: ((VideoFrame) -> Void)?
+    var shouldEncode: () -> Bool = { true }
+
+    private let queue = DispatchQueue(label: "porthole.capture", qos: .userInteractive)
+    private var stream: SCStream?
+    private var encoder: VTCompressionSession?
+    private var codec: VideoCodec = .hevc
+    private var lastFormat: VideoFormat?
+    private var forceKeyframe = true                    // queue-confined
+    private var skipped: (CVPixelBuffer, CMTime)?       // queue-confined
+    private var retryTimer: DispatchSourceTimer?
+
+    static func mainDisplay() async throws -> SCDisplay {
+        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+        let mainID = CGMainDisplayID()
+        guard let display = content.displays.first(where: { $0.displayID == mainID }) ?? content.displays.first else {
+            throw WireError.unexpected("no display to capture")
+        }
+        return display
+    }
+
+    init(display: SCDisplay, config: Config) {
+        self.display = display
+        self.config = config
+        // Native pixel size (Retina), scaled down to maxWidth, kept even for the encoder.
+        var w = display.width * 2, h = display.height * 2
+        if let mode = CGDisplayCopyDisplayMode(display.displayID) {
+            w = mode.pixelWidth
+            h = mode.pixelHeight
+        }
+        if w > config.maxWidth {
+            h = Int(Double(h) * Double(config.maxWidth) / Double(w))
+            w = config.maxWidth
+        }
+        self.width = w & ~1
+        self.height = h & ~1
+        super.init()
+    }
+
+    var displayInfo: DisplayInfo {
+        DisplayInfo(id: display.displayID, name: "Display \(display.displayID)", pixelWidth: width, pixelHeight: height)
+    }
+
+    // MARK: Lifecycle
+
+    func start() async throws {
+        try makeEncoder()
+
+        let filter = SCContentFilter(display: display, excludingApplications: [], exceptingWindows: [])
+        let cfg = SCStreamConfiguration()
+        cfg.width = width
+        cfg.height = height
+        cfg.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(config.fps))
+        cfg.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+        cfg.showsCursor = true
+        cfg.queueDepth = 5
+
+        let s = SCStream(filter: filter, configuration: cfg, delegate: self)
+        try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
+        try await s.startCapture()
+        stream = s
+
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + .milliseconds(100), repeating: .milliseconds(100))
+        timer.setEventHandler { [weak self] in self?.retrySkipped() }
+        timer.resume()
+        retryTimer = timer
+        hostLog("Capturing display \(display.displayID) at \(width)x\(height) @\(config.fps)fps, \(codec), \(config.bitrate / 1_000_000) Mbps")
+    }
+
+    func stop() async {
+        retryTimer?.cancel()
+        retryTimer = nil
+        if let s = stream { try? await s.stopCapture() }
+        stream = nil
+        queue.sync {
+            if let e = encoder {
+                VTCompressionSessionCompleteFrames(e, untilPresentationTimeStamp: .invalid)
+                VTCompressionSessionInvalidate(e)
+            }
+            encoder = nil
+            skipped = nil
+        }
+    }
+
+    func requestKeyframe() {
+        queue.async { self.forceKeyframe = true }
+    }
+
+    // MARK: Capture
+
+    func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard type == .screen, sampleBuffer.isValid else { return }
+        // Only `.complete` frames carry new pixels; `.idle` means nothing changed.
+        guard let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]],
+              let rawStatus = attachments.first?[.status] as? Int,
+              SCFrameStatus(rawValue: rawStatus) == .complete,
+              let pixelBuffer = sampleBuffer.imageBuffer
+        else { return }
+
+        let pts = sampleBuffer.presentationTimeStamp
+        if shouldEncode() {
+            skipped = nil
+            encode(pixelBuffer, pts: pts)
+        } else {
+            skipped = (pixelBuffer, pts)
+        }
+    }
+
+    func stream(_ stream: SCStream, didStopWithError error: Error) {
+        hostLog("!! Screen capture stopped: \(error.localizedDescription)")
+    }
+
+    private func retrySkipped() {
+        guard let pending = skipped, shouldEncode() else { return }
+        let pb = pending.0
+        skipped = nil
+        // Use "now" as the timestamp so it stays monotonic after the skip.
+        encode(pb, pts: CMClockGetTime(CMClockGetHostTimeClock()))
+    }
+
+    // MARK: Encoding
+
+    private func makeEncoder() throws {
+        var session: VTCompressionSession?
+        var chosen: VideoCodec = .hevc
+        var status: OSStatus = -1
+
+        let attempts: [(CMVideoCodecType, VideoCodec, Bool)] = [
+            (kCMVideoCodecType_HEVC, .hevc, true),   // low-latency rate control
+            (kCMVideoCodecType_HEVC, .hevc, false),
+            (kCMVideoCodecType_H264, .h264, true),
+            (kCMVideoCodecType_H264, .h264, false),
+        ]
+        for (type, c, lowLatency) in attempts {
+            let spec: CFDictionary? = lowLatency
+                ? [kVTVideoEncoderSpecification_EnableLowLatencyRateControl: true] as [CFString: Any] as CFDictionary
+                : nil
+            status = VTCompressionSessionCreate(
+                allocator: nil, width: Int32(width), height: Int32(height), codecType: type,
+                encoderSpecification: spec, imageBufferAttributes: nil, compressedDataAllocator: nil,
+                outputCallback: nil, refcon: nil, compressionSessionOut: &session)
+            if status == noErr, session != nil { chosen = c; break }
+        }
+        guard status == noErr, let s = session else { throw WireError.unexpected("VTCompressionSessionCreate failed: \(status)") }
+
+        func set(_ key: CFString, _ value: CFTypeRef) {
+            let st = VTSessionSetProperty(s, key: key, value: value)
+            if st != noErr { hostLog("   (encoder property \(key) not supported: \(st))") }
+        }
+        set(kVTCompressionPropertyKey_RealTime, kCFBooleanTrue)
+        set(kVTCompressionPropertyKey_AllowFrameReordering, kCFBooleanFalse)
+        set(kVTCompressionPropertyKey_ProfileLevel,
+            chosen == .hevc ? kVTProfileLevel_HEVC_Main_AutoLevel : kVTProfileLevel_H264_High_AutoLevel)
+        set(kVTCompressionPropertyKey_AverageBitRate, NSNumber(value: config.bitrate))
+        set(kVTCompressionPropertyKey_ExpectedFrameRate, NSNumber(value: config.fps))
+        set(kVTCompressionPropertyKey_MaxKeyFrameInterval, NSNumber(value: config.fps * 10))
+        set(kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration, NSNumber(value: 10))
+        // Cap bursts at ~1.5x the average over one second.
+        let limits = [NSNumber(value: Int(Double(config.bitrate) * 1.5 / 8)), NSNumber(value: 1)] as CFArray
+        set(kVTCompressionPropertyKey_DataRateLimits, limits)
+        VTCompressionSessionPrepareToEncodeFrames(s)
+
+        encoder = s
+        codec = chosen
+    }
+
+    private func encode(_ pixelBuffer: CVPixelBuffer, pts: CMTime) {
+        guard let encoder else { return }
+        var props: CFDictionary?
+        if forceKeyframe {
+            props = [kVTEncodeFrameOptionKey_ForceKeyFrame: true] as [CFString: Any] as CFDictionary
+            forceKeyframe = false
+        }
+        VTCompressionSessionEncodeFrame(encoder, imageBuffer: pixelBuffer, presentationTimeStamp: pts,
+                                        duration: .invalid, frameProperties: props, infoFlagsOut: nil) { [weak self] status, _, sample in
+            guard let self, status == noErr, let sample else { return }
+            self.handleEncoded(sample)
+        }
+    }
+
+    private func handleEncoded(_ sample: CMSampleBuffer) {
+        let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false) as? [[CFString: Any]]
+        let notSync = attachments?.first?[kCMSampleAttachmentKey_NotSync] as? Bool ?? false
+        let isKeyframe = !notSync
+
+        if isKeyframe, let fd = sample.formatDescription {
+            let format = VideoFormat(codec: codec, width: width, height: height, parameterSets: parameterSets(fd))
+            if format != lastFormat {
+                lastFormat = format
+                onFormat?(format)
+            }
+        }
+
+        guard let block = sample.dataBuffer else { return }
+        let length = CMBlockBufferGetDataLength(block)
+        var data = Data(count: length)
+        let st = data.withUnsafeMutableBytes { buf in
+            CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: length, destination: buf.baseAddress!)
+        }
+        guard st == kCMBlockBufferNoErr else { return }
+
+        let seconds = CMTimeGetSeconds(sample.presentationTimeStamp)
+        let micros = seconds.isFinite ? UInt64(max(0, seconds) * 1_000_000) : 0
+        onFrame?(VideoFrame(ptsMicros: micros, isKeyframe: isKeyframe, sample: data))
+    }
+
+    private func parameterSets(_ fd: CMFormatDescription) -> [Data] {
+        var count = 0
+        var sets: [Data] = []
+        switch codec {
+        case .hevc:
+            CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(fd, parameterSetIndex: 0, parameterSetPointerOut: nil,
+                                                               parameterSetSizeOut: nil, parameterSetCountOut: &count,
+                                                               nalUnitHeaderLengthOut: nil)
+            for i in 0..<count {
+                var ptr: UnsafePointer<UInt8>?
+                var size = 0
+                if CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(fd, parameterSetIndex: i, parameterSetPointerOut: &ptr,
+                                                                      parameterSetSizeOut: &size, parameterSetCountOut: nil,
+                                                                      nalUnitHeaderLengthOut: nil) == noErr, let ptr {
+                    sets.append(Data(bytes: ptr, count: size))
+                }
+            }
+        case .h264:
+            CMVideoFormatDescriptionGetH264ParameterSetAtIndex(fd, parameterSetIndex: 0, parameterSetPointerOut: nil,
+                                                               parameterSetSizeOut: nil, parameterSetCountOut: &count,
+                                                               nalUnitHeaderLengthOut: nil)
+            for i in 0..<count {
+                var ptr: UnsafePointer<UInt8>?
+                var size = 0
+                if CMVideoFormatDescriptionGetH264ParameterSetAtIndex(fd, parameterSetIndex: i, parameterSetPointerOut: &ptr,
+                                                                      parameterSetSizeOut: &size, parameterSetCountOut: nil,
+                                                                      nalUnitHeaderLengthOut: nil) == noErr, let ptr {
+                    sets.append(Data(bytes: ptr, count: size))
+                }
+            }
+        }
+        return sets
+    }
+}

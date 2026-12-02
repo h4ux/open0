@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: Apache-2.0
+# iPhone/iPad app. Nothing personal lives here: set PORTHOLE_ASC_KEY_JSON in
+# fastlane/.env (gitignored) to a key JSON {"key_id","issuer_id","key"} kept outside
+# this repository, with AuthKey_<key_id>.p8 beside it. The team comes from Apps/Local.xcconfig.
+#
+#   fastlane ios register   Register the bundle ID
+#   fastlane ios archive    Build and sign only
+#   fastlane ios beta       Build, sign and upload to TestFlight (never submits for review)
+default_platform(:ios)
+BUNDLE_ID = "app.porthole.ios"
+
+platform :ios do
+  def key_path = File.expand_path(ENV.fetch("PORTHOLE_ASC_KEY_JSON"))
+
+  def connect_key
+    k = JSON.parse(File.read(key_path))
+    app_store_connect_api_key(key_id: k["key_id"], issuer_id: k["issuer_id"], key_content: k["key"])
+  end
+
+  def team = File.read("../Apps/Local.xcconfig")[/DEVELOPMENT_TEAM\s*=\s*(\w+)/, 1]
+
+  desc "Register the bundle ID"
+  lane :register do
+    connect_key
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY])
+    if Spaceship::ConnectAPI::BundleId.find(BUNDLE_ID)
+      UI.success("Bundle ID already registered")
+    else
+      Spaceship::ConnectAPI::BundleId.create(name: "Porthole", platform: "IOS", identifier: BUNDLE_ID)
+      UI.success("Bundle ID registered")
+    end
+  end
+
+  desc "Build and sign"
+  lane :archive do
+    key = connect_key
+    Dir.chdir("../Apps") { sh("xcodegen", "generate", "--quiet") }
+    signing = File.expand_path("~/.config/porthole/signing")
+    FileUtils.mkdir_p(signing, mode: 0o700)
+    get_certificates(api_key: key, team_id: team, output_path: signing)
+    profile = get_provisioning_profile(api_key: key, app_identifier: BUNDLE_ID, team_id: team, output_path: signing,
+                                       filename: "Porthole_AppStore.mobileprovision")
+    p8 = File.join(File.dirname(key_path), "AuthKey_#{key[:key_id]}.p8")
+    build_app(project: "Apps/Porthole.xcodeproj", scheme: "PortholeiOS", destination: "generic/platform=iOS",
+              export_method: "app-store", output_directory: ".build/ios", buildlog_path: ".build/ios",
+              archive_path: ".build/ios/Porthole.xcarchive",
+              xcargs: "-allowProvisioningUpdates -authenticationKeyPath #{p8} -authenticationKeyID #{key[:key_id]} " \
+                      "-authenticationKeyIssuerID #{key[:issuer_id]} CURRENT_PROJECT_VERSION=#{Time.now.utc.strftime('%Y%m%d%H%M')}",
+              export_options: { signingStyle: "manual", signingCertificate: "Apple Distribution",
+                                manageAppVersionAndBuildNumber: false, provisioningProfiles: { BUNDLE_ID => profile } })
+    # Never ship a binary that contains the builder's home path.
+    app = File.expand_path("../.build/ios/Porthole.xcarchive/Products/Applications/Porthole.app")
+    leaky = Dir.glob("#{app}/**/*").select { |f| File.file?(f) && File.binread(f).include?(Dir.home) }
+    UI.user_error!("Home path found in: #{leaky.map { |f| File.basename(f) }.join(', ')}") unless leaky.empty?
+  end
+
+  desc "Upload to TestFlight"
+  lane :beta do
+    archive
+    upload_to_testflight(api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY], app_identifier: BUNDLE_ID,
+                         skip_waiting_for_build_processing: true)
+  end
+end

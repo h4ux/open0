@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: Apache-2.0
+// Signing is personal: put your `DEVELOPMENT_TEAM` in Local.xcconfig (gitignored).
+#include? "Local.xcconfig"

@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// Wire framing. Every message on a Porthole stream is:
+//
+//   +----------------+--------+-------------------+
+//   | length (u32 BE)| type u8| payload (length-1)|
+//   +----------------+--------+-------------------+
+//
+// `length` counts the type byte plus the payload. Control messages carry JSON
+// payloads; video carries a compact binary payload (see Video.swift).
+
+import Foundation
+
+public let portholeProtocolVersion = 1
+
+public enum MessageType: UInt8, Sendable {
+    // Handshake
+    case hello = 1          // client -> host   JSON Hello
+    case challenge = 2      // host   -> client JSON Challenge
+    case auth = 3           // client -> host   JSON Auth
+    case authOK = 4         // host   -> client JSON AuthOK
+    case pairRequest = 5    // client -> host   JSON PairRequest
+    case pairResponse = 6   // host   -> client JSON PairResponse
+    case refused = 7        // host   -> client JSON Refused (then close)
+
+    // Session
+    case ping = 16          // either way, JSON Ping
+    case pong = 17          // reply,      JSON Ping (echoed)
+    case videoFormat = 32   // host -> client, binary VideoFormat
+    case videoFrame = 33    // host -> client, binary VideoFrame
+    case requestKeyframe = 34 // client -> host, empty
+    case input = 48         // client -> host, JSON InputEvent
+}
+
+public struct Frame: Sendable {
+    public let type: MessageType
+    public let payload: Data
+
+    public init(type: MessageType, payload: Data = Data()) {
+        self.type = type
+        self.payload = payload
+    }
+
+    public func decodeJSON<T: Decodable>(_ type: T.Type) throws -> T {
+        try JSONDecoder().decode(T.self, from: payload)
+    }
+}
+
+public enum WireError: Error, Equatable {
+    case frameTooLarge(Int)
+    case emptyFrame
+    case unknownType(UInt8)
+    case closed
+    case unexpected(String)
+}
+
+public enum Wire {
+    /// Upper bound for one frame (a 4K keyframe is well under this).
+    public static let maxFrameLength = 16 * 1024 * 1024
+
+    public static func encode(_ type: MessageType, _ payload: Data = Data()) -> Data {
+        let length = UInt32(payload.count + 1)
+        var out = Data(capacity: 5 + payload.count)
+        out.append(UInt8(truncatingIfNeeded: length >> 24))
+        out.append(UInt8(truncatingIfNeeded: length >> 16))
+        out.append(UInt8(truncatingIfNeeded: length >> 8))
+        out.append(UInt8(truncatingIfNeeded: length))
+        out.append(type.rawValue)
+        out.append(payload)
+        return out
+    }
+
+    public static func encodeJSON<T: Encodable>(_ type: MessageType, _ value: T) throws -> Data {
+        encode(type, try JSONEncoder().encode(value))
+    }
+}
+
+/// Incremental decoder: append bytes as they arrive, pull complete frames out.
+public struct FrameDecoder: Sendable {
+    private var buffer: [UInt8] = []
+    private var readIndex = 0
+
+    public init() {}
+
+    public mutating func append(_ data: Data) {
+        buffer.append(contentsOf: data)
+    }
+
+    /// Returns the next complete frame, or nil if more bytes are needed.
+    public mutating func next() throws -> Frame? {
+        let available = buffer.count - readIndex
+        guard available >= 4 else { compact(); return nil }
+        let length = Int(buffer[readIndex]) << 24 | Int(buffer[readIndex + 1]) << 16
+            | Int(buffer[readIndex + 2]) << 8 | Int(buffer[readIndex + 3])
+        guard length >= 1 else { throw WireError.emptyFrame }
+        guard length <= Wire.maxFrameLength else { throw WireError.frameTooLarge(length) }
+        guard available >= 4 + length else { compact(); return nil }
+
+        let typeByte = buffer[readIndex + 4]
+        let payloadStart = readIndex + 5
+        let payloadEnd = readIndex + 4 + length
+        let payload = Data(buffer[payloadStart..<payloadEnd])
+        readIndex = payloadEnd
+        guard let type = MessageType(rawValue: typeByte) else {
+            // Unknown types are skipped so newer peers can add messages.
+            return try next()
+        }
+        return Frame(type: type, payload: payload)
+    }
+
+    private mutating func compact() {
+        if readIndex > 0 {
+            buffer.removeFirst(readIndex)
+            readIndex = 0
+        }
+    }
+}

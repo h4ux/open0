@@ -1,0 +1,154 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import PortholeHostKit
+import SwiftUI
+
+struct SettingsView: View {
+    var body: some View {
+        TabView {
+            GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }
+            AccessSettings().tabItem { Label("Access", systemImage: "lock.shield") }
+            QualitySettings().tabItem { Label("Quality", systemImage: "sparkles.tv") }
+        }
+        .frame(width: 500)
+    }
+}
+
+private struct GeneralSettings: View {
+    @EnvironmentObject var model: HostModel
+    @State private var portText = ""
+
+    private func applyPort() {
+        guard let p = Int(portText), (1024...65535).contains(p) else { return }
+        model.update { $0.port = UInt16(p) }
+    }
+
+    var body: some View {
+        Form {
+            Picker("Connect using", selection: binding(\.mode)) {
+                Text("Automatic").tag(HostSettings.Mode.auto)
+                Text("Tailscale only").tag(HostSettings.Mode.tailscale)
+                Text("Tailcat only").tag(HostSettings.Mode.tailcat)
+                Text("Both").tag(HostSettings.Mode.both)
+            }
+            Text(modeHelp).font(.caption).foregroundStyle(.secondary)
+
+            Toggle("Open Porthole at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
+
+            LabeledContent("Port") {
+                HStack {
+                    TextField("7300", text: $portText)
+                        .frame(width: 80)
+                        .onSubmit(applyPort)
+                    if UInt16(portText) != model.settings.port {
+                        Button("Apply", action: applyPort).controlSize(.small)
+                            .disabled(!(1024...65535).contains(Int(portText) ?? 0))
+                    }
+                }
+            }
+            if let ts = model.snapshot?.tailscale {
+                LabeledContent("Tailscale") { Text(ts.summary).foregroundStyle(.secondary) }
+            }
+        }
+        .formStyle(.grouped)
+        .onAppear { portText = String(model.settings.port) }
+    }
+
+    private var modeHelp: String {
+        switch model.settings.mode {
+        case .auto: return "Uses Tailscale when it's running on this Mac. Otherwise uses the built-in Tailcat."
+        case .tailscale: return "Only devices on your tailnet that your ACL allows."
+        case .tailcat: return "Only devices paired with a QR code. No Tailscale account needed."
+        case .both: return "Tailnet devices (ACL) and paired Tailcat devices."
+        }
+    }
+
+    private func binding<T>(_ key: WritableKeyPath<HostSettings, T>) -> Binding<T> {
+        Binding(get: { model.settings[keyPath: key] }, set: { v in model.update { $0[keyPath: key] = v } })
+    }
+}
+
+private struct AccessSettings: View {
+    @EnvironmentObject var model: HostModel
+    @State private var copied = false
+
+    var body: some View {
+        Form {
+            Section("Tailcat (paired devices)") {
+                Picker("Remove devices not used for", selection: binding(\.autoRevokeDays)) {
+                    Text("7 days").tag(7)
+                    Text("14 days").tag(14)
+                    Text("30 days").tag(30)
+                    Text("60 days").tag(60)
+                    Text("90 days").tag(90)
+                    Text("Never").tag(0)
+                }
+                Text("A device stays trusted as long as you keep using it. After this long without use, it's removed and has to scan a new code.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section("Tailscale") {
+                Text("Your tailnet ACL decides which devices can reach Porthole on port \(String(model.settings.port)). Tailscale's default policy allows all your own devices.")
+                    .font(.callout)
+                Toggle("Also require my own Tailscale user", isOn: binding(\.onlyMyTailnetUser))
+                Text("Turn this on if your tailnet is shared, so only devices signed in as \(model.snapshot?.tailscale.loginName ?? "you") can connect.")
+                    .font(.caption).foregroundStyle(.secondary)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("To restrict access in your tailnet policy, add this grant:").font(.caption)
+                    Text(model.aclSnippet)
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                        .padding(8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 6))
+                    HStack {
+                        Button(copied ? "Copied" : "Copy") { model.copy(model.aclSnippet); copied = true }
+                        Button("Open Access Controls") { model.open("https://login.tailscale.com/admin/acls") }
+                    }
+                    .controlSize(.small)
+                }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func binding<T>(_ key: WritableKeyPath<HostSettings, T>) -> Binding<T> {
+        Binding(get: { model.settings[keyPath: key] }, set: { v in model.update { $0[keyPath: key] = v } })
+    }
+}
+
+private struct QualitySettings: View {
+    @EnvironmentObject var model: HostModel
+
+    var body: some View {
+        Form {
+            LabeledContent("Bitrate") {
+                HStack {
+                    Slider(value: Binding(get: { Double(model.settings.bitrateMbps) },
+                                          set: { v in model.update { $0.bitrateMbps = Int(v) } }),
+                           in: 5...60, step: 5)
+                    Text("\(model.settings.bitrateMbps) Mbps").monospacedDigit().frame(width: 70, alignment: .trailing)
+                }
+            }
+            Picker("Frame rate", selection: binding(\.fps)) {
+                Text("30 fps").tag(30)
+                Text("60 fps").tag(60)
+            }
+            .pickerStyle(.segmented)
+            Picker("Max resolution", selection: binding(\.maxWidth)) {
+                Text("1920 px wide").tag(1920)
+                Text("2560 px wide").tag(2560)
+                Text("3024 px wide").tag(3024)
+                Text("Native").tag(8192)
+            }
+            Text("Lower these on slow or relayed connections. Changes apply to the next connection.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .formStyle(.grouped)
+    }
+
+    private func binding<T>(_ key: WritableKeyPath<HostSettings, T>) -> Binding<T> {
+        Binding(get: { model.settings[keyPath: key] }, set: { v in model.update { $0[keyPath: key] = v } })
+    }
+}

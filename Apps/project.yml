@@ -1,0 +1,97 @@
+# XcodeGen spec for both apps: `brew install xcodegen && xcodegen generate`
+# (scripts/bootstrap.sh does this) → Apps/Porthole.xcodeproj
+name: Porthole
+options:
+  bundleIdPrefix: app.porthole
+  createIntermediateGroups: true
+packages:
+  Porthole:
+    path: ..
+configFiles:
+  Debug: Shared.xcconfig     # signing team comes from the gitignored Local.xcconfig
+  Release: Shared.xcconfig
+settings:
+  base:
+    # Keep the builder's home path out of shipped binaries.
+    OTHER_SWIFT_FLAGS: "$(inherited) -file-prefix-map $(SRCROOT)/..=."
+targets:
+  # iPhone + iPad app (the paid App Store app; source is open)
+  PortholeiOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - PortholeiOS
+    dependencies:
+      - package: Porthole
+        product: PortholeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.porthole.ios
+        PRODUCT_NAME: Porthole
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CURRENT_PROJECT_VERSION: "2"     # fastlane sets a new one per upload
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: PortholeiOS/Info.plist
+      properties:
+        CFBundleDisplayName: Porthole
+        CFBundleShortVersionString: "0.2.0"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        NSCameraUsageDescription: Scan the pairing code shown on your Mac.
+        NSLocalNetworkUsageDescription: Porthole connects directly to your Macs for the lowest latency.
+        CFBundleURLTypes:
+          - CFBundleURLName: app.porthole.pair
+            CFBundleURLSchemes: [porthole]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+
+  # Mac menu bar app (free, open source, distributed outside the Mac App Store:
+  # it needs Accessibility + Screen Recording and runs the tailscale CLI)
+  PortholeMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - PortholeMac
+    dependencies:
+      - package: Porthole
+        product: PortholeHostKit
+      - package: Porthole
+        product: PortholeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.porthole.mac
+        PRODUCT_NAME: Porthole
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+    info:
+      path: PortholeMac/Info.plist
+      properties:
+        CFBundleDisplayName: Porthole
+        CFBundleShortVersionString: "0.2.0"
+        CFBundleVersion: "2"
+        LSUIElement: true                 # menu bar only, no Dock icon
+        LSMinimumSystemVersion: "14.0"
+        NSHumanReadableCopyright: "Porthole contributors · Apache-2.0"
+schemes:                              # shared, so fastlane and CI can see them
+  PortholeiOS:
+    build: { targets: { PortholeiOS: all } }
+    run: { config: Debug }
+    archive: { config: Release }
+  PortholeMac:
+    build: { targets: { PortholeMac: all } }
+    run: { config: Debug }
+    archive: { config: Release }

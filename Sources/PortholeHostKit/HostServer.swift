@@ -1,0 +1,531 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Mac host engine: listeners, access rules, pairing, revocation, sessions.
+//
+// Access rules
+//  • Tailscale: the tailnet ACL is the gate. Any peer the ACL lets reach this
+//    port may connect; no pairing. We bind only to the tailnet IP, reject
+//    non-tailnet peers, and look up who they are (WhoIs) to show and log it.
+//    Optional: only this Mac's own Tailscale user (`onlyMyTailnetUser`).
+//  • Tailcat: scan a QR/link once. The device's WireGuard key joins the Tailcat
+//    allowlist and it gets a secret for the HMAC challenge. It stays trusted
+//    while it's used; after `autoRevokeDays` without use it is revoked.
+//    Revoking = delete the record + restart the Tailcat listener (same key and
+//    region, so the address is unchanged) to drop it from the allowlist.
+
+import Foundation
+import Network
+import PortholeCore
+import TailcatKit
+
+public enum HostEvent: Sendable {
+    case stateChanged
+    case pairingOpened(PairingInfo)
+    case pairingClosed
+    case paired(String)
+    case revoked(name: String, reason: String)
+    case sessionStarted(SessionInfo)
+    case sessionEnded(SessionInfo)
+    case refused(String)
+    case error(String)
+}
+
+public struct PairingInfo: Sendable, Equatable {
+    public enum Kind: Sendable { case tailcat, tailscale }
+    public var kind: Kind
+    public var url: String
+    /// Tailcat pairing links expire; Tailscale links contain no secret and don't.
+    public var expires: Date?
+}
+
+public struct HostSnapshot: Sendable {
+    public var hostName: String
+    public var settings: HostSettings
+    public var tailscale: TailscaleStatus
+    public var tailscaleActive: Bool
+    public var tailscaleEndpoint: String?
+    public var tailcatActive: Bool
+    public var devices: [PairedDevice]
+    public var session: SessionInfo?
+    public var pairing: PairingInfo?
+    public var running: Bool
+}
+
+public final class HostServer: @unchecked Sendable {
+    public var onEvent: (@Sendable (HostEvent) -> Void)?
+    public let hostName: String
+
+    private let store: HostStore
+    private let lock = NSLock()
+    private var tailscale = TailscaleStatus.unknown
+    private var useTailscale = false
+    private var useTailcat = false
+    private var running = false
+    private var tailcatServer: TailcatServer?
+    private var tailcatAddress: TailcatAddress?
+    private var restartingTailcat = false
+    private var nwListener: NWListener?
+    private var pairing: PairingWindow?
+    private var activeSession: Session?
+    private var sweepTask: Task<Void, Never>?
+
+    private struct PairingWindow {
+        let id = UUID()
+        let token: Data
+        let expires: Date
+        let server: TailcatServer
+        let info: PairingInfo
+    }
+
+    public static let pairingLifetime: TimeInterval = 300
+
+    public init() throws {
+        store = try HostStore()
+        hostName = Host.current().localizedName ?? "Mac"
+    }
+
+    public var settings: HostSettings { store.snapshot.settings }
+
+    public func snapshot() -> HostSnapshot {
+        let state = store.snapshot
+        lock.lock(); defer { lock.unlock() }
+        return HostSnapshot(hostName: hostName, settings: state.settings, tailscale: tailscale,
+                            tailscaleActive: useTailscale, tailscaleEndpoint: endpointLocked,
+                            tailcatActive: useTailcat && tailcatServer != nil, devices: state.devices,
+                            session: activeSession?.info, pairing: pairing?.info, running: running)
+    }
+
+    private var endpointLocked: String? {
+        guard useTailscale, let ip = tailscale.ipv4 else { return nil }
+        return "\(ip):\(store.snapshot.settings.port)"
+    }
+
+    private var tailscaleEndpoint: String? {
+        lock.lock(); defer { lock.unlock() }
+        return endpointLocked
+    }
+
+    private func emit(_ e: HostEvent) { onEvent?(e) }
+
+    // MARK: Lifecycle
+
+    public func start() async throws {
+        let ts = TailscaleDetector.detect()
+        let settings = store.snapshot.settings
+        let tsUp = ts.running && ts.ipv4 != nil
+        var wantTailscale = false, wantTailcat = false
+        switch settings.mode {
+        case .auto: wantTailscale = tsUp; wantTailcat = !tsUp
+        case .tailscale:
+            guard tsUp else { throw WireError.unexpected("Tailscale isn't running on this Mac. \(ts.summary).") }
+            wantTailscale = true
+        case .tailcat: wantTailcat = true
+        case .both: wantTailscale = tsUp; wantTailcat = true
+        }
+        lock.lock()
+        tailscale = ts
+        useTailscale = wantTailscale
+        useTailcat = wantTailcat
+        lock.unlock()
+
+        if wantTailscale { try startTailscale(ip: ts.ipv4!, port: settings.port) }
+        if wantTailcat { try await startTailcat() }
+
+        lock.lock(); running = true; lock.unlock()
+        await sweepExpired()
+        sweepTask?.cancel()
+        sweepTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3600))
+                await self?.sweepExpired()
+            }
+        }
+        emit(.stateChanged)
+    }
+
+    public func stop() async {
+        sweepTask?.cancel()
+        await cancelPairing()
+        lock.lock()
+        let listener = nwListener, server = tailcatServer, session = activeSession
+        nwListener = nil
+        tailcatServer = nil
+        tailcatAddress = nil
+        restartingTailcat = true
+        running = false
+        lock.unlock()
+        session?.stop()
+        listener?.cancel()
+        await server?.close()
+        lock.lock(); restartingTailcat = false; lock.unlock()
+        emit(.stateChanged)
+    }
+
+    public func restart() async throws {
+        await stop()
+        try await start()
+    }
+
+    /// Saves settings; restarts listeners if the transport or port changed.
+    public func updateSettings(_ new: HostSettings) async throws {
+        let old = store.snapshot.settings
+        guard new != old else { return }
+        store.update { $0.settings = new }
+        lock.lock(); let isRunning = running; lock.unlock()
+        guard isRunning else { return }          // applied on start()
+        if new.mode != old.mode || new.port != old.port {
+            try await restart()
+        } else {
+            if new.autoRevokeDays != old.autoRevokeDays { await sweepExpired() }
+            emit(.stateChanged)
+        }
+    }
+
+    public func disconnectSession() {
+        lock.lock(); let s = activeSession; lock.unlock()
+        s?.stop()
+    }
+
+    // MARK: Tailscale
+
+    private func startTailscale(ip: String, port: UInt16) throws {
+        guard let p = NWEndpoint.Port(rawValue: port) else { return }
+        let params = NWStream.tcpParameters()
+        // Bind to the tailnet address only: never reachable from the LAN or internet.
+        params.requiredLocalEndpoint = .hostPort(host: NWEndpoint.Host(ip), port: p)
+        params.allowLocalEndpointReuse = true
+
+        let listener = try NWListener(using: params)
+        listener.newConnectionHandler = { [weak self] conn in
+            guard let self else { conn.cancel(); return }
+            guard let peerIP = Self.tailnetPeerIP(conn.endpoint) else {
+                hostLog("!! Rejected non-tailnet peer \(conn.endpoint)")
+                conn.cancel()
+                return
+            }
+            Task {
+                do {
+                    let stream = try await NWStream.start(conn)
+                    await self.handle(stream: stream, via: .tailscale, peerIP: peerIP, pairingOnly: false)
+                } catch {
+                    hostLog("!! Tailscale connection failed: \(error)")
+                }
+            }
+        }
+        listener.stateUpdateHandler = { [weak self] state in
+            if case .failed(let error) = state {
+                hostLog("!! Tailscale listener failed: \(error)")
+                self?.emit(.error("Tailscale listener failed: \(error.localizedDescription)"))
+            }
+        }
+        listener.start(queue: DispatchQueue(label: "porthole.listener"))
+        lock.lock(); nwListener = listener; lock.unlock()
+    }
+
+    /// The peer's address if it is inside Tailscale's ranges, else nil.
+    static func tailnetPeerIP(_ endpoint: NWEndpoint) -> String? {
+        guard case let .hostPort(host, _) = endpoint else { return nil }
+        switch host {
+        case .ipv4(let a):
+            let b = [UInt8](a.rawValue)
+            guard b.count == 4 else { return nil }
+            let ip = UInt32(b[0]) << 24 | UInt32(b[1]) << 16 | UInt32(b[2]) << 8 | UInt32(b[3])
+            return TailscaleInterface.isTailnet(ip) ? "\(b[0]).\(b[1]).\(b[2]).\(b[3])" : nil
+        case .ipv6(let a):
+            // Tailscale ULA range fd7a:115c:a1e0::/48
+            let b = [UInt8](a.rawValue)
+            guard b.count == 16, b[0] == 0xfd, b[1] == 0x7a, b[2] == 0x11, b[3] == 0x5c, b[4] == 0xa1, b[5] == 0xe0 else { return nil }
+            return "\(a)".split(separator: "%").first.map(String.init)
+        default:
+            return nil
+        }
+    }
+
+    // MARK: Tailcat
+
+    private func startTailcat() async throws {
+        var snap = store.snapshot
+        let identity: Identity
+        if let json = snap.tailcatIdentityJSON, let saved = try? Identity(json: json) {
+            identity = saved
+        } else {
+            identity = try Identity.generate()
+            store.update { $0.tailcatIdentityJSON = identity.json }
+            snap = store.snapshot
+        }
+        let relay: RelaySelection = snap.tailcatRegionID.map { .region($0) } ?? .automatic
+        let allowed = snap.devices.compactMap { $0.tailcatPublicKey.flatMap(NodePublicKey.init(rawValue:)) }
+
+        let server = try TailcatServer(configuration: .init(identity: identity, relay: relay, allowedClients: allowed))
+        let listener = try await server.listen(on: snap.settings.port)
+        let address = try await server.start()
+
+        // Pin the relay region so the address (which encodes it) never changes.
+        if snap.tailcatRegionID == nil, let region = try? address.parse().regionID {
+            store.update { $0.tailcatRegionID = region }
+        }
+        lock.lock()
+        tailcatServer = server
+        tailcatAddress = address
+        lock.unlock()
+        acceptLoop(listener, owner: server, pairingOnly: false)
+    }
+
+    /// Restart with the current allowlist (used after revoking). Same identity
+    /// and region, so paired devices keep working without re-pairing.
+    private func restartTailcat() async {
+        lock.lock()
+        guard useTailcat else { lock.unlock(); return }
+        let old = tailcatServer
+        tailcatServer = nil
+        restartingTailcat = true
+        lock.unlock()
+        await old?.close()
+        do {
+            try await startTailcat()
+        } catch {
+            emit(.error("Tailcat restart failed: \(error.localizedDescription)"))
+        }
+        lock.lock(); restartingTailcat = false; lock.unlock()
+        emit(.stateChanged)
+    }
+
+    private func acceptLoop(_ listener: Listener, owner: TailcatServer, pairingOnly: Bool) {
+        Task {
+            do {
+                for try await conn in listener.connections {
+                    let stream = TailcatStream(conn, owner: owner)
+                    Task { await self.handle(stream: stream, via: .tailcat, peerIP: nil, pairingOnly: pairingOnly) }
+                }
+            } catch {
+                lock.lock(); let expected = restartingTailcat || pairingOnly; lock.unlock()
+                if !expected { hostLog("!! Tailcat listener ended: \(error)") }
+            }
+        }
+    }
+
+    // MARK: Pairing / adding devices
+
+    /// Tailcat: opens a 5-minute, single-use pairing QR (a throwaway Tailcat
+    /// address + one-time token). Tailscale-only: returns a plain "add this
+    /// Mac" link with no secret (the ACL decides access).
+    @discardableResult
+    public func openPairing() async throws -> PairingInfo {
+        await cancelPairing()
+        let settings = store.snapshot.settings
+        lock.lock(); let tailcat = useTailcat; lock.unlock()
+
+        guard tailcat else {
+            guard let ts = tailscaleEndpoint else { throw WireError.unexpected("Porthole isn't listening yet.") }
+            let invite = PairingInvite(hostName: hostName, port: settings.port, token: nil,
+                                       pairingTailcatAddress: nil, tailscaleEndpoint: ts)
+            let info = PairingInfo(kind: .tailscale, url: invite.url.absoluteString, expires: nil)
+            emit(.pairingOpened(info))
+            return info
+        }
+
+        let token = SessionAuth.randomBytes(24)
+        // Throwaway Tailcat server: anyone holding the QR can reach it, but it
+        // only speaks the pairing protocol and is closed after use or 5 minutes.
+        let ps = try TailcatServer()
+        let l = try await ps.listen(on: settings.port)
+        let address = try await ps.start()
+        acceptLoop(l, owner: ps, pairingOnly: true)
+
+        let invite = PairingInvite(hostName: hostName, port: settings.port, token: token,
+                                   pairingTailcatAddress: address.rawValue, tailscaleEndpoint: tailscaleEndpoint)
+        let expires = Date().addingTimeInterval(Self.pairingLifetime)
+        let info = PairingInfo(kind: .tailcat, url: invite.url.absoluteString, expires: expires)
+        let window = PairingWindow(token: token, expires: expires, server: ps, info: info)
+        lock.lock(); pairing = window; lock.unlock()
+        emit(.pairingOpened(info))
+
+        let id = window.id
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.pairingLifetime))
+            guard let self else { return }
+            self.lock.lock(); let same = self.pairing?.id == id; self.lock.unlock()
+            if same { await self.cancelPairing() }
+        }
+        return info
+    }
+
+    public func cancelPairing() async {
+        lock.lock()
+        let window = pairing
+        pairing = nil
+        lock.unlock()
+        if let window {
+            await window.server.close()
+            emit(.pairingClosed)
+        }
+    }
+
+    /// Takes the pairing window if `token` matches; tokens are single-use.
+    private func consumePairing(token: Data?) -> PairingWindow? {
+        guard let token else { return nil }
+        lock.lock(); defer { lock.unlock() }
+        guard let w = pairing, Date() < w.expires, SessionAuth.constantTimeEqual(token, w.token) else { return nil }
+        pairing = nil
+        return w
+    }
+
+    // MARK: Revocation
+
+    public func revoke(deviceID: String, reason: String = "Revoked on this Mac") async {
+        guard let device = store.device(id: deviceID) else { return }
+        store.update { $0.devices.removeAll { $0.id == deviceID } }
+        lock.lock(); let s = activeSession; lock.unlock()
+        if s?.info.deviceID == deviceID { s?.stop() }
+        emit(.revoked(name: device.name, reason: reason))
+        await restartTailcat()
+    }
+
+    /// Revokes Tailcat devices unused for longer than `autoRevokeDays`.
+    func sweepExpired() async {
+        let snap = store.snapshot
+        let days = snap.settings.autoRevokeDays
+        guard days > 0 else { return }
+        let now = Date()
+        lock.lock(); let inUse = activeSession?.info.deviceID; lock.unlock()
+        let expired = snap.devices.filter { d in
+            d.id != inUse && (d.expiry(autoRevokeDays: days).map { $0 < now } ?? false)
+        }
+        guard !expired.isEmpty else { return }
+        let ids = Set(expired.map(\.id))
+        store.update { $0.devices.removeAll { ids.contains($0.id) } }
+        for d in expired {
+            hostLog("Revoked \(d.name): unused for \(days) days")
+            emit(.revoked(name: d.name, reason: "Not used for \(days) days"))
+        }
+        await restartTailcat()
+    }
+
+    private func touch(deviceID: String?) {
+        guard let deviceID else { return }
+        store.update { state in
+            if let i = state.devices.firstIndex(where: { $0.id == deviceID }) { state.devices[i].lastUsed = Date() }
+        }
+    }
+
+    // MARK: Connections
+
+    private func handle(stream: ByteStream, via: ConnectionMode, peerIP: String?, pairingOnly: Bool) async {
+        let channel = MessageChannel(stream)
+        do {
+            let first = try await withTimeout(.seconds(15)) { try await channel.nextFrame() }
+            switch first.type {
+            case .pairRequest where pairingOnly:
+                try await handlePair(channel, try first.decodeJSON(PairRequest.self))
+            case .hello where !pairingOnly:
+                try await handleHello(channel, try first.decodeJSON(Hello.self), via: via, peerIP: peerIP)
+            default:
+                refuse(channel, pairingOnly ? "This link is only for pairing." : "Unexpected message.")
+            }
+        } catch {
+            hostLog("!! Connection error (\(via.rawValue)): \(error)")
+            channel.close()
+        }
+    }
+
+    private func refuse(_ channel: MessageChannel, _ reason: String) {
+        hostLog("!! Refused: \(reason)")
+        emit(.refused(reason))
+        channel.send(.refused, json: Refused(reason: reason))
+        channel.close()
+    }
+
+    private func handlePair(_ channel: MessageChannel, _ req: PairRequest) async throws {
+        guard req.protocolVersion == portholeProtocolVersion else {
+            return refuse(channel, "Version mismatch: update Porthole on both devices.")
+        }
+        guard let window = consumePairing(token: req.token) else {
+            return refuse(channel, "This pairing code is invalid or has expired. Create a new one on the Mac.")
+        }
+        guard let key = req.tailcatPublicKey.flatMap(NodePublicKey.init(rawValue:)) else {
+            return refuse(channel, "Missing device key.")
+        }
+
+        let device = PairedDevice(id: UUID().uuidString, name: String(req.deviceName.prefix(64)),
+                                  secret: SessionAuth.randomBytes(32), tailcatPublicKey: key.rawValue,
+                                  pairedAt: Date(), lastUsed: Date())
+        // WireGuard-level allowlist: only paired devices can reach the Mac over Tailcat.
+        lock.lock(); let server = tailcatServer; let address = tailcatAddress; lock.unlock()
+        try await server?.allow(key)
+        store.update { $0.devices.append(device) }
+
+        let routes = HostRoutes(tailcatAddress: address?.rawValue, tailscaleEndpoint: tailscaleEndpoint)
+        channel.send(.pairResponse, json: PairResponse(hostID: store.snapshot.hostID, hostName: hostName,
+                                                       deviceID: device.id, deviceSecret: device.secret,
+                                                       routes: routes, port: store.snapshot.settings.port))
+        hostLog("✓ Paired \(device.name)")
+        emit(.paired(device.name))
+        emit(.pairingClosed)
+        emit(.stateChanged)
+        channel.close()
+
+        // Let the response flush before the throwaway pairing server goes away.
+        try? await Task.sleep(for: .seconds(3))
+        await window.server.close()
+    }
+
+    private func handleHello(_ channel: MessageChannel, _ hello: Hello, via: ConnectionMode, peerIP: String?) async throws {
+        guard hello.protocolVersion == portholeProtocolVersion else {
+            return refuse(channel, "Version mismatch: update Porthole on both devices.")
+        }
+        let snap = store.snapshot
+        var info: SessionInfo
+
+        switch via {
+        case .tailscale:
+            // The tailnet ACL already allowed this peer to reach us.
+            let peer = peerIP.flatMap(TailscaleDetector.whois)
+            if snap.settings.onlyMyTailnetUser {
+                lock.lock(); let mine = tailscale.loginName; lock.unlock()
+                guard let mine, let theirs = peer?.loginName, mine.caseInsensitiveCompare(theirs) == .orderedSame else {
+                    // Never name the owner's login: the peer is by definition someone else.
+                    return refuse(channel, "This Mac only accepts devices signed in to Tailscale as its owner.")
+                }
+            }
+            let name = peer.map(\.description).flatMap { $0.isEmpty ? nil : $0 } ?? hello.deviceName
+            info = SessionInfo(peerName: name, via: .tailscale, deviceID: nil)
+
+        case .tailcat:
+            guard let deviceID = hello.deviceID, let device = store.device(id: deviceID) else {
+                return refuse(channel, "This device is no longer paired with \(hostName). Scan a new pairing code.")
+            }
+            let nonce = SessionAuth.randomBytes(32)
+            channel.send(.challenge, json: Challenge(hostName: hostName, nonce: nonce))
+            let auth = try await channel.expect(.auth, as: Auth.self)
+            guard auth.deviceID == device.id, SessionAuth.verify(mac: auth.mac, secret: device.secret, nonce: nonce) else {
+                return refuse(channel, "Authentication failed.")
+            }
+            info = SessionInfo(peerName: device.name, via: .tailcat, deviceID: device.id)
+            if hello.probe != true { touch(deviceID: device.id) }
+        }
+
+        if hello.probe == true {
+            // "Add this Mac" check from a device: identify ourselves, no session.
+            channel.send(.authOK, json: AuthOK(hostID: snap.hostID, hostName: hostName, via: via,
+                                               peerDescription: info.peerName, displays: []))
+            channel.close()
+            return
+        }
+
+        let session = Session(channel: channel, info: info, hostID: snap.hostID, hostName: hostName,
+                              streamConfig: snap.settings.streamConfig)
+        lock.lock()
+        let previous = activeSession
+        activeSession = session
+        lock.unlock()
+        previous?.stop()                 // one controller at a time; newest wins
+        emit(.sessionStarted(info))
+
+        await session.run()
+
+        touch(deviceID: info.deviceID)
+        lock.lock()
+        if activeSession === session { activeSession = nil }
+        lock.unlock()
+        emit(.sessionEnded(info))
+    }
+}
