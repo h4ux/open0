@@ -115,10 +115,12 @@ struct HomeView: View {
                             }
                         }
                     }
+                    if #available(iOS 27, *) { HelpCard() }
                 }
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
+            .safeAreaInset(edge: .bottom) { if #available(iOS 27, *) { HelpBar() } }
             .navigationTitle("Your Macs")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

@@ -67,6 +67,25 @@ Either path may end in `refused {reason}`. `hostsTerminal` (in `authOK` and `pai
 dy>0 = fingers moved down · `key{hidUsage, down}` USB HID page 7 ·
 `text(String)` · `releaseAll`.
 
+## Help sessions (an iPhone shows its screen)
+
+Separate from pairing, always over a throwaway Tailcat server on the phone. The link
+`porthole://help?i=…` holds its address and a 192-bit token: valid 10 minutes, single use.
+
+```
+helper → phone  pairRequest {token, name, commitment = SHA-256(nonce)}
+phone  → helper challenge   {hostName, nonce}
+helper → phone  auth        {nonce}
+                both show the same 4 digits, from HMAC(token, both nonces)
+phone  → helper authOK      {minutes}   after Allow and Apple's screen picker
+phone  → helper videoLayout {turns, x, y, width, height}, videoFormat, videoFrame
+```
+
+`videoLayout` (36) says which part of the frame is the screen (0…1 from the top left) and how many quarter turns
+clockwise make it upright. It is sent again when the phone turns or folds.
+
+The helper may send only `ping` and `requestKeyframe`; anything else ends the session. 60 minutes at most. Nothing is stored.
+
 ## Planned for v2
 
 Separate QUIC streams (video as datagrams), mutual TLS pinned to paired keys,

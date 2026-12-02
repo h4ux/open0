@@ -21,3 +21,4 @@
 - App lock with Face ID, Touch ID or passcode on iPhone, iPad and Mac, with a choice of how soon to ask again.
 - Picture quality can be changed during a session, with a suggestion when the connection gets slow or fast.
 - A Mac reports whether it can open terminals, so Terminal is hidden for Macs with the App Store version.
+- Get Help: an iPhone or iPad (iOS 27) can show its screen, view-only, to someone using Porthole on a Mac. Tried on one iPhone; rotation and folding still need testing.

@@ -4,6 +4,7 @@ Porthole has no accounts, ads or tracking across apps, and its developers do not
 receive your screen, input, keys, Mac names or the addresses of your Macs.
 
 - **Screen and input** travel between your device and your Mac, encrypted in transit.
+- **Get Help** shows your screen to one person you allow, encrypted in transit, until you stop or 60 minutes pass. It is not recorded by Porthole. A local log of connection quality, without names or pictures, stays on the device unless you share it.
 - **On your device:** your list of Macs and your pairing keys are kept in the Keychain.
 - **On your Mac:** settings, keys and paired devices are kept in a file only your user can read.
 - **Camera** is used only to scan a pairing code. Images are not saved.

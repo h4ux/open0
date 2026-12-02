@@ -52,13 +52,14 @@ targets:
         # Building your own copy? Decide this for yourself.
         ITSAppUsesNonExemptEncryption: false
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
-        CFBundleShortVersionString: "0.2.0"
+        CFBundleShortVersionString: "0.2.1"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
+        UIBackgroundModes: [screen-capture]   # Get Help keeps showing the screen in other apps
         NSFaceIDUsageDescription: Unlock Porthole.
         NSCameraUsageDescription: Scan the pairing code shown on your Mac.
-        NSLocalNetworkUsageDescription: Porthole connects directly to your Macs for the lowest latency.
+        NSLocalNetworkUsageDescription: Porthole connects directly to your Macs, or the person helping you, for the lowest latency.
         CFBundleURLTypes:
           - CFBundleURLName: app.porthole.pair
             CFBundleURLSchemes: [porthole]
@@ -103,7 +104,7 @@ targets:
       properties:
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
         CFBundleDisplayName: Porthole
-        CFBundleShortVersionString: "0.2.0"
+        CFBundleShortVersionString: "0.2.1"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false   # the publisher's answer, see PortholeiOS
         LSApplicationCategoryType: public.app-category.utilities

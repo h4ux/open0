@@ -31,6 +31,9 @@ struct PortholeMacApp: App {
         }
         .defaultSize(width: 560, height: 380)
 
+        Window("Help Someone", id: "help") { HelpSomeoneView() }
+            .defaultSize(width: 440, height: 420)
+
         WindowGroup(id: "session", for: OpenRequest.self) { $open in
             if let open, let host = hosts.hosts.first(where: { $0.id == open.hostID }) {
                 LockGate(reason: "connect", connectingTo: host.name) {

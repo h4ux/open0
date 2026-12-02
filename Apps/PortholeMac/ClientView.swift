@@ -48,7 +48,11 @@ struct MacsView: View {
             }
         }
         .frame(minWidth: 520, minHeight: 320)
-        .toolbar { Button { adding = true } label: { Label("Add a Mac", systemImage: "plus") } }
+        .toolbar {
+            Button { openWindow(id: "help") } label: { Label("Help Someone", systemImage: "person.2.wave.2") }
+                .help("Help someone with their iPhone or iPad")
+            Button { adding = true } label: { Label("Add a Mac", systemImage: "plus") }
+        }
         .sheet(isPresented: $adding) { AddMacSheet() }
         .confirmationDialog("Forget \(removing?.name ?? "this Mac")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
             Button("Forget", role: .destructive) { if let r = removing { hosts.remove(r) }; removing = nil }

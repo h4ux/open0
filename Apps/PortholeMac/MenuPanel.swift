@@ -206,6 +206,9 @@ struct MenuPanel: View {
             Spacer()
             Button { openWindow(id: "macs"); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "desktopcomputer") }
                 .help("Control another Mac")
+            Button { openWindow(id: "help"); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "person.2.wave.2") }
+                .help("Help someone with their iPhone or iPad")
+                .accessibilityLabel("Help someone")
             Button { openSettings(); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "gearshape") }
                 .help("Settings")
             Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }

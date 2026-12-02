@@ -44,3 +44,19 @@ the Mac and the phone together with a 240 fps slow-mo video.
 Single display, no audio, no clipboard, no terminal yet (Phase 3), cursor is
 drawn into the video, one TCP stream (no QUIC yet), secrets on the Mac in a
 file. See SECURITY.md.
+
+## Get Help on a real iPhone (iOS 27)
+
+The simulator has no ScreenCaptureKit and sends a generated picture. The log is under **Details for testing**.
+
+| # | Do | Pass |
+|---|----|------|
+| 1 | Share, then open other apps for 5 min | Picture keeps moving; no "frozen" in the log |
+| 2 | Lock and unlock | Capture resumes, or ends with a clear reason |
+| 3 | Turn the phone, play a full-screen video | Picture is upright and not stretched |
+| 4 | Switch Wi-Fi to cellular | Recovers, or ends within 20 s |
+| 5 | Take a call | Same |
+| 6 | Stop from the app, and from the system indicator | Helper's picture ends at once |
+| 7 | Share 20 min | Battery under 5%, never hot |
+| 8 | Type a password, open a banking app | Note what the helper sees |
+| 9 | Upload a build to App Store Connect | `screen-capture` background mode is accepted |

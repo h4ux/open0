@@ -36,6 +36,10 @@ secret, so there is nothing to steal from the phone.
 | Expiry | A device stays trusted while it's used. After *N* days without a session (default 30) it's revoked automatically. |
 | Revocation | Deletes the secret, then restarts the Tailcat listener without that key (same identity and region, so other devices are unaffected). Takes effect immediately. |
 
+**Get Help (iPhone and iPad, iOS 27).** Someone with the link can ask once, within 10 minutes, and sees nothing
+until the codes match, Allow is tapped and the screen is chosen in Apple's picker. View-only, up to 60 minutes, and
+nothing is paired. The helper sees everything on the screen, so it relies on sharing only with someone you trust.
+
 **Always.** One controlling session at a time. A notification and a menu bar
 indicator show while someone is connected, with a one-click Disconnect. Held keys
 and buttons are released when a session ends.
