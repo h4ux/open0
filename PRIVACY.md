@@ -19,7 +19,7 @@ Apps you build from source send nothing.
   Settings on the Mac and what was sent is deleted. Daily records are kept 90 days, and
   install records 13 months after last use.
 - **Push**, only if you turn it on: your device's Apple push token and a random token per Mac.
-  Your Mac sends one of five fixed messages through it. They never name a Mac or device.
+  Your Mac sends one of four fixed messages through it. They never name a Mac or device.
   Turning it off deletes both. They are also deleted 180 days after your device last checked in.
 - **Feature flags:** the app version and platform, to switch off a broken feature. Not stored.
 
