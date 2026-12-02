@@ -44,6 +44,7 @@ Sources/PortholeHostKit   Mac engine: HostServer (listeners, access rules, pairi
 Sources/PortholeHost      porthole-host CLI (same engine)
 Apps/PortholeShared       client code both apps use (hosts, session, video, terminal)
 Apps/PortholeMac          SwiftUI MenuBarExtra app (panel, pairing window, settings)
+Apps/PortholeWatcher      helper inside the Mac app that reopens it after a crash
 Apps/PortholeiOS          SwiftUI + UIKit app (home cards, add flow, session view,
                           InputSurfaceView gestures/keyboard, VideoRenderer)
 Apps/project.yml          XcodeGen spec for both apps → Apps/Porthole.xcodeproj
@@ -72,4 +73,7 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 3. Security gaps from SECURITY.md: Keychain storage, pinned mutual TLS in stream,
    SAS code on pairing, Face ID gate on iOS, audit log.
 4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP; adaptive bitrate.
-5. App icons, clipboard sync, multi-display, audio, Pencil hover polish, CI.
+5. Optional iCloud sync of saved connections: off by default, end-to-end encrypted (list encrypted
+   with a key kept only in iCloud Keychain). A synced Tailcat device key must not be shared: each device pairs
+   or is approved on its own, so removing one device still works.
+6. Clipboard sync, multi-display, audio, Pencil hover polish, CI.

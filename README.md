@@ -1,13 +1,65 @@
+<div align="center">
+
+<img src="docs/brand/logo.png" width="140" alt="Porthole logo: a glass disc over a green horizon">
+
 # Porthole
 
-<img src="docs/brand/logo.png" width="96" alt="Porthole logo: a glass disc over a green horizon">
+**Your Macs' screens and terminals, on your iPhone, iPad and other Macs.**<br>
+Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exposed to the internet.
 
-Screen sharing and a terminal for your Macs, from iPhone, iPad and other Macs.
-It runs over **Tailscale** when you have it, or the built-in **Tailcat** when you
-don't. No VNC, no port forwarding, nothing exposed to the internet.
+[![License](https://img.shields.io/github/license/h4ux/porthole?color=006B47)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/h4ux/porthole?include_prereleases&color=006B47)](https://github.com/h4ux/porthole/releases)
+[![CI](https://github.com/h4ux/porthole/actions/workflows/ci.yml/badge.svg)](https://github.com/h4ux/porthole/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/h4ux/porthole/total?color=006B47)](https://github.com/h4ux/porthole/releases)
+[![Stars](https://img.shields.io/github/stars/h4ux/porthole?style=flat&color=006B47)](https://github.com/h4ux/porthole/stargazers)
+<br>
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
+![iOS and iPadOS 17+](https://img.shields.io/badge/iOS%20%26%20iPadOS-17%2B-111?logo=apple)
+![Swift](https://img.shields.io/badge/Swift-F05138?logo=swift&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/SwiftUI-0A84FF?logo=swift&logoColor=white)
+![Tailscale](https://img.shields.io/badge/works%20with-Tailscale-242424?logo=tailscale)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-006B47)](CONTRIBUTING.md)
 
-> Status: **pre-alpha.** The Mac menu bar app, the iPhone/iPad app and access control
-> are in place. The security items in SECURITY.md come next.
+[**Website**](https://h4ux.github.io/porthole/) · [**Download for Mac**](https://github.com/h4ux/porthole/releases) · [**How to use it**](#use-it) · [**Security**](SECURITY.md)
+
+<sub>App Store for iPhone, iPad and Mac: coming soon.</sub>
+
+<br>
+
+<img src="docs/screenshots/ipad-screen.webp" width="780" alt="An iPad showing a Mac's desktop in Porthole">
+
+</div>
+
+> [!NOTE]
+> **Early release.** It works, and it is still changing. Known gaps are listed in [SECURITY.md](SECURITY.md).
+
+## What it does
+
+- **Screen:** HEVC video with touch, trackpad, keyboard and Pencil. Quality can be changed while connected.
+- **Terminal:** a real shell on your Mac that survives a dropped connection. Off until you allow it.
+- **Mac to Mac:** the Mac app both shares its screen and connects to other Macs.
+- **Get Help:** show your iPhone or iPad screen, view-only, to someone on a Mac (iOS 27).
+- **You stay in charge:** the Mac shows who is connected and how, with a Disconnect button. Unused devices lose access by themselves.
+- **App lock** with Face ID, Touch ID or a passcode.
+
+<div align="center">
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/iphone-macs.webp" width="220" alt="The list of Macs on an iPhone"><br><sub>Your Macs</sub></td>
+<td align="center"><img src="docs/screenshots/iphone-terminal.webp" width="220" alt="A terminal on an iPhone"><br><sub>Terminal</sub></td>
+<td align="center"><img src="docs/screenshots/iphone-get-help.webp" width="220" alt="Get Help asking to compare a code"><br><sub>Get Help</sub></td>
+</tr>
+</table>
+<img src="docs/screenshots/mac-screen.webp" width="660" alt="A Mac controlling another Mac"><br>
+<sub>From another Mac</sub>
+<br><br>
+<img src="docs/screenshots/iphone-duo.webp" width="560" alt="Porthole on an open iPhone Duo"><br>
+<sub>iPhone Duo</sub>
+<br><br>
+<sub>All names and content in the screenshots are made up.</sub>
+</div>
+
+## How it connects
 
 ```mermaid
 flowchart LR
@@ -71,15 +123,40 @@ so Porthole doesn't show the Terminal option for Macs that run it.
   sh install-porthole.sh
   ```
 
-
-Porthole lives in the menu bar and has no Dock icon. Click it and allow the two permissions it asks for.
-To allow terminals: Settings › Terminal for your tailnet, or the terminal button next to a paired device.
+Porthole lives in the menu bar and has no Dock icon.
 
 Switching versions? Quit and delete the old one first, and allow the permissions again: macOS treats them as
 different apps. Paired (Tailcat) devices must pair again. Macs added
 by name over Tailscale keep working; open the screen once and the Terminal option updates.
 
-On **iPhone or iPad**, the app will be paid on the App Store. Macs are added with **+**.
+On **iPhone or iPad**, the app will be paid on the App Store (coming soon). You can also build it yourself.
+
+## Use it
+
+**1. Set up the Mac you want to reach.** Open Porthole from the menu bar and allow Screen Recording and Accessibility.
+
+<div align="center">
+<img src="docs/screenshots/mac-panel.webp" width="300" alt="The Porthole menu on a Mac">
+</div>
+
+**2. Connect.** Pick one:
+
+- **Tailscale on both devices:** tap **+**, choose *On my tailnet* and type the Mac's name. That's all.
+- **No Tailscale:** choose **Add a Device…** on the Mac and scan the code with **+ › Scan code**.
+  Check that both show the same 4-digit code, then allow it on the Mac.
+
+<div align="center">
+<img src="docs/screenshots/mac-add-device.webp" width="360" alt="The pairing code on a Mac">
+<img src="docs/screenshots/mac-allow.webp" width="360" alt="The Mac asking to allow a device, with a 4-digit code">
+</div>
+
+**3. Choose Screen or Terminal.** To allow terminals, use Settings › Terminal for your tailnet, or the terminal button
+next to a paired device. Terminals need the GitHub version on that Mac.
+
+**Getting help:** tap **Get help** on the iPhone or iPad and share the link with someone who has Porthole on a Mac.
+Compare the code with them, then allow it. They can see the screen but can't touch it.
+
+**Updates:** Settings › About shows your version and where it came from, checks for updates, and can install them.
 
 ## Build
 
@@ -110,6 +187,14 @@ open Apps/Porthole.xcodeproj
   Never share that file. A pairing QR code or link is a credential while it is valid.
 - Logs can contain device names and peer addresses. Redact them before posting.
 
+## Roadmap
+
+- Sync your list of Macs between your devices through iCloud, as an option. End-to-end encrypted: keys stay in iCloud
+  Keychain, and neither Apple nor the project can read the list. Off by default.
+- Mutual TLS inside the connection, and an audit log on the Mac.
+- Clipboard, file transfer, sound and several displays.
+- Adaptive video quality.
+
 ## Layout
 
 ```
@@ -117,6 +202,8 @@ Sources/PortholeCore      framing, messages, transports (Tailcat + Tailscale/TCP
 Sources/PortholeHostKit   Mac engine: access rules, pairing, revocation, capture/encode, input injection
 Sources/PortholeHost      porthole-host CLI
 Apps/PortholeMac          SwiftUI menu bar app
+Apps/PortholeShared       Client code both apps use
+Apps/PortholeWatcher      Reopens the Mac app after a crash
 Apps/PortholeiOS          SwiftUI/UIKit iPhone + iPad app
 Apps/project.yml          XcodeGen spec for both apps
 ```
@@ -126,5 +213,7 @@ See [SECURITY.md](SECURITY.md), [docs/PROTOCOL.md](docs/PROTOCOL.md), and
 To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
+
+Not affiliated with Tailscale or Apple.
 
 [Apache-2.0](LICENSE).

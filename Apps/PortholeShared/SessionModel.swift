@@ -206,7 +206,7 @@ final class SessionModel: ObservableObject {
                             await MainActor.run { self?.latencyMs = ms; self?.lastPong = Date() }
                         }
                     case .ping:
-                        channel.send(.pong, frame.payload)
+                        channel.pong(frame)
                     case .refused:
                         let reason = (try? frame.decodeJSON(Refused.self).reason) ?? "Refused"
                         await MainActor.run { self?.state = .ended(reason) }

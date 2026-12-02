@@ -21,8 +21,19 @@ struct PairingView: View {
                 Spacer()
             }
 
-            if let info = model.pairing {
+            if let request = model.pairingRequest {
+                approval(request)
+            } else if let info = model.pairing {
                 content(info)
+            } else if let result = model.pairingResult {
+                VStack(spacing: 16) {
+                    Text(result).font(.title3.weight(.semibold))
+                    HStack {
+                        Button("New Code") { Task { await model.openPairing() } }
+                        Button("Done") { dismissWindow(id: "pairing") }.keyboardShortcut(.defaultAction)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 300)
             } else if let error = model.startError {
                 Text(error).foregroundStyle(.secondary).frame(height: 300)
             } else {
@@ -33,6 +44,23 @@ struct PairingView: View {
         .frame(width: 460)
         .task { if model.pairing == nil { await model.openPairing() } }
         .onDisappear { Task { await model.closePairing() } }
+    }
+
+    private func approval(_ request: HostServer.PairingRequest) -> some View {
+        VStack(spacing: 16) {
+            Text("\(request.name) wants to control this Mac").font(.title3.weight(.semibold)).multilineTextAlignment(.center)
+            Text(request.code).font(.system(size: 64, weight: .bold, design: .monospaced))
+                .accessibilityLabel(request.code.map(String.init).joined(separator: " "))
+            Text("Allow only if your device shows the same code.").foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                Button("Don't Allow", role: .cancel) { model.answerPairing(request, allow: false) }
+                    .keyboardShortcut(.cancelAction)
+                Button("Codes Match, Allow") { model.answerPairing(request, allow: true) }
+                    .buttonStyle(.borderedProminent)
+            }
+            .controlSize(.large)
+        }
+        .frame(maxWidth: .infinity, minHeight: 300)
     }
 
     private var subtitle: String {

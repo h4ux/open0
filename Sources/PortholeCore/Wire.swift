@@ -66,6 +66,10 @@ public enum WireError: Error, Equatable {
 public enum Wire {
     /// Upper bound for one frame (a 4K keyframe is well under this).
     public static let maxFrameLength = 16 * 1024 * 1024
+    /// For peers that haven't proved who they are.
+    public static let maxUnknownPeerFrame = 64 * 1024
+    /// Pings are echoed, so a big one is not answered.
+    public static let maxPing = 256
 
     public static func encode(_ type: MessageType, _ payload: Data = Data()) -> Data {
         let length = UInt32(payload.count + 1)
@@ -88,6 +92,8 @@ public enum Wire {
 public struct FrameDecoder: Sendable {
     private var buffer: [UInt8] = []
     private var readIndex = 0
+    /// Frames larger than this end the connection. Small until the peer is known.
+    public var limit = Wire.maxFrameLength
 
     public init() {}
 
@@ -97,24 +103,25 @@ public struct FrameDecoder: Sendable {
 
     /// Returns the next complete frame, or nil if more bytes are needed.
     public mutating func next() throws -> Frame? {
-        let available = buffer.count - readIndex
-        guard available >= 4 else { compact(); return nil }
-        let length = Int(buffer[readIndex]) << 24 | Int(buffer[readIndex + 1]) << 16
-            | Int(buffer[readIndex + 2]) << 8 | Int(buffer[readIndex + 3])
-        guard length >= 1 else { throw WireError.emptyFrame }
-        guard length <= Wire.maxFrameLength else { throw WireError.frameTooLarge(length) }
-        guard available >= 4 + length else { compact(); return nil }
+        while true {
+            let available = buffer.count - readIndex
+            guard available >= 4 else { compact(); return nil }
+            let length = Int(buffer[readIndex]) << 24 | Int(buffer[readIndex + 1]) << 16
+                | Int(buffer[readIndex + 2]) << 8 | Int(buffer[readIndex + 3])
+            guard length >= 1 else { throw WireError.emptyFrame }
+            guard length <= limit else { throw WireError.frameTooLarge(length) }
+            guard available >= 4 + length else { compact(); return nil }
 
-        let typeByte = buffer[readIndex + 4]
-        let payloadStart = readIndex + 5
-        let payloadEnd = readIndex + 4 + length
-        let payload = Data(buffer[payloadStart..<payloadEnd])
-        readIndex = payloadEnd
-        guard let type = MessageType(rawValue: typeByte) else {
-            // Unknown types are skipped so newer peers can add messages.
-            return try next()
+            let typeByte = buffer[readIndex + 4]
+            let payloadStart = readIndex + 5
+            let payloadEnd = readIndex + 4 + length
+            let payload = Data(buffer[payloadStart..<payloadEnd])
+            readIndex = payloadEnd
+            guard let type = MessageType(rawValue: typeByte) else {
+                continue        // skipped, so newer peers can add messages
+            }
+            return Frame(type: type, payload: payload)
         }
-        return Frame(type: type, payload: payload)
     }
 
     private mutating func compact() {

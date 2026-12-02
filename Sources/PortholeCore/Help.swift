@@ -148,7 +148,7 @@ public final class HelpHost: @unchecked Sendable {
         Task { [weak self] in
             for try await conn in listener.connections {
                 guard let self else { return }
-                let channel = MessageChannel(TailcatStream(conn, owner: s))
+                let channel = MessageChannel(TailcatStream(conn, owner: s), maxFrame: Wire.maxUnknownPeerFrame)
                 let full = self.locked { () -> Bool in
                     if self.open >= 8 { return true }
                     self.open += 1
@@ -218,7 +218,7 @@ public final class HelpHost: @unchecked Sendable {
         while true {
             let frame = try await channel.nextFrame()
             switch frame.type {
-            case .ping: channel.send(.pong, frame.payload)
+            case .ping: channel.pong(frame)
             case .requestKeyframe where locked({ viewer === channel }): onKeyframeRequest?()
             default: throw WireError.unexpected("not allowed in a view-only session")
             }

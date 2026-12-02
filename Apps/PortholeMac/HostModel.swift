@@ -13,6 +13,9 @@ import UserNotifications
 final class HostModel: ObservableObject {
     @Published private(set) var snapshot: HostSnapshot?
     @Published private(set) var pairing: PairingInfo?
+    @Published private(set) var pairingRequest: HostServer.PairingRequest?
+    /// How the last pairing code ended.
+    @Published private(set) var pairingResult: String?
     @Published private(set) var startError: String?
     @Published private(set) var screenRecordingOK = CGPreflightScreenCaptureAccess()
     @Published private(set) var accessibilityOK = InputInjector.hasAccessibility(prompt: false)
@@ -45,7 +48,9 @@ final class HostModel: ObservableObject {
             server = try HostServer()
         } catch {
             server = nil
-            startError = "Couldn't load Porthole's settings: \(error.localizedDescription)"
+            if case WireError.unexpected(let why) = error { startError = why } else {
+                startError = "Couldn't load Porthole's settings: \(error.localizedDescription)"
+            }
         }
         server?.onEvent = { [weak self] event in
             Task { @MainActor in self?.handle(event) }
@@ -53,7 +58,15 @@ final class HostModel: ObservableObject {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         startPermissionPolling()
         followScreenLock()
-        Task { await start() }
+        CrashGuard.start()
+        Updater.shared.start { [weak self] in self?.server?.isInUse == true }
+        Task {
+            await start()
+            if CrashGuard.restarted, startError == nil {
+                notify("Porthole restarted", "It stopped unexpectedly and is running again.")
+                server?.announceRestart()
+            }
+        }
         Task {
             while Backend.current != nil {      // the Mac app stays open for days
                 await FeatureFlags.refresh(platform: "macos")
@@ -115,7 +128,13 @@ final class HostModel: ObservableObject {
             pairing = info
         case .pairingClosed:
             if pairing?.kind == .tailcat { pairing = nil }
+            if pairingResult == nil { pairingResult = "This code can't be used any more." }
+            pairingRequest = nil
+        case .pairingRequested(let r):
+            pairingRequest = r
+            NSApp.activate(ignoringOtherApps: true)
         case .paired(let name):
+            pairingResult = "\(name) is paired."
             notify("Paired \(name)", "It can now connect to this Mac over Tailcat.")
         case .revoked(let name, let reason):
             notify("Removed \(name)", reason)
@@ -144,12 +163,19 @@ final class HostModel: ObservableObject {
         guard let server else { return }
         do {
             pairing = try await server.openPairing()
+            pairingResult = nil
         } catch {
             startError = error.localizedDescription
         }
     }
 
+    func answerPairing(_ request: HostServer.PairingRequest, allow: Bool) {
+        pairingRequest = nil
+        server?.answerPairing(request, allow: allow)
+    }
+
     func closePairing() async {
+        if let r = pairingRequest { answerPairing(r, allow: false) }
         pairing = nil
         await server?.cancelPairing()
     }
@@ -237,8 +263,11 @@ final class HostModel: ObservableObject {
     }
 
     func copy(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        // This Mac only, and clipboard managers are asked not to keep it: it may be a pairing link.
+        let board = NSPasteboard.general
+        board.prepareForNewContents(with: .currentHostOnly)
+        board.setString(text, forType: .string)
+        board.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
     }
 
     private func notify(_ title: String, _ body: String) {

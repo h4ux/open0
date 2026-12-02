@@ -70,6 +70,15 @@ public struct PairingInvite: Sendable, Equatable {
     }
 }
 
+/// Shown on both devices while pairing: the Mac allows only the device with the same code.
+public enum PairingCode {
+    public static func digits(token: Data, deviceKey: String) -> String {
+        let h = Array(SHA256.hash(data: Data("porthole-v1-pairing-code".utf8) + token + Data(deviceKey.utf8)))
+        let n = h.prefix(4).reduce(UInt32(0)) { $0 << 8 | UInt32($1) }
+        return String(format: "%04u", n % 10_000)
+    }
+}
+
 public enum SessionAuth {
     static let context = Data("porthole-v1-session".utf8)
 

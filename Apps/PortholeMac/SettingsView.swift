@@ -10,6 +10,7 @@ struct SettingsView: View {
             GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }
             AccessSettings().tabItem { Label("Access", systemImage: "lock.shield") }
             QualitySettings().tabItem { Label("Quality", systemImage: "sparkles.tv") }
+            AboutSettings().tabItem { Label("About", systemImage: "info.circle") }
         }
         .frame(width: 500)
     }
@@ -181,5 +182,74 @@ private struct QualitySettings: View {
 
     private func binding<T>(_ key: WritableKeyPath<HostSettings, T>) -> Binding<T> {
         Binding(get: { model.settings[keyPath: key] }, set: { v in model.update { $0[keyPath: key] = v } })
+    }
+}
+
+private struct AboutSettings: View {
+    @ObservedObject private var updater = Updater.shared
+    @State private var restart = CrashGuard.enabled
+
+    var body: some View {
+        Form {
+            HStack(spacing: 14) {
+                AppGlyph(size: 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Porthole").font(.title2.weight(.semibold))
+                    Text("Version \(Updater.version) (\(Updater.build))").textSelection(.enabled)
+                    Text(updater.source.label).foregroundStyle(.secondary)
+                }
+            }
+            Section("Updates") {
+                HStack {
+                    status
+                    Spacer()
+                    if case .available = updater.state {
+                        Button(updateTitle) { updater.updateNow() }.buttonStyle(.borderedProminent)
+                    } else if updater.source == .testFlight {
+                        Button("Open TestFlight") { updater.updateNow() }
+                    } else {
+                        Button("Check for Updates") { Task { await updater.check() } }.disabled(working)
+                    }
+                }
+                switch updater.source {
+                case .direct:
+                    Toggle("Update automatically", isOn: $updater.automatic)
+                    Text("Checks GitHub once a day and installs when nobody is connected and no terminal is open. Only versions signed by Porthole's developer and checked by Apple are installed.")
+                        .font(.caption).foregroundStyle(.secondary)
+                case .built:
+                    Text("This copy wasn't signed for download, so it can't replace itself. Update Now opens the releases on GitHub.")
+                        .font(.caption).foregroundStyle(.secondary)
+                case .appStore:
+                    Text("Automatic updates are set in the App Store app, under Settings.").font(.caption).foregroundStyle(.secondary)
+                case .testFlight:
+                    Text("TestFlight installs updates and has the automatic setting.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Section("Reliability") {
+                Toggle("Open Porthole again if it crashes", isOn: $restart)
+                    .onChange(of: restart) { _, on in CrashGuard.enabled = on }
+                Text("Quitting keeps it closed; Force Quit counts as a crash. After three crashes in ten minutes it stays closed.\(Backend.current == nil ? "" : " Phones that ask for access notices are told.")")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private var working: Bool {
+        switch updater.state { case .checking, .working: return true; default: return false }
+    }
+
+    private var updateTitle: String { updater.source == .appStore ? "Open App Store" : "Update Now" }
+
+    @ViewBuilder private var status: some View {
+        switch updater.state {
+        case .idle:
+            Text(updater.lastCheck.map { "Last checked \(relative($0))" } ?? "Not checked yet").foregroundStyle(.secondary)
+        case .checking: ProgressView().controlSize(.small); Text("Checking…")
+        case .upToDate: Label("Porthole is up to date", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+        case .available(let v): Text("Version \(v) is available").fontWeight(.semibold)
+        case .working(let what): ProgressView().controlSize(.small); Text(what)
+        case .failed(let why): Text(why).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

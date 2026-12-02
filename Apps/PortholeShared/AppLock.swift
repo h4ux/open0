@@ -20,7 +20,13 @@ final class AppLock: ObservableObject {
     private var away = false
 
     private init() {
-        let p = Keychain.get("lock").flatMap { try? JSONDecoder().decode(LockPolicy.self, from: $0) } ?? LockPolicy()
+        let saved = Keychain.read("lock")
+        var p = LockPolicy()
+        if let known = saved.data.flatMap({ try? JSONDecoder().decode(LockPolicy.self, from: $0) }) {
+            p = known
+        } else if !saved.missing {
+            p.on = true         // a lock that can't be read is still a lock
+        }
         policy = p
         locked = p.on
     }

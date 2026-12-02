@@ -65,6 +65,7 @@ struct Chip: View {
     var body: some View {
         Label(text, systemImage: symbol)
             .font(.caption2.weight(.semibold))
+            .lineLimit(1)
             .padding(.horizontal, 7).padding(.vertical, 3)
             .background(.tint.opacity(0.12), in: Capsule())
             .foregroundStyle(.tint)
@@ -85,7 +86,7 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
 
-    private let columns = [GridItem(.adaptive(minimum: 160, maximum: 260), spacing: 14)]
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: vSize == .regular && hSize == .regular ? 220 : 160, maximum: 320), spacing: 14)] }
 
     var body: some View {
         NavigationStack {
@@ -233,6 +234,13 @@ struct MacCard: View {
         .accessibilityLabel("Open \(title.lowercased()) on \(host.name)")
     }
 
+    private var chips: some View {
+        HStack(spacing: 6) {
+            if host.usesTailscale { Chip(text: "Tailscale", symbol: "point.3.connected.trianglepath.dotted") }
+            if host.usesTailcat { Chip(text: "Tailcat", symbol: "bolt.horizontal") }
+        }
+    }
+
     var body: some View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
@@ -244,9 +252,9 @@ struct MacCard: View {
                     Spacer()
                 }
                 Text(host.name).font(.headline).foregroundStyle(.primary).lineLimit(1)
-                HStack(spacing: 6) {
-                    if host.usesTailscale { Chip(text: "Tailscale", symbol: "point.3.connected.trianglepath.dotted") }
-                    if host.usesTailcat { Chip(text: "Tailcat", symbol: "bolt.horizontal") }
+                ViewThatFits(in: .horizontal) {
+                    chips
+                    chips.labelStyle(.iconOnly)         // narrow cards and large text
                 }
                 Text(host.lastConnected.map { "Used \($0.formatted(.relative(presentation: .named)))" } ?? "Not used yet")
                     .font(.caption).foregroundStyle(.secondary)
@@ -282,6 +290,7 @@ struct AddMacView: View {
     @State private var failed = false
     @State private var busy = false
     @State private var showPaste = false
+    @State private var pairingCode: String?
 
     var body: some View {
         NavigationStack {
@@ -301,6 +310,10 @@ struct AddMacView: View {
                     scanForm
                 }
 
+                if let pairingCode, busy {
+                    Text(pairingCode).font(.system(size: 64, weight: .bold, design: .monospaced))
+                        .accessibilityLabel(pairingCode.map(String.init).joined(separator: " "))
+                }
                 if let status {
                     Label(status, systemImage: failed ? "exclamationmark.triangle.fill" : (busy ? "hourglass" : "checkmark.circle.fill"))
                         .font(.callout)
@@ -377,7 +390,7 @@ struct AddMacView: View {
             AppGlyph(size: 64)
             Text("Add \(invite.hostName)?").font(.title3.weight(.semibold))
             Text(invite.isTailcatPairing ? "This pairs over Tailcat. The link works once and expires in a few minutes."
-                                         : "This Mac is on your tailnet. Your Tailscale access rules decide access.")
+                                         : "Porthole checks that it is on your tailnet. Add it only if you trust where this link came from.")
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button { add(invite) } label: { Text(busy ? "Connecting…" : "Add Mac").frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent).controlSize(.large).disabled(busy)
@@ -391,13 +404,17 @@ struct AddMacView: View {
 
     private func add(_ invite: PairingInvite) {
         run(invite.isTailcatPairing ? "Pairing with \(invite.hostName)…" : "Connecting to \(invite.hostName)…") {
-            try await hosts.add(invite)
+            try await hosts.add(invite) { code in
+                pairingCode = code
+                status = "Allow it on the Mac if it shows the same code."
+            }
         }
     }
 
     private func run(_ message: String, _ work: @escaping () async throws -> PairedHost) {
         busy = true
         failed = false
+        pairingCode = nil
         status = message
         Task {
             do {

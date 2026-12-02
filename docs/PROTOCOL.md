@@ -7,7 +7,7 @@ stream). Every message is framed:
 length: u32 big-endian (type + payload)  |  type: u8  |  payload
 ```
 
-Unknown types are skipped. Max frame 16 MiB. Control payloads are JSON;
+Unknown types are skipped. Max frame 16 MiB (64 KiB from a peer that hasn't proved who it is; pings over 256 bytes are not answered). Control payloads are JSON;
 `Data` fields are base64 (Foundation `JSONEncoder` default).
 
 ## Adding a Mac
@@ -23,6 +23,10 @@ client → host   pairRequest  {protocolVersion, token, deviceName, tailcatPubli
 host   → client pairResponse {hostID, hostName, deviceID, deviceSecret, routes{tailcatAddress?, tailscaleEndpoint?}, port, hostsTerminal?}
                 or refused   {reason, noTerminal?}
 ```
+
+Before answering, the person at the Mac is shown a 4-digit code, the first 4 bytes of
+SHA-256("porthole-v1-pairing-code" ‖ token ‖ tailcatPublicKey) as a big-endian number mod 10000, and must
+allow it within 90 s. The device shows the same code.
 
 Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token b64url>[&ts=<ip:port>]`
 (Tailcat), or `porthole://pair?v=1&name=…&port=…&ts=<ip:port>` (Tailscale quick-add, no secret).

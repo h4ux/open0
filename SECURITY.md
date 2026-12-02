@@ -20,8 +20,10 @@ leaked, quit Porthole, delete that file, and pair again.
 ## Access model
 
 **Tailscale.** The tailnet ACL is the gate. Porthole binds only to the Mac's
-tailnet IP, drops any peer outside Tailscale's address ranges, and identifies
-every connection with `tailscale whois`. The user and device appear in the menu,
+tailnet IP and drops any peer outside Tailscale's address ranges, and any program on
+the Mac itself, which no ACL covers. The direct download identifies every connection with
+`tailscale whois` and refuses peers Tailscale doesn't know. The App Store version is sandboxed and
+can't ask, so it shows the name a device gives itself, marked unverified. The user and device appear in the menu,
 in a notification, and in the log. *Also require my own Tailscale user* adds a
 user check on top of the ACL for shared tailnets. Tailscale devices need no
 secret, so there is nothing to steal from the phone.
@@ -30,8 +32,8 @@ secret, so there is nothing to steal from the phone.
 
 | Layer | What it does |
 | --- | --- |
-| Pairing | The QR code or link holds a 192-bit one-time token, valid 5 minutes, single use. It points at a throwaway Tailcat server that only speaks pairing and is shut down afterwards. The Mac's long-lived address is sent only over that channel. |
-| Device allowlist | Each iPhone/iPad has its own WireGuard key in its Keychain (this-device-only). Pairing adds it to the Mac's Tailcat allowlist. Unpaired keys can't even open a tunnel. |
+| Pairing | The QR code or link holds a 192-bit one-time token, valid 5 minutes, single use. It points at a throwaway Tailcat server that only speaks pairing and is shut down afterwards. The Mac's long-lived address is sent only over that channel, after the person at the Mac compares a 4-digit code with the device and allows it. |
+| Device allowlist | Each iPhone/iPad has its own WireGuard key in its Keychain (this-device-only). Pairing adds it to the Mac's Tailcat allowlist. Unpaired keys can't even open a tunnel, also when no device is paired. |
 | Session | HMAC-SHA256 challenge–response with a 256-bit per-device secret, verified in constant time. |
 | Expiry | A device stays trusted while it's used. After *N* days without a session (default 30) it's revoked automatically. |
 | Revocation | Deletes the secret, then restarts the Tailcat listener without that key (same identity and region, so other devices are unaffected). Takes effect immediately. |
@@ -49,15 +51,16 @@ and buttons are released when a session ends.
 The backend takes no part in connecting or granting access, so compromising it cannot open a session.
 Feature flags can only switch off push or usage counts. A Mac contacts only the host built
 into it, never one supplied by a phone. A phone creates a separate send token per Mac; whoever holds it can
-only trigger three fixed messages, with limits, until the phone removes it. Anyone allowed to connect to a Mac
+only trigger four fixed messages, with limits, until the phone removes it. Anyone allowed to connect to a Mac
 can ask it for these generic notices; turn them off in the Mac's settings.
 APNs and database keys exist only as environment variables on the server.
 
-## Known gaps (to fix before a public release)
+## Known gaps
 
 - Mac secrets (Tailcat private key, device secrets, push send tokens) are in a 0600 file, not the Keychain.
 - No pinned mutual TLS inside the stream yet. Traffic is already WireGuard-encrypted end to end.
-- No 6-digit confirmation code (SAS) on pairing, and no optional on-Mac approval prompt.
+- The pairing code is 4 digits and derived from the link's token and the device's key. It stops a photographed
+  code from being used unnoticed, not someone who also chooses what your device shows.
 - No persistent audit log.
 - Tailcat's API can add allowlist keys but not remove them, so revocation restarts
   the listener and briefly drops other Tailcat sessions. An upstream `disallow`
@@ -86,3 +89,10 @@ Mac: controlling another Mac, adding a device, Settings and granting access ask 
 Watch or the password. You choose how soon it asks again; a Mac screen lock or sleep always asks again.
 Changing the lock asks too. It protects the app on an unlocked device. It isn't encryption, and on a
 Mac someone with your password, or control of your account, can get past it.
+
+## Updates and restarting (Mac)
+
+The direct download installs an update only if it is signed by the same developer as the running copy, notarized
+by Apple, the same app, and newer. A copy built from source never replaces itself. Automatic updates are off until
+turned on, and wait until nobody is connected. A small helper opens Porthole again after a crash; it does
+nothing else and leaves when Porthole quits.

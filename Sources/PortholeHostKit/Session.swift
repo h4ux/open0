@@ -35,10 +35,12 @@ final class Session: @unchecked Sendable {
     static let silenceLimit: TimeInterval = 20
     private let heardLock = NSLock()
     private var lastHeard = Date()
+    private var stopped = false
 
     private func nextFrame() async throws -> Frame {
         let frame = try await channel.nextFrame()
-        heardLock.withLock { lastHeard = Date() }
+        // After Disconnect nothing more is applied, even what already arrived.
+        if heardLock.withLock({ lastHeard = Date(); return stopped }) { throw WireError.closed }
         return frame
     }
 
@@ -56,6 +58,7 @@ final class Session: @unchecked Sendable {
     }
 
     func stop() {
+        heardLock.withLock { stopped = true }
         channel.close()
     }
 
@@ -109,7 +112,7 @@ final class Session: @unchecked Sendable {
                 case .terminalResize:
                     if let s = try? frame.decodeJSON(TerminalSize.self) { shell.resize(s) }
                 case .pushGrant: takePushGrant(frame)
-                case .ping: channel.send(.pong, frame.payload)
+                case .ping: channel.pong(frame)
                 default: break
                 }
             }
@@ -147,7 +150,7 @@ final class Session: @unchecked Sendable {
                 case .pushGrant:
                     takePushGrant(frame)
                 case .ping:
-                    channel.send(.pong, frame.payload)
+                    channel.pong(frame)
                 case .requestKeyframe:
                     streamer?.requestKeyframe()
                 case .quality:

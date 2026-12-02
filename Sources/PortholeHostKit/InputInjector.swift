@@ -118,7 +118,9 @@ public final class InputInjector {
 
     /// dy > 0: fingers moved down → reveal content above (natural scrolling).
     private func postScroll(dx: Double, dy: Double, phase: ScrollPhase) {
-        let totalX = dx + scrollRemainder.x, totalY = dy + scrollRemainder.y
+        // A huge value from the other end would not fit an Int32.
+        func sane(_ v: Double) -> Double { v.isFinite ? min(max(v, -100_000), 100_000) : 0 }
+        let totalX = sane(sane(dx) + scrollRemainder.x), totalY = sane(sane(dy) + scrollRemainder.y)
         let ix = Int32(totalX.rounded(.towardZero)), iy = Int32(totalY.rounded(.towardZero))
         scrollRemainder = CGPoint(x: totalX - Double(ix), y: totalY - Double(iy))
         if phase == .ended { scrollRemainder = .zero }

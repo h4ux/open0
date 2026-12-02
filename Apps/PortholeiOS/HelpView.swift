@@ -52,7 +52,9 @@ final class HelpModel: ObservableObject, ScreenSourceDelegate {
     func note(_ text: String) {
         log.append("\(Date().formatted(date: .omitted, time: .standard))  \(text)")
         if log.count > 400 { log.removeFirst(log.count - 400) }
+        #if DEBUG
         try? Data(log.joined(separator: "\n").utf8).write(to: logURL, options: .atomic)
+        #endif
     }
 
     func getHelp() {
@@ -205,7 +207,7 @@ struct HelpView: View {
             Text("Send this link only to the person helping you. It works once.").multilineTextAlignment(.center)
             ShareLink("Send the link", item: invite.text).buttonStyle(.borderedProminent).controlSize(.large)
             Button("Copy the link") {
-                UIPasteboard.general.setItems([["public.utf8-plain-text": invite.text]], options: [.expirationDate: until])
+                UIPasteboard.general.setItems([["public.utf8-plain-text": invite.text]], options: [.expirationDate: until, .localOnly: true])
             }
             Text("On their Mac: Porthole menu, then Help Someone.").font(.footnote).foregroundStyle(.secondary)
             Text("Expires in \(until, style: .relative)").font(.footnote).foregroundStyle(.secondary)
@@ -224,6 +226,7 @@ struct HelpView: View {
             Text("Open the app you need help with. Come back here to stop, or use the sharing sign at the top of the screen.")
                 .multilineTextAlignment(.center)
         }
+        #if DEBUG
         if !model.log.isEmpty {
             DisclosureGroup("Details for testing") {
                 VStack(alignment: .leading, spacing: 8) {
@@ -236,6 +239,7 @@ struct HelpView: View {
             }
             .font(.footnote)
         }
+        #endif
     }
 }
 

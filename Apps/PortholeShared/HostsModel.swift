@@ -41,18 +41,22 @@ enum Keychain {
     private static let service = "app.porthole"
 
     static func set(_ data: Data, for account: String) {
-        delete(account)
-        let query: [CFString: Any] = [
-            kSecClass: kSecClassGenericPassword,
-            kSecAttrService: service,
-            kSecAttrAccount: account,
+        let item: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: account]
+        let value: [CFString: Any] = [
             kSecValueData: data,
             kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
         ]
-        SecItemAdd(query as CFDictionary, nil)
+        // Updated in place, so a failure leaves the old value rather than nothing.
+        if SecItemUpdate(item as CFDictionary, value as CFDictionary) == errSecItemNotFound {
+            SecItemAdd(item.merging(value) { $1 } as CFDictionary, nil)
+        }
     }
 
-    static func get(_ account: String) -> Data? {
+    static func get(_ account: String) -> Data? { read(account).data }
+
+    /// `missing` means there is no such item (an unsigned build can have none), as opposed to one that
+    /// can't be read now.
+    static func read(_ account: String) -> (data: Data?, missing: Bool) {
         let query: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword,
             kSecAttrService: service,
@@ -61,8 +65,8 @@ enum Keychain {
             kSecMatchLimit: kSecMatchLimitOne,
         ]
         var out: CFTypeRef?
-        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess else { return nil }
-        return out as? Data
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        return (status == errSecSuccess ? out as? Data : nil, status == errSecItemNotFound || status == errSecMissingEntitlement)
     }
 
     static func delete(_ account: String) {
@@ -82,9 +86,9 @@ final class HostsModel: ObservableObject {
     }
 
     /// Tailcat QR/link → pair. Tailscale-only link → just add (no secret).
-    func add(_ invite: PairingInvite) async throws -> PairedHost {
+    func add(_ invite: PairingInvite, onCode: @escaping @MainActor (String) -> Void = { _ in }) async throws -> PairedHost {
         let host = invite.isTailcatPairing
-            ? try await Connector.pair(invite)
+            ? try await Connector.pair(invite, onCode: onCode)
             : try await Connector.addTailnetMac(endpoint: invite.tailscaleEndpoint ?? "", port: invite.port)
         try upsert(host)
         return host
@@ -129,8 +133,17 @@ final class HostsModel: ObservableObject {
         if let i = hosts.firstIndex(where: { $0.id == host.id }) {
             // Merge: a Mac can be reachable both ways.
             var merged = hosts[i]
+            // A Mac's ID is not a secret, so a link can claim to be one you have. Its saved
+            // addresses never change by themselves.
+            let old = merged.routes
+            if host.deviceSecret == nil, let a = old.tailscaleEndpoint, let b = host.routes.tailscaleEndpoint, a != b {
+                throw ConnectorError.noRoute("You already have \(merged.name), with another address. To use the new one, forget that Mac first.")
+            }
+            if host.deviceSecret != nil, let a = old.tailcatAddress, a != host.routes.tailcatAddress {
+                throw ConnectorError.noRoute("You already have \(merged.name), with another address. If you reset Porthole on it, forget that Mac first.")
+            }
             merged.name = host.name
-            if host.routes.tailscaleEndpoint != nil { merged.routes.tailscaleEndpoint = host.routes.tailscaleEndpoint }
+            if old.tailscaleEndpoint == nil { merged.routes.tailscaleEndpoint = host.routes.tailscaleEndpoint }
             if host.deviceSecret != nil {
                 merged.deviceID = host.deviceID
                 merged.deviceSecret = host.deviceSecret
@@ -211,7 +224,14 @@ enum Connector {
            let colon = endpoint.lastIndex(of: ":"), let p = UInt16(endpoint[endpoint.index(after: colon)...]) {
             let host = String(endpoint[..<colon])
             do {
-                return (try await NWStream.connect(host: host, port: p, timeout: 6), nil, "Tailscale")
+                let stream = try await NWStream.connect(host: host, port: p, timeout: 6)
+                // A name can resolve to anywhere, and only the tailnet encrypts this connection.
+                guard let remote = stream.connection.currentPath?.remoteEndpoint,
+                      TailscaleInterface.tailnetIP(remote) != nil else {
+                    await stream.close()
+                    throw ConnectorError.noRoute("\(host) isn't on your tailnet, so Porthole didn't connect.")
+                }
+                return (stream, nil, "Tailscale")
             } catch {
                 lastError = error
             }
@@ -233,7 +253,8 @@ enum Connector {
     }
 
     /// Tailcat pairing: always over the throwaway pairing address in the QR.
-    static func pair(_ invite: PairingInvite) async throws -> PairedHost {
+    /// `onCode` gets the code to compare with the one on the Mac.
+    static func pair(_ invite: PairingInvite, onCode: @escaping @MainActor (String) -> Void) async throws -> PairedHost {
         guard let token = invite.token, let pairingAddress = invite.pairingTailcatAddress else {
             throw ConnectorError.noRoute("That isn't a Tailcat pairing code.")
         }
@@ -248,7 +269,8 @@ enum Connector {
         let name = await deviceName()
         channel.send(.pairRequest, json: PairRequest(token: token, deviceName: name,
                                                      tailcatPublicKey: identity.publicKey.rawValue))
-        let r = try await channel.expect(.pairResponse, as: PairResponse.self, timeout: .seconds(20))
+        await onCode(PairingCode.digits(token: token, deviceKey: identity.publicKey.rawValue))
+        let r = try await channel.expect(.pairResponse, as: PairResponse.self, timeout: .seconds(100))
         return PairedHost(id: r.hostID, name: r.hostName, deviceID: r.deviceID, deviceSecret: r.deviceSecret,
                           routes: r.routes, port: r.port, pairedAt: Date(), noTerminal: r.hostsTerminal == false ? true : nil)
     }
@@ -281,7 +303,8 @@ enum Connector {
             // let us in). Over Tailcat it challenges for the paired secret.
             var frame = try await withTimeout(.seconds(20)) { try await channel.nextFrame() }
             if frame.type == .challenge {
-                guard let deviceID = host.deviceID, let secret = host.deviceSecret else { throw ConnectorError.notPaired }
+                // The secret is only ever used over Tailcat, whose address is fixed at pairing.
+                guard client != nil, let deviceID = host.deviceID, let secret = host.deviceSecret else { throw ConnectorError.notPaired }
                 let challenge = try frame.decodeJSON(Challenge.self)
                 channel.send(.auth, json: Auth(deviceID: deviceID, mac: SessionAuth.mac(secret: secret, nonce: challenge.nonce)))
                 frame = try await withTimeout(.seconds(20)) { try await channel.nextFrame() }

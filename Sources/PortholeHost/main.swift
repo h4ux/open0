@@ -27,8 +27,13 @@ var settings = server.settings
 var pairAtStart = false
 func setTerminal(_ on: Bool) {
     let name: String = next { $0 }
-    let matches = server.snapshot().devices.filter { $0.name == name }
+    let matches = server.snapshot().devices.filter { $0.name == name || $0.id == name }
     if matches.isEmpty { print("no paired device named \(name)"); exit(2) }
+    if matches.count > 1 {
+        print("more than one device is named \(name); use its ID:")
+        matches.forEach { print("  \($0.id)") }
+        exit(2)
+    }
     for d in matches { server.setTerminalAllowed(on, deviceID: d.id) }
 }
 
@@ -64,6 +69,14 @@ if !InputInjector.hasAccessibility(prompt: true) {
     print("! Accessibility permission is needed for mouse/keyboard control.")
 }
 
+final class PendingPairing: @unchecked Sendable {
+    private let lock = NSLock()
+    private var request: HostServer.PairingRequest?
+    func set(_ r: HostServer.PairingRequest) { lock.withLock { request = r } }
+    func take() -> HostServer.PairingRequest? { lock.withLock { defer { request = nil }; return request } }
+}
+let pendingPairing = PendingPairing()
+
 server.onEvent = { event in
     switch event {
     case .pairingOpened(let info):
@@ -74,6 +87,9 @@ server.onEvent = { event in
         }
         print(QRCode.terminal(info.url) ?? "")
         print(info.url + "\n")
+    case .pairingRequested(let r):
+        pendingPairing.set(r)
+        print("\n\(r.name) wants to pair. Code: \(r.code)\nType y + Return only if that device shows the same code; n to refuse.")
     case .paired(let name): print("✓ Paired \(name)")
     case .revoked(let name, let reason): print("✗ Revoked \(name): \(reason)")
     case .sessionStarted(let s): print("▶︎ \(s.peerName) connected (\(s.kind.rawValue)) via \(s.via.rawValue)")
@@ -110,6 +126,11 @@ if pairAtStart || (snap.tailcatActive && snap.devices.isEmpty) {
 
 Thread.detachNewThread {
     while let line = readLine() {
+        let answer = line.trimmingCharacters(in: .whitespaces).lowercased()
+        if ["y", "n"].contains(answer), let r = pendingPairing.take() {
+            server.answerPairing(r, allow: answer == "y")
+            continue
+        }
         if line.trimmingCharacters(in: .whitespaces).lowercased() == "p" {
             Task { _ = try? await server.openPairing() }
         }

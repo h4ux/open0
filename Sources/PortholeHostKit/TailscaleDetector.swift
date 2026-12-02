@@ -38,6 +38,7 @@ public struct TailnetPeer: Equatable, Sendable {
 
     public var description: String {
         [displayName ?? loginName, deviceName].compactMap { $0 }.joined(separator: " · ")
+            .filter { !$0.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) } }
     }
 }
 
@@ -71,8 +72,27 @@ public enum TailscaleDetector {
         return TailscaleStatus(installed: appInstalled, running: false)
     }
 
+    /// Whether `whois` can answer at all (never in the App Store version).
+    public static var canIdentifyPeers: Bool { cliPath != nil }
+
+    private static let whoisQueue = DispatchQueue(label: "porthole.whois")
+    private static var recent: [String: (peer: TailnetPeer, at: Date)] = [:]      // on whoisQueue
+
+    /// One at a time, off Swift's shared threads: peers decide how often this runs.
+    public static func whois(_ ip: String) async -> TailnetPeer? {
+        await withCheckedContinuation { cont in
+            whoisQueue.async {
+                recent = recent.filter { Date().timeIntervalSince($0.value.at) < 10 }
+                if let known = recent[ip] { cont.resume(returning: known.peer); return }
+                let peer = lookUp(ip)
+                if let peer { recent[ip] = (peer, Date()) }
+                cont.resume(returning: peer)
+            }
+        }
+    }
+
     /// `tailscale whois --json <ip>`. nil if the CLI isn't available.
-    public static func whois(_ ip: String) -> TailnetPeer? {
+    private static func lookUp(_ ip: String) -> TailnetPeer? {
         guard let path = cliPath, let data = run(path, ["whois", "--json", ip]),
               let w = try? JSONDecoder().decode(WhoIsJSON.self, from: data) else { return nil }
         var device = w.Node?.ComputedName ?? w.Node?.Hostinfo?.Hostname ?? w.Node?.Name

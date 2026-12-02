@@ -128,7 +128,7 @@ struct AddMacSheet: View {
         status = "Connecting…"
         Task {
             do {
-                if let invite { _ = try await hosts.add(invite) } else { _ = try await hosts.addTailnetMac(name: entry) }
+                if let invite { _ = try await hosts.add(invite) { status = "Allow it on the other Mac if it shows this code: \($0)" } } else { _ = try await hosts.addTailnetMac(name: entry) }
                 dismiss()
             } catch {
                 busy = false

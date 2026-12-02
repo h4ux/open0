@@ -22,3 +22,9 @@
 - Picture quality can be changed during a session, with a suggestion when the connection gets slow or fast.
 - A Mac reports whether it can open terminals, so Terminal is hidden for Macs with the App Store version.
 - Get Help: an iPhone or iPad (iOS 27) can show its screen, view-only, to someone using Porthole on a Mac. Tried on one iPhone; rotation and folding still need testing.
+- Security: pairing now needs Allow on the Mac, after comparing a 4-digit code. A removed device can no longer reach
+  the Mac when it was the last one. Programs on the Mac itself can't connect to Porthole. Malformed traffic can't crash
+  either side, a silent peer can't hold a connection open, and a link can't change a saved Mac's address or lead
+  off the tailnet. Disconnect stops input at once.
+- Mac: About shows the version and where it came from, checks for updates, and can update itself (direct download).
+- Mac: Porthole opens again after a crash and tells you.

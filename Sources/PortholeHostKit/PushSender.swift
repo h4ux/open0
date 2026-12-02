@@ -12,7 +12,7 @@ struct StoredPushGrant: Codable, Equatable {
     var lastSeen: Date
 }
 
-enum PushKind: String { case connected, paired, removed }
+enum PushKind: String { case connected, paired, removed, restarted }
 
 struct PushSender {
     let store: HostStore

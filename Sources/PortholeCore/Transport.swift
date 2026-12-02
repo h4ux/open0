@@ -101,6 +101,15 @@ public final class NWStream: ByteStream, @unchecked Sendable {
     }
 
     public func receive() async throws -> Data {
+        // Cancelling (a timeout) must end the wait, or a silent peer holds it forever.
+        try await withTaskCancellationHandler {
+            try await receiveOnce()
+        } onCancel: {
+            connection.cancel()
+        }
+    }
+
+    private func receiveOnce() async throws -> Data {
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Data, Error>) in
             connection.receive(minimumIncompleteLength: 1, maximumLength: 256 * 1024) { data, _, isComplete, error in
                 if let data, !data.isEmpty {
@@ -154,6 +163,9 @@ public final class MessageChannel: @unchecked Sendable {
 
     private let lock = NSLock()
     private var pending = 0
+    private var queuedBytes = 0
+    /// A peer that stops reading must not fill this device's memory.
+    private static let maxQueuedBytes = 64 * 1024 * 1024
     private var closed = false
     private var finalized = false
     private var continuation: AsyncStream<Outgoing>.Continuation?
@@ -162,8 +174,10 @@ public final class MessageChannel: @unchecked Sendable {
     /// Called once when the channel is torn down (write error, EOF handling, or `close()`).
     public var onClose: (@Sendable () -> Void)?
 
-    public init(_ stream: ByteStream) {
+    /// `maxFrame` limits what the peer can send. Raise it once the peer is known.
+    public init(_ stream: ByteStream, maxFrame: Int = Wire.maxFrameLength) {
         self.stream = stream
+        decoder.limit = maxFrame
         var cont: AsyncStream<Outgoing>.Continuation!
         let queue = AsyncStream<Outgoing>(bufferingPolicy: .unbounded) { cont = $0 }
         self.continuation = cont
@@ -171,6 +185,7 @@ public final class MessageChannel: @unchecked Sendable {
             for await item in queue {
                 do {
                     try await stream.send(item.data)
+                    self.didSend(item.data.count)
                 } catch {
                     if item.droppable { self.didSendDroppable() }
                     break
@@ -179,6 +194,18 @@ public final class MessageChannel: @unchecked Sendable {
             }
             await self.finalize()
         }
+    }
+
+    /// Call from the reader, between frames.
+    public func allowLargeFrames() { decoder.limit = Wire.maxFrameLength }
+
+    /// Answers a ping, unless it is suspiciously large.
+    public func pong(_ ping: Frame) {
+        if ping.payload.count <= Wire.maxPing { send(.pong, ping.payload) }
+    }
+
+    private func didSend(_ bytes: Int) {
+        lock.lock(); queuedBytes -= bytes; lock.unlock()
     }
 
     private func didSendDroppable() {
@@ -202,9 +229,17 @@ public final class MessageChannel: @unchecked Sendable {
             if pending >= maxPending { lock.unlock(); return false }
             pending += 1
         }
+        let data = Wire.encode(type, payload)
+        guard queuedBytes + data.count <= Self.maxQueuedBytes else {
+            if droppable { pending -= 1 }
+            lock.unlock()
+            close()
+            return false
+        }
+        queuedBytes += data.count
         let cont = continuation
         lock.unlock()
-        cont?.yield(Outgoing(data: Wire.encode(type, payload), droppable: droppable))
+        cont?.yield(Outgoing(data: data, droppable: droppable))
         return true
     }
 

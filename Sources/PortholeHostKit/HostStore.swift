@@ -104,6 +104,7 @@ final class HostStore: @unchecked Sendable {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
         url = dir.appendingPathComponent("host.json")
+        try Self.claim(dir.appendingPathComponent("host.lock"))
         if let data = try? Data(contentsOf: url) {
             state = try JSONDecoder().decode(HostState.self, from: data)
         } else {
@@ -112,17 +113,28 @@ final class HostStore: @unchecked Sendable {
         }
     }
 
+    /// The menu bar app and the CLI share this state, so only one runs at a time.
+    private static func claim(_ lockFile: URL) throws {
+        let fd = open(lockFile.path, O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0o600)
+        guard fd >= 0 else { throw WireError.unexpected("Can't open Porthole's state folder.") }
+        for _ in 0..<30 {                       // an update relaunches while the old copy quits
+            if flock(fd, LOCK_EX | LOCK_NB) == 0 { return }     // held until the process ends
+            usleep(100_000)
+        }
+        Darwin.close(fd)
+        throw WireError.unexpected("Porthole is already running on this Mac.")
+    }
+
     var snapshot: HostState {
         lock.lock(); defer { lock.unlock() }
         return state
     }
 
     func update(_ change: (inout HostState) -> Void) {
-        lock.lock()
+        // Written under the lock: an older copy landing last could bring back a removed device.
+        lock.lock(); defer { lock.unlock() }
         change(&state)
-        let copy = state
-        lock.unlock()
-        do { try write(copy) } catch { hostLog("!! could not save state: \(error)") }
+        do { try write(state) } catch { hostLog("!! could not save state: \(error)") }
     }
 
     func device(id: String) -> PairedDevice? {

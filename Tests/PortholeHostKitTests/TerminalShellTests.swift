@@ -86,8 +86,8 @@ final class TerminalShellTests: XCTestCase {
     }
 
     func testHistoryIsBounded() async throws {
-        let (shell, _, c1) = try start(["/bin/sh", "-c", "yes 0123456789 | head -c 1000000; echo end; sleep 60"])
-        try await Task.sleep(for: .seconds(1))
+        let (shell, out, c1) = try start(["/bin/sh", "-c", "yes 0123456789 | head -c 1000000; echo end; sleep 60"])
+        try await waitFor("output") { out.got(.terminalData).contains("end") }
         shell.detach(c1)
         let late = SinkStream(), c2 = MessageChannel(late)
         shell.attach(c2, size: size)

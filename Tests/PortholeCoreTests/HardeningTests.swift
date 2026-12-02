@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+// Things a hostile peer could try.
+
+import Network
+import XCTest
+import TailcatKit
+@testable import PortholeCore
+
+final class HardeningTests: XCTestCase {
+    func testManyUnknownFramesDoNotOverflowTheStack() throws {
+        var decoder = FrameDecoder()
+        decoder.append(Data(repeating: 0, count: 0))
+        var flood = Data()
+        for _ in 0..<52_000 { flood.append(contentsOf: [0, 0, 0, 1, 250]) }
+        decoder.append(flood + Wire.encode(.ping))
+        XCTAssertEqual(try decoder.next()?.type, .ping)
+    }
+
+    func testUnknownPeersGetASmallFrameLimit() {
+        var decoder = FrameDecoder()
+        decoder.limit = Wire.maxUnknownPeerFrame
+        decoder.append(Data([0, 2, 0, 0]))
+        XCTAssertThrowsError(try decoder.next())
+    }
+
+    func testTimeoutEndsASilentTCPConnection() async throws {
+        let listener = try NWListener(using: .tcp, on: .any)
+        let ready = expectation(description: "listening")
+        listener.stateUpdateHandler = { if case .ready = $0 { ready.fulfill() } }
+        var held: [NWConnection] = []
+        listener.newConnectionHandler = { held.append($0); $0.start(queue: .main) }
+        listener.start(queue: .main)
+        await fulfillment(of: [ready], timeout: 5)
+        let stream = try await NWStream.connect(host: "127.0.0.1", port: listener.port!.rawValue)
+        let began = Date()
+        do {
+            _ = try await withTimeout(.milliseconds(300)) { try await stream.receive() }
+            XCTFail("expected a timeout")
+        } catch {}
+        XCTAssertLessThan(Date().timeIntervalSince(began), 3)
+        listener.cancel()
+    }
+
+    func testOwnAddressesAreLocal() {
+        XCTAssertTrue(TailscaleInterface.isLocal("127.0.0.1"))
+        XCTAssertTrue(TailscaleInterface.isLocal("::1"))
+        XCTAssertFalse(TailscaleInterface.isLocal("192.0.2.1"))
+        if let mine = TailscaleInterface.tailnetIPv4() { XCTAssertTrue(TailscaleInterface.isLocal(mine)) }
+    }
+
+    func testOnlyTailnetAddressesCount() {
+        func ip(_ s: String) -> String? { TailscaleInterface.tailnetIP(.hostPort(host: NWEndpoint.Host(s), port: 1)) }
+        XCTAssertNotNil(ip("100.64.0.1"))
+        XCTAssertNotNil(ip("fd7a:115c:a1e0::1"))
+        for s in ["192.0.2.1", "100.128.0.1", "fd7a:115c:a1e1::1", "::1", "example.com"] { XCTAssertNil(ip(s), s) }
+    }
+
+    func testPairingCodeDependsOnTokenAndDevice() {
+        let t = Data(repeating: 1, count: 24)
+        let code = PairingCode.digits(token: t, deviceKey: "a")
+        XCTAssertEqual(code.count, 4)
+        XCTAssertEqual(code, PairingCode.digits(token: t, deviceKey: "a"))
+        XCTAssertNotEqual((0..<8).map { PairingCode.digits(token: t, deviceKey: "\($0)") }, Array(repeating: code, count: 8))
+    }
+
+    /// Real network: the stand-in key keeps strangers out when no device is paired.
+    func testAllowlistWithOnlyTheStandInKeyRefusesOthers() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["PORTHOLE_NETWORK_TESTS"] == "1")
+        for (allowed, expected) in [([], true), ([try Identity.generate().publicKey], false)] {
+            let server = try TailcatServer(configuration: .init(allowedClients: allowed))
+            let listener = try await server.listen(on: 7300)
+            let accept = Task { for try await _ in listener.connections {} }
+            let address = try await server.start()
+            let client = try TailcatClient(address: address, identity: try Identity.generate())
+            let reached = (try? await client.connect(port: 7300, timeout: .seconds(12))) != nil
+            XCTAssertEqual(reached, expected)
+            accept.cancel()
+            await client.close()
+            await server.close()
+        }
+    }
+
+    func testVersionsAndReleases() throws {
+        XCTAssertLessThan(AppVersion("0.2.9")!, AppVersion("v0.10")!)
+        XCTAssertEqual(AppVersion("1.0")!, AppVersion("1")!)
+        for bad in ["", "v", "1..2", "1.2-beta", "../1", "1.2.3.4.5"] { XCTAssertNil(AppVersion(bad), bad) }
+        func release(_ tag: String, draft: Bool = false, host: String = "github.com/h4ux/porthole") -> String {
+            let v = tag.dropFirst()
+            return "{\"tag_name\":\"\(tag)\",\"draft\":\(draft),\"assets\":[{\"name\":\"x\",\"browser_download_url\":\"https://\(host)/releases/download/\(tag)/Porthole-\(v)-mac.zip\"}]}"
+        }
+        let json = "[" + [release("v0.2.1"), release("v0.3.0"), release("v9.0", draft: true), release("v8.0", host: "example.com/x/y")].joined(separator: ",") + "]"
+        let found = GitHubRelease.newest(in: try JSONDecoder().decode([GitHubRelease].self, from: Data(json.utf8)))
+        XCTAssertEqual(found?.version.description, "0.3.0")
+    }
+}

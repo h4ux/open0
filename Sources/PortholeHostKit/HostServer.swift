@@ -21,6 +21,8 @@ public enum HostEvent: Sendable {
     case stateChanged
     case pairingOpened(PairingInfo)
     case pairingClosed
+    /// Answer with `answerPairing`.
+    case pairingRequested(HostServer.PairingRequest)
     case paired(String)
     case revoked(name: String, reason: String)
     case sessionStarted(SessionInfo)
@@ -70,6 +72,13 @@ public final class HostServer: @unchecked Sendable {
     private var sweepTask: Task<Void, Never>?
     /// Open shells by device. They outlive a connection; see TerminalShell.
     private var shells: [String: TerminalShell] = [:]
+    /// Connections that haven't proved who they are.
+    private var unknownPeers = 0
+    static let maxUnknownPeers = 16
+
+    /// Asks the person at this Mac about a device that has the pairing code.
+    public struct PairingRequest: Sendable, Equatable { public let id: UUID; public let name: String; public let code: String }
+    private var awaiting: (request: PairingRequest, answer: CheckedContinuation<Bool, Never>)?
 
     private struct PairingWindow {
         let id = UUID()
@@ -176,6 +185,12 @@ public final class HostServer: @unchecked Sendable {
         let old = store.snapshot.settings
         guard new != old else { return }
         store.update { $0.settings = new }
+        if new.onlyMyTailnetUser, !old.onlyMyTailnetUser {
+            // Who is connected now was let in under the looser rule.
+            lock.lock(); let s = activeSession; lock.unlock()
+            if s?.info.via == .tailscale { s?.stop() }
+            endShells { $0.hasPrefix("tailnet:") }
+        }
         if !new.tailnetTerminal { endTerminal { $0.deviceID == nil } keys: { $0.hasPrefix("tailnet:") } }
         lock.lock(); let isRunning = running; lock.unlock()
         guard isRunning else { return }          // applied on start()
@@ -186,6 +201,15 @@ public final class HostServer: @unchecked Sendable {
             emit(.stateChanged)
         }
     }
+
+    /// Someone is connected or left a terminal running.
+    public var isInUse: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return activeSession != nil || shells.values.contains { $0.isRunning }
+    }
+
+    /// Tells phones that asked for notices that Porthole is back after a crash.
+    public func announceRestart() { push.notifyAll(.restarted) }
 
     public func disconnectSession() {
         lock.lock(); let s = activeSession; lock.unlock()
@@ -235,6 +259,13 @@ public final class HostServer: @unchecked Sendable {
 
     // MARK: Tailscale
 
+    private func admitUnknownPeer() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard unknownPeers < Self.maxUnknownPeers else { return false }
+        unknownPeers += 1
+        return true
+    }
+
     private func startTailscale(ip: String, port: UInt16) throws {
         guard let p = NWEndpoint.Port(rawValue: port) else { return }
         let params = NWStream.tcpParameters()
@@ -245,8 +276,9 @@ public final class HostServer: @unchecked Sendable {
         let listener = try NWListener(using: params)
         listener.newConnectionHandler = { [weak self] conn in
             guard let self else { conn.cancel(); return }
-            guard let peerIP = Self.tailnetPeerIP(conn.endpoint) else {
-                hostLog("!! Rejected non-tailnet peer \(conn.endpoint)")
+            // Programs on this Mac reach its tailnet address too, and no ACL covers them.
+            guard let peerIP = TailscaleInterface.tailnetIP(conn.endpoint), !TailscaleInterface.isLocal(peerIP) else {
+                hostLog("!! Rejected a peer that isn't another tailnet device")
                 conn.cancel()
                 return
             }
@@ -269,25 +301,6 @@ public final class HostServer: @unchecked Sendable {
         lock.lock(); nwListener = listener; lock.unlock()
     }
 
-    /// The peer's address if it is inside Tailscale's ranges, else nil.
-    static func tailnetPeerIP(_ endpoint: NWEndpoint) -> String? {
-        guard case let .hostPort(host, _) = endpoint else { return nil }
-        switch host {
-        case .ipv4(let a):
-            let b = [UInt8](a.rawValue)
-            guard b.count == 4 else { return nil }
-            let ip = UInt32(b[0]) << 24 | UInt32(b[1]) << 16 | UInt32(b[2]) << 8 | UInt32(b[3])
-            return TailscaleInterface.isTailnet(ip) ? "\(b[0]).\(b[1]).\(b[2]).\(b[3])" : nil
-        case .ipv6(let a):
-            // Tailscale ULA range fd7a:115c:a1e0::/48
-            let b = [UInt8](a.rawValue)
-            guard b.count == 16, b[0] == 0xfd, b[1] == 0x7a, b[2] == 0x11, b[3] == 0x5c, b[4] == 0xa1, b[5] == 0xe0 else { return nil }
-            return "\(a)".split(separator: "%").first.map(String.init)
-        default:
-            return nil
-        }
-    }
-
     // MARK: Tailcat
 
     private func startTailcat() async throws {
@@ -301,7 +314,10 @@ public final class HostServer: @unchecked Sendable {
             snap = store.snapshot
         }
         let relay: RelaySelection = snap.tailcatRegionID.map { .region($0) } ?? .automatic
-        let allowed = snap.devices.compactMap { $0.tailcatPublicKey.flatMap(NodePublicKey.init(rawValue:)) }
+        // Tailcat lets everyone in when this list is empty, so it never is: the key of an
+        // identity nobody keeps stands in.
+        let allowed = [try Identity.generate().publicKey]
+            + snap.devices.compactMap { $0.tailcatPublicKey.flatMap(NodePublicKey.init(rawValue:)) }
 
         let server = try TailcatServer(configuration: .init(identity: identity, relay: relay, allowedClients: allowed))
         let listener = try await server.listen(on: snap.settings.port)
@@ -401,7 +417,10 @@ public final class HostServer: @unchecked Sendable {
         lock.lock()
         let window = pairing
         pairing = nil
+        let waiting = awaiting
+        awaiting = nil
         lock.unlock()
+        waiting?.answer.resume(returning: false)
         if let window {
             await window.server.close()
             emit(.pairingClosed)
@@ -469,14 +488,21 @@ public final class HostServer: @unchecked Sendable {
     // MARK: Connections
 
     private func handle(stream: ByteStream, via: ConnectionMode, peerIP: String?, pairingOnly: Bool) async {
-        let channel = MessageChannel(stream)
+        let channel = MessageChannel(stream, maxFrame: Wire.maxUnknownPeerFrame)
+        guard admitUnknownPeer() else { channel.close(); return }
+        let known = OnceFlag()
+        let admitted: () -> Void = { [weak self] in
+            guard known.claim(), let self else { return }
+            self.lock.withLock { self.unknownPeers -= 1 }
+        }
+        defer { admitted() }
         do {
             let first = try await withTimeout(.seconds(15)) { try await channel.nextFrame() }
             switch first.type {
             case .pairRequest where pairingOnly:
                 try await handlePair(channel, try first.decodeJSON(PairRequest.self))
             case .hello where !pairingOnly:
-                try await handleHello(channel, try first.decodeJSON(Hello.self), via: via, peerIP: peerIP)
+                try await handleHello(channel, try first.decodeJSON(Hello.self), via: via, peerIP: peerIP, admitted: admitted)
             default:
                 refuse(channel, pairingOnly ? "This link is only for pairing." : "Unexpected message.")
             }
@@ -500,11 +526,23 @@ public final class HostServer: @unchecked Sendable {
         guard let window = consumePairing(token: req.token) else {
             return refuse(channel, "This pairing code is invalid or has expired. Create a new one on the Mac.")
         }
+        // The throwaway server goes away however this ends, once the answer is flushed.
+        defer {
+            let server = window.server
+            Task { try? await Task.sleep(for: .seconds(3)); await server.close() }
+        }
         guard let key = req.tailcatPublicKey.flatMap(NodePublicKey.init(rawValue:)) else {
             return refuse(channel, "Missing device key.")
         }
 
-        let device = PairedDevice(id: UUID().uuidString, name: String(req.deviceName.prefix(64)),
+        // The code could have been photographed or forwarded, so the person here decides.
+        let name = HelpCode.safeName(req.deviceName)
+        let allowed = await askToPair(name: name, code: PairingCode.digits(token: window.token, deviceKey: key.rawValue))
+        guard allowed else {
+            emit(.pairingClosed)
+            return refuse(channel, "The Mac didn't allow this device.")
+        }
+        let device = PairedDevice(id: UUID().uuidString, name: name,
                                   secret: SessionAuth.randomBytes(32), tailcatPublicKey: key.rawValue,
                                   pairedAt: Date(), lastUsed: Date())
         // WireGuard-level allowlist: only paired devices can reach the Mac over Tailcat.
@@ -523,13 +561,35 @@ public final class HostServer: @unchecked Sendable {
         emit(.pairingClosed)
         emit(.stateChanged)
         channel.close()
-
-        // Let the response flush before the throwaway pairing server goes away.
-        try? await Task.sleep(for: .seconds(3))
-        await window.server.close()
     }
 
-    private func handleHello(_ channel: MessageChannel, _ hello: Hello, via: ConnectionMode, peerIP: String?) async throws {
+    private func askToPair(name: String, code: String) async -> Bool {
+        let request = PairingRequest(id: UUID(), name: name, code: code)
+        return await withCheckedContinuation { cont in
+            lock.lock()
+            let old = awaiting
+            awaiting = (request, cont)
+            lock.unlock()
+            old?.answer.resume(returning: false)
+            emit(.pairingRequested(request))
+            Task { [weak self] in
+                try? await Task.sleep(for: .seconds(90))
+                self?.answerPairing(request, allow: false)
+            }
+        }
+    }
+
+    /// The answer to `.pairingRequested`. Late or repeated answers do nothing.
+    public func answerPairing(_ request: PairingRequest, allow: Bool) {
+        lock.lock()
+        guard let waiting = awaiting, waiting.request == request else { lock.unlock(); return }
+        awaiting = nil
+        lock.unlock()
+        waiting.answer.resume(returning: allow)
+    }
+
+    private func handleHello(_ channel: MessageChannel, _ hello: Hello, via: ConnectionMode, peerIP: String?,
+                             admitted: () -> Void) async throws {
         guard hello.protocolVersion == portholeProtocolVersion else {
             return refuse(channel, "Version mismatch: update Porthole on both devices.")
         }
@@ -542,7 +602,12 @@ public final class HostServer: @unchecked Sendable {
         switch via {
         case .tailscale:
             // The tailnet ACL already allowed this peer to reach us.
-            let peer = peerIP.flatMap(TailscaleDetector.whois)
+            var peer: TailnetPeer?
+            if let peerIP { peer = await TailscaleDetector.whois(peerIP) }
+            // Where Tailscale can be asked, a peer it doesn't know isn't on the tailnet.
+            if peer == nil, TailscaleDetector.canIdentifyPeers {
+                return refuse(channel, "Tailscale on the Mac couldn't identify this device.")
+            }
             if snap.settings.onlyMyTailnetUser {
                 lock.lock(); let mine = tailscale.loginName; lock.unlock()
                 guard let mine, let theirs = peer?.loginName, mine.caseInsensitiveCompare(theirs) == .orderedSame else {
@@ -550,7 +615,7 @@ public final class HostServer: @unchecked Sendable {
                     return refuse(channel, "This Mac only accepts devices signed in to Tailscale as its owner.")
                 }
             }
-            let name = peer.map(\.description).flatMap { $0.isEmpty ? nil : $0 } ?? hello.deviceName
+            let name = peer.map(\.description).flatMap { $0.isEmpty ? nil : $0 } ?? "\(HelpCode.safeName(hello.deviceName)) (unverified name)"
             info = SessionInfo(peerName: name, via: .tailscale, deviceID: nil)
             terminalAllowed = snap.settings.tailnetTerminal
             if let ip = peerIP, let login = peer?.loginName { shellKey = "tailnet:\(login.lowercased()):\(ip)" }
@@ -570,6 +635,9 @@ public final class HostServer: @unchecked Sendable {
             shellKey = "device:\(device.id)"
             if hello.probe != true { touch(deviceID: device.id) }
         }
+
+        channel.allowLargeFrames()
+        admitted()
 
         if hello.probe == true {
             // "Add this Mac" check from a device: identify ourselves, no session.
