@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.2 and earlier
+
 - First build that compiles: Mac menu bar app, `porthole-host`, iPhone and iPad app.
 - Pointer mode follows the available space, including folding an iPhone Duo, until you choose one.
 - A drag in progress is released when the pointer mode changes.
