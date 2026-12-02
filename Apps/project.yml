@@ -18,7 +18,7 @@ settings:
     # Keep the builder's home path out of shipped binaries.
     OTHER_SWIFT_FLAGS: "$(inherited) -file-prefix-map $(SRCROOT)/..=."
 targets:
-  # iPhone + iPad app (the paid App Store app; source is open)
+  # iPhone + iPad app (free Get Help, Premium for the rest; source is open)
   PortholeiOS:
     type: application
     platform: iOS
@@ -52,7 +52,8 @@ targets:
         # Building your own copy? Decide this for yourself.
         ITSAppUsesNonExemptEncryption: false
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
-        CFBundleShortVersionString: "0.2.2"
+        PortholePremium: "$(PORTHOLE_PREMIUM)"   # YES only in the App Store app; empty unlocks everything
+        CFBundleShortVersionString: "0.3.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
@@ -108,7 +109,7 @@ targets:
       properties:
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
         CFBundleDisplayName: Porthole
-        CFBundleShortVersionString: "0.2.2"
+        CFBundleShortVersionString: "0.3.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false   # the publisher's answer, see PortholeiOS
         LSApplicationCategoryType: public.app-category.utilities
@@ -171,11 +172,29 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.porthole.mac.store.watcher
         CODE_SIGN_ENTITLEMENTS: PortholeWatcher/Watcher.entitlements
 
+  # Purchases, against a local StoreKit configuration. Run on a simulator.
+  PortholeiOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [PortholeiOSTests]
+    dependencies:
+      - target: PortholeiOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.porthole.ios.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Porthole.app/Porthole"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+
 schemes:                              # shared, so fastlane and CI can see them
   PortholeiOS:
     build: { targets: { PortholeiOS: all } }
     run: { config: Debug }
     archive: { config: Release }
+    test:
+      targets: [PortholeiOSTests]
   PortholeMac:
     build: { targets: { PortholeMac: all } }
     run: { config: Debug }

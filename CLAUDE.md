@@ -25,8 +25,9 @@ team IDs or pairing links. Run `./scripts/check-leaks.sh --all`.
   relay region, so the address is stable). Tailcat has no `disallow` API; an upstream
   PR to add one would be welcome.
 - Auto mode: Tailscale if running on the Mac, else Tailcat. `both` is available.
-- **Open source** (Apache-2.0): Mac host, CLI, protocol, core. **Paid** iPhone/iPad
-  app on the App Store funds the project. The Mac app is free, hosts and connects, and
+- **Open source** (Apache-2.0): Mac host, CLI, protocol, core. The iPhone/iPad
+  app is free for Get Help; the rest is Premium (yearly with a 7-day trial, or lifetime; StoreKit 2, no server).
+  `PORTHOLE_PREMIUM = YES` in Local.xcconfig turns that on; builds from source have everything. Not sold in France or mainland China yet. The Mac app is free, hosts and connects, and
   ships twice: Mac App Store (`PortholeMacStore`, sandboxed: no terminal hosting, no tailscale CLI)
   and direct download (`PortholeMac`, everything).
 - No GPL dependencies (App Store). Don't use "Tailscale"/"Tailcat" in product naming.

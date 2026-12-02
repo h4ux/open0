@@ -95,7 +95,7 @@ To restrict access in your tailnet policy, add a grant like this (the Mac app ge
 | --- | --- | --- | --- |
 | **Porthole for Mac**: menu bar app, needed on every Mac you want to reach | Free | Apache-2.0 | `Apps/PortholeMac` + `Sources/PortholeHostKit` |
 | `porthole-host`: headless CLI with the same engine | Free | Apache-2.0 | `Sources/PortholeHost` |
-| **Porthole for iPhone & iPad** | Paid on the App Store; it funds the project | Apache-2.0 (build it yourself if you like) | `Apps/PortholeiOS` |
+| **Porthole for iPhone & iPad** | Free to get help. Everything else is Premium: yearly with 7 days free, or a one-time purchase. It funds the project | Apache-2.0 (build it yourself if you like) | `Apps/PortholeiOS` |
 | Protocol + core library | Free | Apache-2.0 | `Sources/PortholeCore`, `docs/PROTOCOL.md` |
 
 ## Install
@@ -129,7 +129,7 @@ Switching versions? Quit and delete the old one first, and allow the permissions
 different apps. Paired (Tailcat) devices must pair again. Macs added
 by name over Tailscale keep working; open the screen once and the Terminal option updates.
 
-On **iPhone or iPad**, the app will be paid on the App Store (coming soon). You can also build it yourself.
+On **iPhone or iPad**, the app is coming to the App Store: Get Help is free, and connecting to Macs needs Premium. Built from source, it has everything.
 
 ## Use it
 

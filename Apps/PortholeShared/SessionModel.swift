@@ -32,6 +32,9 @@ final class SessionModel: ObservableObject {
     @Published var path = ""
     @Published var latencyMs: Int?
     @Published var fps = 0
+    /// Connected, but the shell has printed nothing: the Mac may be showing a permission question.
+    @Published private(set) var terminalQuiet = false
+    private var sawOutput = false
     /// Set once the user picks a mode; nil follows the space available.
     @Published var chosenPointerMode: PointerMode?
     @Published var showHUD = true
@@ -91,6 +94,7 @@ final class SessionModel: ObservableObject {
                 session = s
                 route = s.route
                 state = .connected
+                if kind == .terminal { watchForOutput() }
                 canChangeQuality = kind == .screen && s.authOK.acceptsQuality == true
                 advisor.restart(LockPolicy.now())
                 if canChangeQuality, quality != .high { s.channel.send(.quality, json: QualityRequest(level: quality)) }
@@ -138,6 +142,15 @@ final class SessionModel: ObservableObject {
         session?.channel.send(.input, json: event)
     }
 
+    private func watchForOutput() {
+        sawOutput = false
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4))
+            guard let self, !self.sawOutput, self.state == .connected else { return }
+            self.terminalQuiet = true
+        }
+    }
+
     func type(_ data: Data) {
         session?.channel.send(.terminalData, data)
     }
@@ -173,6 +186,7 @@ final class SessionModel: ObservableObject {
     }
 
     private func emit(_ event: TerminalEvent) {
+        if case .reset = event {} else { sawOutput = true; terminalQuiet = false }
         if let onTerminal { onTerminal(event) } else { waiting.append(event) }
     }
 

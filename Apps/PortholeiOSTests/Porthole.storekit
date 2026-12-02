@@ -1,0 +1,61 @@
+{
+  "identifier": "90000001",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "90000002",
+      "localizations": [
+        {
+          "description": "All your Macs, one payment",
+          "displayName": "Premium for life",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "app.porthole.ios.premium.lifetime",
+      "referenceName": "Lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [
+    {
+      "id": "90000003",
+      "localizations": [],
+      "name": "Premium",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "3.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "90000004",
+          "introductoryOffer": {
+            "internalID": "90000005",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "All your Macs",
+              "displayName": "Premium yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "app.porthole.ios.premium.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Yearly",
+          "subscriptionGroupID": "90000003",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

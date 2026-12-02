@@ -35,6 +35,8 @@ private struct GeneralSettings: View {
             }
             Text(modeHelp).font(.caption).foregroundStyle(.secondary)
 
+            AppearanceSettings()
+
             Toggle("Open Porthole at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
 
             Toggle("Show notifications", isOn: $model.notificationsOn)
@@ -111,6 +113,17 @@ private struct AccessSettings: View {
                 Section("Terminal") {
                     Toggle("Let devices on my tailnet open a terminal", isOn: binding(\.tailnetTerminal))
                     Text("Off by default. A terminal can do anything you can do on this Mac, so turn this on only if you trust every device your tailnet ACL lets in. Paired devices have their own switch in the menu.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    HStack {
+                        Text("Full Disk Access (optional)")
+                        Spacer()
+                        Button("Open System Settings…") {
+                            if let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles") {
+                                NSWorkspace.shared.open(url)
+                            }
+                        }
+                    }
+                    Text("macOS asks on this Mac before a terminal opens Documents, Desktop, Downloads and similar places, and the command waits until someone answers. To avoid that, turn on Porthole under Full Disk Access (use + if it isn't listed), then quit and reopen Porthole. Every device you let open a terminal can then read those places.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

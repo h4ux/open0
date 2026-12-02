@@ -32,6 +32,8 @@ struct MacsView: View {
     @Environment(\.openWindow) private var openWindow
     @State private var adding = false
     @State private var removing: PairedHost?
+    @State private var renaming: PairedHost?
+    @State private var newName = ""
 
     var body: some View {
         Group {
@@ -57,6 +59,11 @@ struct MacsView: View {
         .confirmationDialog("Forget \(removing?.name ?? "this Mac")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
             Button("Forget", role: .destructive) { if let r = removing { hosts.remove(r) }; removing = nil }
         }
+        .alert("Rename this Mac", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { host in
+            TextField(host.macName ?? host.name, text: $newName)
+            Button("Rename") { hosts.rename(host, to: newName) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in Text("Only changes the name in your list. Leave it empty to use the Mac's own name.") }
         .onAppear { ClientWindows.appeared() }
         .onDisappear { ClientWindows.disappeared() }
     }
@@ -84,6 +91,7 @@ struct MacsView: View {
                         Text("Tailcat").tag(ConnectionMode?.some(.tailcat))
                     }
                 }
+                Button("Rename…") { newName = host.name; renaming = host }
                 Button("Forget This Mac…", role: .destructive) { removing = host }
             } label: { Image(systemName: "ellipsis.circle") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()

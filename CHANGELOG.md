@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.3.0
+
+- iPhone and iPad: Get Help is free, and the rest is Premium in the App Store app. Builds from source have everything.
+- Terminal: a ⌃C button, with more control keys when held, and a note when the Mac may be waiting for a permission answer.
+- Mac: Settings › Access explains Full Disk Access, which avoids folder questions in terminals.
+- Rename a Mac in your list, show Macs as cards or a list, and choose a color and light or dark look.
+
 ## 0.2.2 and earlier
 
 - First build that compiles: Mac menu bar app, `porthole-host`, iPhone and iPad app.

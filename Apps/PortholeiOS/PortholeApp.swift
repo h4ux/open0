@@ -23,6 +23,7 @@ struct PortholeApp: App {
     var body: some Scene {
         WindowGroup {
             HomeView(incomingLink: $incomingLink)
+                .themed()
                 .environmentObject(hosts)
                 .onAppear { cover(phase) }
                 .onChange(of: lock.locked) { cover(phase) }
@@ -79,8 +80,15 @@ struct HomeView: View {
     @Binding var incomingLink: PairingInvite?
     @State private var showAdd = false
     @State private var showPrivacy = false
+    @State private var showPaywall = false
+    @State private var pendingLink: PairingInvite?      // opened before Premium: added after it
+    @State private var checkedLink: PairingInvite?
     @State private var showTutorial = false
     @State private var active: OpenRequest?
+    @State private var renaming: PairedHost?
+    @State private var newName = ""
+    static let listKey = "macs.list"
+    @AppStorage(HomeView.listKey) private var asList = false
     @State private var onTailnet = TailscaleInterface.tailnetIPv4() != nil
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var hSize
@@ -96,10 +104,11 @@ struct HomeView: View {
                     if hosts.hosts.isEmpty {
                         emptyState
                     } else {
-                        LazyVGrid(columns: columns, spacing: 14) {
+                        LazyVGrid(columns: asList ? [GridItem(.flexible())] : columns, spacing: 14) {
                             ForEach(hosts.hosts) { host in
-                                MacCard(host: host) { kind in
+                                MacCard(host: host, asList: asList) { kind in
                                     Task {
+                                        guard await Premium.shared.check() else { showPaywall = true; return }
                                         if await AppLock.shared.allowConnection(to: host.name) {
                                             active = OpenRequest(host: host, kind: kind)
                                         }
@@ -129,11 +138,11 @@ struct HomeView: View {
                         .accessibilityLabel("Practice gestures")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showPrivacy = true } label: { Image(systemName: "lock.shield") }
-                        .accessibilityLabel("Security and privacy")
+                    Button { showPrivacy = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { showAdd = true } label: { Image(systemName: "plus.circle.fill").font(.title3) }
+                    Button { add() } label: { Image(systemName: "plus.circle.fill").font(.title3) }
                         .accessibilityLabel("Add a Mac")
                 }
             }
@@ -141,9 +150,19 @@ struct HomeView: View {
                 TutorialView(mode: hSize == .regular && vSize == .regular ? .direct : .trackpad) { showTutorial = false }
                     .preferredColorScheme(.dark)
             }
-            .sheet(isPresented: $showPrivacy) { PrivacyView() }
+            .sheet(isPresented: $showPrivacy) { SettingsView().themed() }
+            .alert("Rename this Mac", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { host in
+                TextField(host.macName ?? host.name, text: $newName)
+                Button("Rename") { hosts.rename(host, to: newName) }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in Text("Only changes the name in your list. Leave it empty to use the Mac's own name.") }
             .sheet(isPresented: $showAdd) { AddMacView(initial: nil) }
-            .sheet(item: $incomingLink) { AddMacView(initial: $0) }
+            .sheet(item: $checkedLink) { AddMacView(initial: $0) }
+            .sheet(isPresented: $showPaywall, onDismiss: {
+                defer { pendingLink = nil }
+                if Premium.shared.unlocked { checkedLink = pendingLink }
+            }) { PaywallView() }
+            .onChange(of: incomingLink?.id, initial: true) { openLink() }
             .fullScreenCover(item: $active) { open in
                 let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host) },
                                              onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) }) }
@@ -163,6 +182,18 @@ struct HomeView: View {
         }
     }
 
+    private func add() {
+        Task { if await Premium.shared.check() { showAdd = true } else { showPaywall = true } }
+    }
+
+    private func openLink() {
+        guard let link = incomingLink else { return }
+        incomingLink = nil
+        Task {
+            if await Premium.shared.check() { checkedLink = link } else { pendingLink = link; showPaywall = true }
+        }
+    }
+
     @ViewBuilder
     private func macMenu(_ host: PairedHost) -> some View {
         if host.usesTailscale && host.usesTailcat {
@@ -173,6 +204,7 @@ struct HomeView: View {
                 Text("Tailcat").tag(ConnectionMode?.some(.tailcat))
             }
         }
+        Button { newName = host.name; renaming = host } label: { Label("Rename", systemImage: "pencil") }
         Button(role: .destructive) { hosts.remove(host) } label: {
             Label("Forget This Mac", systemImage: "trash")
         }
@@ -189,7 +221,7 @@ struct HomeView: View {
             Spacer(minLength: 0)
         }
         .padding(12)
-        .background(.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var emptyState: some View {
@@ -199,7 +231,7 @@ struct HomeView: View {
             Text("Install Porthole on your Mac, then add it here. With Tailscale there's no pairing. Without it, scan a code once.")
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .frame(maxWidth: 460)
-            Button { showAdd = true } label: {
+            Button { add() } label: {
                 Label("Add a Mac", systemImage: "plus").frame(maxWidth: 260)
             }
             .buttonStyle(.borderedProminent)
@@ -218,6 +250,7 @@ struct OpenRequest: Identifiable {
 
 struct MacCard: View {
     let host: PairedHost
+    var asList = false
     let action: (SessionKind) -> Void
 
     private func openButton(_ title: String, _ symbol: String, _ kind: SessionKind) -> some View {
@@ -241,32 +274,68 @@ struct MacCard: View {
         }
     }
 
-    var body: some View {
+    private var icon: some View {
+        Image(systemName: "desktopcomputer")
+            .font(.system(size: 26, weight: .regular))
+            .foregroundStyle(.tint)
+            .frame(width: 46, height: 46)
+            .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var details: some View {
+        Group {
+            Text(host.name).font(.headline).foregroundStyle(.primary).lineLimit(1)
+            ViewThatFits(in: .horizontal) {
+                chips
+                chips.labelStyle(.iconOnly)         // narrow cards and large text
+            }
+            Text(host.lastConnected.map { "Used \($0.formatted(.relative(presentation: .named)))" } ?? "Not used yet")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 8) {
+            openButton("Screen", "display", .screen)
+            if host.noTerminal != true { openButton("Terminal", "terminal", .terminal) }
+        }
+    }
+
+    private var listRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) {
+                icon
+                VStack(alignment: .leading, spacing: 4) { details }.frame(minWidth: 150, alignment: .leading)
+                Spacer(minLength: 8)
+                buttons.frame(width: host.noTerminal == true ? 88 : 184).padding(.trailing, 34)     // room for the options button
+            }
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Image(systemName: "desktopcomputer")
-                        .font(.system(size: 26, weight: .regular))
-                        .foregroundStyle(.tint)
-                        .frame(width: 46, height: 46)
-                        .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    Spacer()
+                HStack(spacing: 12) {
+                    icon
+                    VStack(alignment: .leading, spacing: 4) { details }
                 }
-                Text(host.name).font(.headline).foregroundStyle(.primary).lineLimit(1)
-                ViewThatFits(in: .horizontal) {
-                    chips
-                    chips.labelStyle(.iconOnly)         // narrow cards and large text
-                }
-                Text(host.lastConnected.map { "Used \($0.formatted(.relative(presentation: .named)))" } ?? "Not used yet")
-                    .font(.caption).foregroundStyle(.secondary)
-                HStack(spacing: 8) {
-                    openButton("Screen", "display", .screen)
-                    if host.noTerminal != true { openButton("Terminal", "terminal", .terminal) }
+                .padding(.trailing, 34)
+                buttons
+            }
+        }
+    }
+
+    var body: some View {
+        Group {
+            if asList {
+                listRow
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    icon
+                    details
+                    buttons
                 }
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
     }
 }
 

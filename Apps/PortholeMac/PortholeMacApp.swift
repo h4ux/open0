@@ -14,24 +14,25 @@ struct PortholeMacApp: App {
         MenuBarExtra {
             MenuPanel()
                 .environmentObject(model)
+                .themed()
         } label: {
             menuIcon
         }
         .menuBarExtraStyle(.window)
 
         Window("Add a Device", id: "pairing") {
-            LockGate(reason: "add a device") { PairingView().environmentObject(model) }
+            LockGate(reason: "add a device") { PairingView().environmentObject(model) }.themed()
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
 
         Window("Macs", id: "macs") {
-            LockGate(reason: "show your Macs") { MacsView().environmentObject(hosts) }
+            LockGate(reason: "show your Macs") { MacsView().environmentObject(hosts) }.themed()
                 .onAppear { hosts.ownHostID = model.server?.hostID }
         }
         .defaultSize(width: 560, height: 380)
 
-        Window("Help Someone", id: "help") { HelpSomeoneView() }
+        Window("Help Someone", id: "help") { HelpSomeoneView().themed() }
             .defaultSize(width: 440, height: 420)
 
         WindowGroup(id: "session", for: OpenRequest.self) { $open in
@@ -41,13 +42,14 @@ struct PortholeMacApp: App {
                                                           onHostsTerminal: { hosts.setHostsTerminal($0, for: host) }))
                 }
                 .id(open)
+                .themed()
             }
         }
         .defaultSize(width: 1100, height: 720)
         .commandsRemoved()
 
         Settings {
-            LockGate(reason: "change Porthole's settings") { SettingsView().environmentObject(model) }
+            LockGate(reason: "change Porthole's settings") { SettingsView().environmentObject(model) }.themed()
         }
     }
 

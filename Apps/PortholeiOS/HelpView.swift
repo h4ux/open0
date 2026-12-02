@@ -283,7 +283,7 @@ struct HelpCard: View {
                 }
                 .multilineTextAlignment(.leading)
                 .padding(14)
-                .background(.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $open) { HelpView() }

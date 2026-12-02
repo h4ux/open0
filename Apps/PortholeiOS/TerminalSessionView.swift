@@ -17,6 +17,16 @@ struct TerminalSessionView: View {
                         .font(.caption2.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
+                Menu {
+                    Button("Stop the command (Control-C)") { model.type(Data([3])) }
+                    Button("End of input (Control-D)") { model.type(Data([4])) }
+                    Button("Suspend (Control-Z)") { model.type(Data([26])) }
+                    Button("Clear the screen (Control-L)") { model.type(Data([12])) }
+                } label: { Text("⌃C").font(.body.weight(.semibold)) } primaryAction: { model.type(Data([3])) }
+                    .buttonStyle(.bordered)
+                    .disabled(model.state != .connected)
+                    .accessibilityLabel("Control C")
+                    .accessibilityHint("Touch and hold for more control keys")
                 Button("Disconnect", role: .destructive) { close() }
                     .buttonStyle(.bordered)
             }
@@ -27,6 +37,12 @@ struct TerminalSessionView: View {
                     .opacity(model.state == .connected ? 1 : 0.35)
                     .disabled(model.state != .connected)
                 overlay
+                if model.terminalQuiet {
+                    Text("Nothing yet? The Mac may be asking for permission. Answer on the Mac, or open its Screen from here. Full Disk Access in Porthole's Terminal settings on the Mac avoids these questions.")
+                        .font(.footnote).padding(12).frame(maxWidth: 420)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .padding().frame(maxHeight: .infinity, alignment: .top).allowsHitTesting(false)
+                }
             }
         }
         .background(Color.black.ignoresSafeArea())

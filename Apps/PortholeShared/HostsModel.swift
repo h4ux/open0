@@ -23,6 +23,8 @@ struct PairedHost: Codable, Identifiable, Hashable {
     var preferredRoute: ConnectionMode?
     /// Porthole on this Mac can't open terminals (App Store version). Nil = not known to.
     var noTerminal: Bool?
+    /// The Mac's own name, when `name` is one you chose. Stays on this device.
+    var macName: String?
 
     var usesTailscale: Bool { routes.tailscaleEndpoint != nil }
     var usesTailcat: Bool { routes.tailcatAddress != nil && deviceSecret != nil }
@@ -125,6 +127,16 @@ final class HostsModel: ObservableObject {
         save()
     }
 
+    /// An empty name goes back to the Mac's own.
+    func rename(_ host: PairedHost, to text: String) {
+        guard let i = hosts.firstIndex(where: { $0.id == host.id }) else { return }
+        let new = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+        let own = hosts[i].macName ?? hosts[i].name
+        hosts[i].name = new.isEmpty ? own : new
+        hosts[i].macName = hosts[i].name == own ? nil : own
+        save()
+    }
+
     /// The Mac this app runs on, which can't control itself.
     var ownHostID: String?
 
@@ -142,7 +154,7 @@ final class HostsModel: ObservableObject {
             if host.deviceSecret != nil, let a = old.tailcatAddress, a != host.routes.tailcatAddress {
                 throw ConnectorError.noRoute("You already have \(merged.name), with another address. If you reset Porthole on it, forget that Mac first.")
             }
-            merged.name = host.name
+            if merged.macName != nil { merged.macName = host.name } else { merged.name = host.name }
             if old.tailscaleEndpoint == nil { merged.routes.tailscaleEndpoint = host.routes.tailscaleEndpoint }
             if host.deviceSecret != nil {
                 merged.deviceID = host.deviceID

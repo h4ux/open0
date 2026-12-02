@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Personal values go in Local.xcconfig (gitignored): DEVELOPMENT_TEAM, and for the
-// official apps only, the two below. Left empty, the apps contact no Porthole service.
+// official apps only, those below. Left empty, the apps contact no Porthole service.
 //   PORTHOLE_BACKEND_HOST = backend host name, without https
+//   PORTHOLE_PREMIUM = YES sells Premium in the iPhone and iPad app; empty unlocks everything
 //   PORTHOLE_IOS_ENTITLEMENTS = PortholeiOS/Push.entitlements
 PORTHOLE_BACKEND_HOST =
+PORTHOLE_PREMIUM =
 PORTHOLE_IOS_ENTITLEMENTS =
 #include? "Local.xcconfig"
