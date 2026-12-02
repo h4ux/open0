@@ -55,6 +55,7 @@ public final class HostServer: @unchecked Sendable {
     public let hostName: String
 
     private let store: HostStore
+    private let push: PushSender
     private let lock = NSLock()
     private var tailscale = TailscaleStatus.unknown
     private var useTailscale = false
@@ -67,6 +68,8 @@ public final class HostServer: @unchecked Sendable {
     private var pairing: PairingWindow?
     private var activeSession: Session?
     private var sweepTask: Task<Void, Never>?
+    /// Open shells by device. They outlive a connection; see TerminalShell.
+    private var shells: [String: TerminalShell] = [:]
 
     private struct PairingWindow {
         let id = UUID()
@@ -80,9 +83,11 @@ public final class HostServer: @unchecked Sendable {
 
     public init() throws {
         store = try HostStore()
+        push = PushSender(store: store)
         hostName = Host.current().localizedName ?? "Mac"
     }
 
+    public var hostID: String { store.snapshot.hostID }
     public var settings: HostSettings { store.snapshot.settings }
 
     public func snapshot() -> HostSnapshot {
@@ -154,6 +159,7 @@ public final class HostServer: @unchecked Sendable {
         running = false
         lock.unlock()
         session?.stop()
+        endShells { _ in true }
         listener?.cancel()
         await server?.close()
         lock.lock(); restartingTailcat = false; lock.unlock()
@@ -170,6 +176,7 @@ public final class HostServer: @unchecked Sendable {
         let old = store.snapshot.settings
         guard new != old else { return }
         store.update { $0.settings = new }
+        if !new.tailnetTerminal { endTerminal { $0.deviceID == nil } keys: { $0.hasPrefix("tailnet:") } }
         lock.lock(); let isRunning = running; lock.unlock()
         guard isRunning else { return }          // applied on start()
         if new.mode != old.mode || new.port != old.port {
@@ -183,6 +190,47 @@ public final class HostServer: @unchecked Sendable {
     public func disconnectSession() {
         lock.lock(); let s = activeSession; lock.unlock()
         s?.stop()
+    }
+
+    /// Lets a paired device open a terminal, or takes that back at once.
+    public func setTerminalAllowed(_ on: Bool, deviceID: String) {
+        store.update { state in
+            if let i = state.devices.firstIndex(where: { $0.id == deviceID }) { state.devices[i].terminalAllowed = on }
+        }
+        if !on { endTerminal { $0.deviceID == deviceID } keys: { $0 == "device:\(deviceID)" } }
+        emit(.stateChanged)
+    }
+
+    // MARK: Terminals
+
+    private func endTerminal(session matches: (SessionInfo) -> Bool, keys: (String) -> Bool) {
+        lock.lock(); let s = activeSession; lock.unlock()
+        if let s, s.info.kind == .terminal, matches(s.info) { s.stop() }
+        endShells(keys)
+    }
+
+    private func endShells(_ matching: (String) -> Bool) {
+        lock.lock()
+        let ended = shells.filter { matching($0.key) }
+        ended.keys.forEach { shells[$0] = nil }
+        lock.unlock()
+        ended.values.forEach { $0.kill() }
+    }
+
+    /// The device's running shell, or a new one.
+    private func shell(for key: String, size: TerminalSize) throws -> TerminalShell {
+        lock.lock()
+        if let s = shells[key], s.isRunning { lock.unlock(); return s }
+        lock.unlock()
+        let s = try TerminalShell(size: size)
+        lock.lock()
+        shells[key] = s
+        lock.unlock()
+        s.onExit = { [weak self, weak s] in
+            guard let self, let s else { return }
+            self.lock.withLock { if self.shells[key] === s { self.shells[key] = nil } }
+        }
+        return s
     }
 
     // MARK: Tailscale
@@ -374,14 +422,18 @@ public final class HostServer: @unchecked Sendable {
     public func revoke(deviceID: String, reason: String = "Revoked on this Mac") async {
         guard let device = store.device(id: deviceID) else { return }
         store.update { $0.devices.removeAll { $0.id == deviceID } }
+        push.send(.removed, to: push.take(deviceIDs: [deviceID]))
         lock.lock(); let s = activeSession; lock.unlock()
         if s?.info.deviceID == deviceID { s?.stop() }
+        endShells { $0 == "device:\(deviceID)" }
         emit(.revoked(name: device.name, reason: reason))
         await restartTailcat()
     }
 
     /// Revokes Tailcat devices unused for longer than `autoRevokeDays`.
     func sweepExpired() async {
+        lock.lock(); let stale = Set(shells.filter { $0.value.isStale }.keys); lock.unlock()
+        if !stale.isEmpty { endShells { stale.contains($0) } }
         let snap = store.snapshot
         let days = snap.settings.autoRevokeDays
         guard days > 0 else { return }
@@ -393,11 +445,18 @@ public final class HostServer: @unchecked Sendable {
         guard !expired.isEmpty else { return }
         let ids = Set(expired.map(\.id))
         store.update { $0.devices.removeAll { ids.contains($0.id) } }
+        push.send(.removed, to: push.take(deviceIDs: ids))
+        endShells { key in ids.contains { key == "device:\($0)" } }
         for d in expired {
             hostLog("Revoked \(d.name): unused for \(days) days")
             emit(.revoked(name: d.name, reason: "Not used for \(days) days"))
         }
         await restartTailcat()
+    }
+
+    private func terminalStillAllowed(_ info: SessionInfo) -> Bool {
+        guard let id = info.deviceID else { return store.snapshot.settings.tailnetTerminal }
+        return store.device(id: id)?.terminalAllowed == true
     }
 
     private func touch(deviceID: String?) {
@@ -427,10 +486,10 @@ public final class HostServer: @unchecked Sendable {
         }
     }
 
-    private func refuse(_ channel: MessageChannel, _ reason: String) {
+    private func refuse(_ channel: MessageChannel, _ reason: String, noTerminal: Bool? = nil) {
         hostLog("!! Refused: \(reason)")
         emit(.refused(reason))
-        channel.send(.refused, json: Refused(reason: reason))
+        channel.send(.refused, json: Refused(reason: reason, noTerminal: noTerminal))
         channel.close()
     }
 
@@ -456,9 +515,11 @@ public final class HostServer: @unchecked Sendable {
         let routes = HostRoutes(tailcatAddress: address?.rawValue, tailscaleEndpoint: tailscaleEndpoint)
         channel.send(.pairResponse, json: PairResponse(hostID: store.snapshot.hostID, hostName: hostName,
                                                        deviceID: device.id, deviceSecret: device.secret,
-                                                       routes: routes, port: store.snapshot.settings.port))
+                                                       routes: routes, port: store.snapshot.settings.port,
+                                                       hostsTerminal: TerminalShell.available))
         hostLog("✓ Paired \(device.name)")
         emit(.paired(device.name))
+        push.notifyAll(.paired)
         emit(.pairingClosed)
         emit(.stateChanged)
         channel.close()
@@ -474,6 +535,9 @@ public final class HostServer: @unchecked Sendable {
         }
         let snap = store.snapshot
         var info: SessionInfo
+        var terminalAllowed = false
+        /// Nil = not sure enough who this is to hand a shell back to them later.
+        var shellKey: String?
 
         switch via {
         case .tailscale:
@@ -488,6 +552,8 @@ public final class HostServer: @unchecked Sendable {
             }
             let name = peer.map(\.description).flatMap { $0.isEmpty ? nil : $0 } ?? hello.deviceName
             info = SessionInfo(peerName: name, via: .tailscale, deviceID: nil)
+            terminalAllowed = snap.settings.tailnetTerminal
+            if let ip = peerIP, let login = peer?.loginName { shellKey = "tailnet:\(login.lowercased()):\(ip)" }
 
         case .tailcat:
             guard let deviceID = hello.deviceID, let device = store.device(id: deviceID) else {
@@ -500,27 +566,64 @@ public final class HostServer: @unchecked Sendable {
                 return refuse(channel, "Authentication failed.")
             }
             info = SessionInfo(peerName: device.name, via: .tailcat, deviceID: device.id)
+            terminalAllowed = device.terminalAllowed == true
+            shellKey = "device:\(device.id)"
             if hello.probe != true { touch(deviceID: device.id) }
         }
 
         if hello.probe == true {
             // "Add this Mac" check from a device: identify ourselves, no session.
             channel.send(.authOK, json: AuthOK(hostID: snap.hostID, hostName: hostName, via: via,
-                                               peerDescription: info.peerName, displays: []))
+                                               peerDescription: info.peerName, displays: [],
+                                               hostsTerminal: TerminalShell.available))
             channel.close()
             return
         }
 
+        info.kind = hello.kind ?? .screen
+        let size = hello.terminalSize ?? TerminalSize(cols: 80, rows: 24)
+        var shell: TerminalShell?
+        let temporaryKey = shellKey == nil ? "tailnet:\(UUID().uuidString)" : nil
+        if info.kind == .terminal {
+            guard TerminalShell.available else {
+                return refuse(channel, "This Mac has the App Store version of Porthole, which can't open a terminal.", noTerminal: true)
+            }
+            guard terminalAllowed else {
+                return refuse(channel, "Terminal is off for this device. Turn it on in Porthole on the Mac.")
+            }
+            do {
+                shell = try self.shell(for: shellKey ?? temporaryKey!, size: size)
+            } catch {
+                return refuse(channel, "The Mac couldn't open a terminal.")
+            }
+        }
+
         let session = Session(channel: channel, info: info, hostID: snap.hostID, hostName: hostName,
-                              streamConfig: snap.settings.streamConfig)
+                              streamConfig: snap.settings.streamConfig,
+                              autoRevokeDays: via == .tailcat ? snap.settings.autoRevokeDays : nil)
+        session.shell = shell
+        session.terminalSize = size
+        session.onPushGrant = { [push, store] grant in
+            // A device revoked mid-session must not leave a grant behind.
+            if let id = info.deviceID, store.device(id: id) == nil { return }
+            push.remember(grant, deviceID: info.deviceID)
+        }
         lock.lock()
         let previous = activeSession
         activeSession = session
         lock.unlock()
+        // The permission may have been withdrawn while the shell was starting.
+        if info.kind == .terminal, !terminalStillAllowed(info) { session.stop(); endShells { $0 == shellKey ?? temporaryKey } }
         previous?.stop()                 // one controller at a time; newest wins
         emit(.sessionStarted(info))
+        // Wait for the peer's own grant, so it isn't told about itself.
+        Task { [push] in
+            try? await Task.sleep(for: .seconds(12))
+            push.notifyAll(.connected, except: session.grantID)
+        }
 
         await session.run()
+        if let temporaryKey { endShells { $0 == temporaryKey } }
 
         touch(deviceID: info.deviceID)
         lock.lock()

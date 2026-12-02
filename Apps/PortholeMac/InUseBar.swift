@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: Apache-2.0
+// While a device is connected, a small bar stays on screen with who it is, how it is
+// connected, and a button to disconnect it.
+
+import AppKit
+import PortholeCore
+import PortholeHostKit
+import SwiftUI
+
+extension SessionInfo {
+    var viaName: String { via == .tailscale ? "Tailscale" : "Tailcat" }
+    var activity: String { kind == .terminal ? "Using the terminal" : "Controlling this Mac" }
+    var symbol: String { kind == .terminal ? "terminal" : "display" }
+    var elapsed: String {
+        let s = max(0, Int(Date().timeIntervalSince(startedAt)))
+        return s < 3600 ? String(format: "%d:%02d", s / 60, s % 60) : String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+    }
+}
+
+struct InUseBar: View {
+    let session: SessionInfo
+    let disconnect: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: session.symbol).foregroundStyle(.green)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(session.peerName).font(.callout.weight(.semibold)).lineLimit(1).truncationMode(.middle)
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    Text("\(session.activity) · \(session.viaName) · \(session.elapsed)")
+                        .font(.caption).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+                }
+            }
+            .frame(maxWidth: 300, alignment: .leading)
+            Button("Disconnect", role: .destructive, action: disconnect)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.green.opacity(0.6)))
+        .fixedSize()
+    }
+}
+
+@MainActor
+final class InUseBarController {
+    private var panel: NSPanel?
+    private var shown: UUID?
+
+    func update(_ session: SessionInfo?, disconnect: @escaping () -> Void) {
+        guard session?.id != shown else { return }
+        panel?.orderOut(nil)
+        panel = nil
+        shown = session?.id
+        guard let session else { return }
+
+        let hosting = NSHostingView(rootView: InUseBar(session: session, disconnect: disconnect))
+        let size = hosting.fittingSize
+        let p = NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel],
+                        backing: .buffered, defer: false)
+        p.contentView = hosting
+        p.level = .statusBar
+        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        p.isOpaque = false
+        p.backgroundColor = .clear
+        p.hasShadow = true
+        p.hidesOnDeactivate = false
+        p.isMovableByWindowBackground = true
+        p.isReleasedWhenClosed = false
+        if let f = NSScreen.main?.visibleFrame {
+            p.setFrameOrigin(NSPoint(x: f.midX - size.width / 2, y: f.maxY - size.height - 8))
+        }
+        p.orderFrontRegardless()
+        panel = p
+    }
+}

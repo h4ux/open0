@@ -23,11 +23,25 @@ public final class InputInjector {
     private let momentumPhaseField = CGEventField(rawValue: 123)!
 
     public static func hasAccessibility(prompt: Bool) -> Bool {
+        // A sandboxed app may post events but can't use the rest of Accessibility.
+        if Sandbox.active { return prompt ? CGRequestPostEventAccess() : CGPreflightPostEventAccess() }
         let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         return AXIsProcessTrustedWithOptions([key: prompt] as CFDictionary)
     }
 
+    /// Keeps events in order and lets a press last long enough for apps to notice.
+    private let queue = DispatchQueue(label: "porthole.input", qos: .userInteractive)
+    private let holdMicros: UInt32 = 30_000
+    private var pressedAt: [MouseButton: DispatchTime] = [:]
+    private var eventNumber: Int64 = 0
+    /// Time of our last move: until macOS has applied it, our own position is the newer one.
+    private var movedAt = DispatchTime(uptimeNanoseconds: 0)
+
     func handle(_ event: InputEvent) {
+        queue.async { self.perform(event) }
+    }
+
+    private func perform(_ event: InputEvent) {
         switch event {
         case let .pointerMove(x, y):
             let b = CGDisplayBounds(displayID)
@@ -61,6 +75,7 @@ public final class InputInjector {
     // MARK: Mouse
 
     private func postMove() {
+        movedAt = .now()
         let type: CGEventType
         let button: CGMouseButton
         if buttonsDown.contains(.left) { type = .leftMouseDragged; button = .left }
@@ -80,9 +95,23 @@ public final class InputInjector {
         case .right: type = down ? .rightMouseDown : .rightMouseUp; cgButton = .right
         case .middle: type = down ? .otherMouseDown : .otherMouseUp; cgButton = .center
         }
-        if down { buttonsDown.insert(button) } else { buttonsDown.remove(button) }
+        if down {
+            // The Mac's own mouse may have moved the pointer since our last event.
+            if DispatchTime.now().uptimeNanoseconds - movedAt.uptimeNanoseconds > 150_000_000,
+               let current = CGEvent(source: nil)?.location { position = current }
+            buttonsDown.insert(button)
+            pressedAt[button] = .now()
+            eventNumber += 1
+        } else {
+            guard buttonsDown.remove(button) != nil else { return }
+            if let t = pressedAt.removeValue(forKey: button) {
+                let held = (DispatchTime.now().uptimeNanoseconds - t.uptimeNanoseconds) / 1000
+                if held < holdMicros { usleep(holdMicros - UInt32(held)) }
+            }
+        }
         guard let e = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: position, mouseButton: cgButton) else { return }
         e.setIntegerValueField(.mouseEventClickState, value: Int64(clickCount))
+        e.setIntegerValueField(.mouseEventNumber, value: eventNumber)
         e.flags = flags
         e.post(tap: .cghidEventTap)
     }
@@ -159,7 +188,11 @@ public final class InputInjector {
     // MARK: Safety
 
     /// Called on disconnect so nothing stays "stuck" down on the Mac.
-    func releaseAll() {
+    func releaseEverything() {
+        queue.sync { releaseAll() }
+    }
+
+    private func releaseAll() {
         for code in keysDown {
             CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: false)?.post(tap: .cghidEventTap)
         }

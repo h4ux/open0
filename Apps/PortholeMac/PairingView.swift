@@ -15,7 +15,7 @@ struct PairingView: View {
             HStack(spacing: 12) {
                 AppGlyph(size: 40)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Add an iPhone or iPad").font(.title2.weight(.semibold))
+                    Text("Add a Device").font(.title2.weight(.semibold))
                     Text(subtitle).font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -47,9 +47,9 @@ struct PairingView: View {
         HStack(alignment: .top, spacing: 20) {
             qr(info.url)
             VStack(alignment: .leading, spacing: 12) {
-                step(1, "Open **Porthole** on your iPhone or iPad.")
+                step(1, "Open **Porthole** on your iPhone, iPad or other Mac.")
                 step(2, info.kind == .tailcat ? "Tap **+**, then **Scan Code**." : "Tap **+** and scan, or type this Mac's name: **\(model.snapshot?.tailscale.shortName ?? "this Mac")**")
-                step(3, info.kind == .tailcat ? "Point the camera here. Done." : "Make sure Tailscale is on, on that device.")
+                step(3, info.kind == .tailcat ? "Point the camera here. On a Mac, paste the copied link instead." : "Make sure Tailscale is on, on that device.")
                 Spacer(minLength: 0)
                 if let expires = info.expires {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in

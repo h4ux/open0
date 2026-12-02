@@ -1,0 +1,1 @@
+remote desktop,screen share,tailnet,trackpad,keyboard,vpn,wireguard,control,computer,private

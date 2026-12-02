@@ -1,0 +1,19 @@
+Porthole shows your Mac's screen on your iPhone or iPad and lets you control it.
+
+CONNECT YOUR WAY
+• Using Tailscale? Type your Mac's name. Your tailnet's access rules decide who can connect.
+• No Tailscale? Scan a code on your Mac once to pair, with no account.
+
+MADE FOR TOUCH
+• Trackpad mode for small screens, touch mode for large ones
+• Scroll, right-click and drag with familiar gestures
+• Hardware keyboards, plus Mac modifier keys on screen
+• Adapts as you fold, rotate or resize
+
+PRIVATE
+• No Porthole account, ads or cross-app tracking
+• Encrypted connections between your device and your Mac
+• Paired devices you stop using are removed automatically, after 30 days by default
+• Your Mac shows when someone is connected and can disconnect them
+
+Requires the free Porthole app on a Mac with macOS 14 or later. The Mac app and protocol are open source. Porthole is not affiliated with Apple or Tailscale.

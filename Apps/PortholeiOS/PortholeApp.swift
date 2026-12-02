@@ -6,13 +6,35 @@ import VisionKit
 
 @main
 struct PortholeApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var hosts = HostsModel()
     @State private var incomingLink: PairingInvite?
+    @StateObject private var lock = AppLock.shared
+    @State private var promptDue = true
+    @State private var lockWindow = LockWindow()
+    @Environment(\.scenePhase) private var phase
+
+    private func cover(_ phase: ScenePhase) {
+        // Hidden as soon as the app isn't in front, so the app switcher shows nothing.
+        // Our own Face ID prompt also makes the app inactive; that is no reason to cover it.
+        lockWindow.update(covered: lock.locked || (lock.policy.on && phase != .active && !lock.asking))
+    }
 
     var body: some Scene {
         WindowGroup {
             HomeView(incomingLink: $incomingLink)
                 .environmentObject(hosts)
+                .onAppear { cover(phase) }
+                .onChange(of: lock.locked) { cover(phase) }
+                .onChange(of: phase) { _, now in
+                    if now == .background { lock.left(); if !lock.asking { promptDue = true } }
+                    if now == .active { lock.returned() }
+                    cover(now)
+                    if now == .active, lock.locked, promptDue {
+                        promptDue = false       // once: after Cancel the Unlock button stays
+                        Task { await lock.unlockApp() }
+                    }
+                }
                 .onOpenURL { url in
                     if let invite = PairingInvite(url: url) { incomingLink = invite }
                 }
@@ -29,14 +51,11 @@ extension PairingInvite: Identifiable {
 struct AppGlyph: View {
     var size: CGFloat = 44
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(LinearGradient(colors: [Color(red: 0.16, green: 0.45, blue: 0.98), Color(red: 0.42, green: 0.25, blue: 0.95)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-            Circle().strokeBorder(.white.opacity(0.95), lineWidth: size * 0.09).padding(size * 0.2)
-            Circle().fill(.white.opacity(0.35)).padding(size * 0.36)
-        }
-        .frame(width: size, height: size)
+        Image("Logo")
+            .resizable()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
@@ -58,9 +77,13 @@ struct HomeView: View {
     @EnvironmentObject var hosts: HostsModel
     @Binding var incomingLink: PairingInvite?
     @State private var showAdd = false
-    @State private var activeHost: PairedHost?
+    @State private var showPrivacy = false
+    @State private var showTutorial = false
+    @State private var active: OpenRequest?
     @State private var onTailnet = TailscaleInterface.tailnetIPv4() != nil
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.verticalSizeClass) private var vSize
 
     private let columns = [GridItem(.adaptive(minimum: 160, maximum: 260), spacing: 14)]
 
@@ -74,11 +97,20 @@ struct HomeView: View {
                     } else {
                         LazyVGrid(columns: columns, spacing: 14) {
                             ForEach(hosts.hosts) { host in
-                                MacCard(host: host) { activeHost = host }
-                                    .contextMenu {
-                                        Button(role: .destructive) { hosts.remove(host) } label: {
-                                            Label("Forget This Mac", systemImage: "trash")
+                                MacCard(host: host) { kind in
+                                    Task {
+                                        if await AppLock.shared.allowConnection(to: host.name) {
+                                            active = OpenRequest(host: host, kind: kind)
                                         }
+                                    }
+                                }
+                                    .contextMenu { macMenu(host) }
+                                    .overlay(alignment: .topTrailing) {
+                                        Menu { macMenu(host) } label: {
+                                            Image(systemName: "ellipsis.circle").foregroundStyle(.secondary)
+                                                .frame(width: 44, height: 44).contentShape(Rectangle())
+                                        }
+                                        .accessibilityLabel("Options for \(host.name)")
                                     }
                             }
                         }
@@ -90,18 +122,56 @@ struct HomeView: View {
             .navigationTitle("Your Macs")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { showTutorial = true } label: { Image(systemName: "questionmark") }
+                        .accessibilityLabel("Practice gestures")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showPrivacy = true } label: { Image(systemName: "lock.shield") }
+                        .accessibilityLabel("Security and privacy")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { showAdd = true } label: { Image(systemName: "plus.circle.fill").font(.title3) }
                         .accessibilityLabel("Add a Mac")
                 }
             }
+            .fullScreenCover(isPresented: $showTutorial) {
+                TutorialView(mode: hSize == .regular && vSize == .regular ? .direct : .trackpad) { showTutorial = false }
+                    .preferredColorScheme(.dark)
+            }
+            .sheet(isPresented: $showPrivacy) { PrivacyView() }
             .sheet(isPresented: $showAdd) { AddMacView(initial: nil) }
             .sheet(item: $incomingLink) { AddMacView(initial: $0) }
-            .fullScreenCover(item: $activeHost) { host in
-                SessionView(model: SessionModel(host: host, onConnected: { hosts.markConnected(host) }))
+            .fullScreenCover(item: $active) { open in
+                let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host) },
+                                             onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) }) }
+                switch open.kind {
+                case .screen: SessionView(model: model())
+                case .terminal: TerminalSessionView(model: model())
+                }
+            }
+            .task {
+                await FeatureFlags.refresh(platform: "ios")
+                await Usage.countToday(platform: "ios", device: UIDevice.current.userInterfaceIdiom == .pad ? "tablet" : "phone")
+                await PushModel.shared.start()
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { onTailnet = TailscaleInterface.tailnetIPv4() != nil }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func macMenu(_ host: PairedHost) -> some View {
+        if host.usesTailscale && host.usesTailcat {
+            Picker("Connect using", selection: Binding(get: { host.preferredRoute },
+                                                       set: { hosts.setPreferredRoute($0, for: host) })) {
+                Text("Automatic").tag(ConnectionMode?.none)
+                Text("Tailscale").tag(ConnectionMode?.some(.tailscale))
+                Text("Tailcat").tag(ConnectionMode?.some(.tailcat))
+            }
+        }
+        Button(role: .destructive) { hosts.remove(host) } label: {
+            Label("Forget This Mac", systemImage: "trash")
         }
     }
 
@@ -137,12 +207,31 @@ struct HomeView: View {
     }
 }
 
+struct OpenRequest: Identifiable {
+    let host: PairedHost
+    let kind: SessionKind
+    var id: String { host.id + kind.rawValue }
+}
+
 struct MacCard: View {
     let host: PairedHost
-    let action: () -> Void
+    let action: (SessionKind) -> Void
+
+    private func openButton(_ title: String, _ symbol: String, _ kind: SessionKind) -> some View {
+        Button { action(kind) } label: {
+            VStack(spacing: 3) {
+                Image(systemName: symbol).font(.callout.weight(.semibold))
+                Text(title).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(.tint.opacity(kind == .screen ? 1 : 0.14), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .foregroundStyle(kind == .screen ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open \(title.lowercased()) on \(host.name)")
+    }
 
     var body: some View {
-        Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Image(systemName: "desktopcomputer")
@@ -151,7 +240,6 @@ struct MacCard: View {
                         .frame(width: 46, height: 46)
                         .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     Spacer()
-                    Image(systemName: "play.circle.fill").font(.title2).foregroundStyle(.tint)
                 }
                 Text(host.name).font(.headline).foregroundStyle(.primary).lineLimit(1)
                 HStack(spacing: 6) {
@@ -160,13 +248,15 @@ struct MacCard: View {
                 }
                 Text(host.lastConnected.map { "Used \($0.formatted(.relative(presentation: .named)))" } ?? "Not used yet")
                     .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    openButton("Screen", "display", .screen)
+                    if host.noTerminal != true { openButton("Terminal", "terminal", .terminal) }
+                }
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .shadow(color: .black.opacity(0.06), radius: 8, y: 3)
-        }
-        .buttonStyle(.plain)
     }
 }
 

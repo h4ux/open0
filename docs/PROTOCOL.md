@@ -20,8 +20,8 @@ closes. The ACL already decided whether the device could reach the Mac.
 
 ```
 client → host   pairRequest  {protocolVersion, token, deviceName, tailcatPublicKey}
-host   → client pairResponse {hostID, hostName, deviceID, deviceSecret, routes{tailcatAddress?, tailscaleEndpoint?}, port}
-                or refused   {reason}
+host   → client pairResponse {hostID, hostName, deviceID, deviceSecret, routes{tailcatAddress?, tailscaleEndpoint?}, port, hostsTerminal?}
+                or refused   {reason, noTerminal?}
 ```
 
 Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token b64url>[&ts=<ip:port>]`
@@ -33,7 +33,7 @@ Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token
 client → host   hello     {protocolVersion, deviceID?, deviceName, probe?}
 
 over Tailscale (ACL already passed; host runs `tailscale whois`):
-host   → client authOK    {hostID, hostName, via, peerDescription, displays}
+host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?}
 
 over Tailcat:
 host   → client challenge {protocolVersion, hostName, nonce(32)}
@@ -41,7 +41,8 @@ client → host   auth      {deviceID, mac = HMAC-SHA256(deviceSecret, nonce ‖
 host   → client authOK    {…}
 ```
 
-Either path may end in `refused {reason}`. With `probe: true` the host sends
+Either path may end in `refused {reason}`. `hostsTerminal` (in `authOK` and `pairResponse`) and
+`noTerminal` say whether this build of the host can open terminals at all; clients hide Terminal when it can't. With `probe: true` the host sends
 `authOK` with no displays and closes without starting a session.
 
 ## Session messages
@@ -49,9 +50,15 @@ Either path may end in `refused {reason}`. With `probe: true` the host sends
 | Type | Dir | Payload |
 | --- | --- | --- |
 | `ping`/`pong` 16/17 | both | `{t}` sender's monotonic µs, echoed |
+| `pushGrant` 49 | client→host | `{id, token}`, if `acceptsPush`. Lets the host notify this phone. No address: the host uses its own backend |
 | `videoFormat` 32 | host→client | `codec u8 (1 HEVC, 2 H.264) · width u16 · height u16 · n u8 · (len u32 · parameter set)×n` |
 | `videoFrame` 33 | host→client | `pts µs u64 · flags u8 (bit0 keyframe) · length-prefixed NAL units (4-byte)` |
 | `requestKeyframe` 34 | client→host | empty |
+| `quality` 35 | client→host | `{level: low\|balanced\|high}`, if `acceptsQuality`. High is the host's own settings; a client can only go below them |
+| `terminalData` 64 | both | raw bytes. Terminal sessions only |
+| `terminalResize` 65 | client→host | `{cols, rows}` |
+| `terminalReplay` 66 | host→client | earlier output, up to 256 KiB. Show it, but don't answer terminal queries in it |
+| `terminalExit` 67 | host→client | `{code}`, then close |
 | `input` 48 | client→host | JSON `InputEvent` (see below) |
 
 `InputEvent` (Swift enum, synthesized Codable):
@@ -63,4 +70,11 @@ dy>0 = fingers moved down · `key{hidUsage, down}` USB HID page 7 ·
 ## Planned for v2
 
 Separate QUIC streams (video as datagrams), mutual TLS pinned to paired keys,
-terminal channels, clipboard, multiple displays, audio.
+clipboard, multiple displays, audio.
+
+## Session kinds
+
+`hello.kind` is `screen` (default) or `terminal`, with an optional `terminalSize`. A session is one
+kind: a terminal session carries no video or input events. The host repeats the kind in `authOK`;
+a client that asked for a terminal must check it, because older hosts open the screen. A host ends a
+session after 20 s without any message, and clients ping every second.

@@ -8,3 +8,16 @@
 - A refused Tailscale peer is no longer told the owner's login name.
 - Leak checks in a commit hook and CI; signing team moved to a gitignored file.
 - App icon, privacy manifest and fastlane lanes for TestFlight. Builds no longer embed the builder's home path.
+- New logo, app icons, menu bar mark and green accent.
+- Local notifications: connection events on the Mac, and a reminder on the phone before an unused pairing is removed.
+- Optional backend for the official apps: push, feature flags and an anonymous usage count. Off in builds from source.
+- Tailcat switch in the Mac menu, and a connection choice for each Mac on the phone.
+- Clicks hold briefly so apps notice them, finger taps no longer compete with mouse right-click, on-screen click buttons, and a gesture tutorial on first connection.
+- Terminal sessions: choose Screen or Terminal for each connection. Off until allowed on the Mac.
+- The Mac app can control other Macs.
+- A bar on the Mac shows who is connected, how, and a Disconnect button.
+- Sandboxed Mac App Store target (no terminal hosting).
+- A peer that stops answering is disconnected on both sides.
+- App lock with Face ID, Touch ID or passcode on iPhone, iPad and Mac, with a choice of how soon to ask again.
+- Picture quality can be changed during a session, with a suggestion when the connection gets slow or fast.
+- A Mac reports whether it can open terminals, so Terminal is hidden for Macs with the App Store version.

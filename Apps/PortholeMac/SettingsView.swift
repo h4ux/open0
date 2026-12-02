@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import PortholeCore
 import PortholeHostKit
 import SwiftUI
 
@@ -35,6 +36,18 @@ private struct GeneralSettings: View {
 
             Toggle("Open Porthole at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
 
+            Toggle("Show notifications", isOn: $model.notificationsOn)
+            Toggle("Show who is connected on screen", isOn: $model.showInUseBar)
+            Text("When a device connects, disconnects, pairs, is removed or is refused. They stay on this Mac.")
+                .font(.caption).foregroundStyle(.secondary)
+
+            if Backend.current != nil {
+                Toggle("Send access notices to phones that ask for them", isOn: binding(\.pushToPhones))
+                Toggle("Share anonymous usage", isOn: $model.shareUsage)
+                Text("Once a day: a random ID, app version, macOS version and device type. Turning it off deletes what was sent.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
             LabeledContent("Port") {
                 HStack {
                     TextField("7300", text: $portText)
@@ -56,7 +69,7 @@ private struct GeneralSettings: View {
 
     private var modeHelp: String {
         switch model.settings.mode {
-        case .auto: return "Uses Tailscale when it's running on this Mac. Otherwise uses the built-in Tailcat."
+        case .auto: return "Uses Tailscale when it's running on this Mac. Otherwise uses the built-in Tailcat. To use Tailcat as well, choose Both."
         case .tailscale: return "Only devices on your tailnet that your ACL allows."
         case .tailcat: return "Only devices paired with a QR code. No Tailscale account needed."
         case .both: return "Tailnet devices (ACL) and paired Tailcat devices."
@@ -87,10 +100,28 @@ private struct AccessSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
+            Section("Lock") {
+                LockSettings()
+                Text("Asks before you control another Mac, add a device, open Settings, or allow more access from the menu. It always asks again after this Mac's screen locks, which also ends sessions to other Macs. Disconnecting or removing a device never asks.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            if TerminalShell.available {
+                Section("Terminal") {
+                    Toggle("Let devices on my tailnet open a terminal", isOn: binding(\.tailnetTerminal))
+                    Text("Off by default. A terminal can do anything you can do on this Mac, so turn this on only if you trust every device your tailnet ACL lets in. Paired devices have their own switch in the menu.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
             Section("Tailscale") {
                 Text("Your tailnet ACL decides which devices can reach Porthole on port \(String(model.settings.port)). Tailscale's default policy allows all your own devices.")
                     .font(.callout)
                 Toggle("Also require my own Tailscale user", isOn: binding(\.onlyMyTailnetUser))
+                    .disabled(Sandbox.active && !model.settings.onlyMyTailnetUser)
+                if Sandbox.active {
+                    Text("Not available in the App Store version, which can't ask Tailscale who is connecting.").font(.caption).foregroundStyle(.secondary)
+                }
                 Text("Turn this on if your tailnet is shared, so only devices signed in as \(model.snapshot?.tailscale.loginName ?? "you") can connect.")
                     .font(.caption).foregroundStyle(.secondary)
 

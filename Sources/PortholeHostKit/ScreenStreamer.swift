@@ -17,6 +17,15 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         var maxWidth = 3024
         var fps = 60
         var bitrate = 20_000_000
+
+        /// The Mac's own settings are the ceiling; a client can only go below them.
+        func at(_ level: QualityLevel) -> Config {
+            switch level {
+            case .high: return self
+            case .balanced: return Config(maxWidth: min(maxWidth, 2240), fps: fps, bitrate: max(bitrate / 2, min(bitrate, 2_000_000)))
+            case .low: return Config(maxWidth: min(maxWidth, 1600), fps: min(fps, 30), bitrate: max(bitrate / 5, min(bitrate, 1_500_000)))
+            }
+        }
     }
 
     let display: SCDisplay

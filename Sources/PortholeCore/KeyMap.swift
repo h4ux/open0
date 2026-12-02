@@ -9,6 +9,10 @@ public enum KeyMap {
         table[usage]
     }
 
+    /// The reverse, for a Mac that controls another Mac.
+    public static func hidUsage(forMacKeyCode code: UInt16) -> UInt16? { reverse[code] }
+    private static let reverse = Dictionary(table.map { ($1, $0) }, uniquingKeysWith: min)
+
     public static func isModifier(hidUsage: UInt16) -> Bool {
         (0xE0...0xE7).contains(hidUsage)
     }

@@ -14,6 +14,7 @@ struct SessionView: View {
     @State private var expanded = true
     @State private var keyboardShown = false
     @State private var held: Set<UInt16> = []
+    @State private var showTutorial = false
 
     /// Touch where there is room (iPad, open iPhone Duo), trackpad otherwise.
     /// Follows folding and resizing until the user picks a mode.
@@ -30,6 +31,19 @@ struct SessionView: View {
 
             overlayState
             controls.padding(.top, 8)
+            if pointerMode == .trackpad, model.state == .connected, !keyboardShown {
+                VStack { Spacer(); clickBar.padding(.bottom, 12) }
+            }
+            if showTutorial {
+                TutorialView(mode: pointerMode) {
+                    showTutorial = false
+                    _ = surface?.becomeFirstResponder()
+                }
+                .id(pointerMode)
+            }
+        }
+        .onChange(of: model.state) { _, state in
+            if state == .connected, !TutorialStep.seen(pointerMode) { showTutorial = true }
         }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
@@ -41,6 +55,27 @@ struct SessionView: View {
             try? await Task.sleep(for: .seconds(4))
             withAnimation(.snappy) { expanded = false }
         }
+    }
+
+    private var clickBar: some View {
+        HStack(spacing: 8) {
+            clickButton("Click") { surface?.buttonClick(.left) }
+            clickButton("Double") { surface?.buttonClick(.left, count: 2) }
+            clickButton("Right") { surface?.buttonClick(.right) }
+        }
+        .padding(6)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .foregroundStyle(.white)
+    }
+
+    private func clickButton(_ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label).font(.callout.weight(.semibold))
+                .frame(minWidth: 84, minHeight: 44)
+                .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label == "Click" ? "Click" : "\(label)-click")
     }
 
     // MARK: Connecting / ended
@@ -59,7 +94,7 @@ struct SessionView: View {
                 Image(systemName: "bolt.horizontal.circle").font(.system(size: 44)).foregroundStyle(.white.opacity(0.7))
                 Text(reason).foregroundStyle(.white).multilineTextAlignment(.center).frame(maxWidth: 320)
                 HStack(spacing: 12) {
-                    Button("Reconnect") { model.start() }.buttonStyle(.borderedProminent)
+                    if model.canRetry { Button("Reconnect") { model.start() }.buttonStyle(.borderedProminent) }
                     Button("Close") { close() }.buttonStyle(.bordered).tint(.white)
                 }
             }
@@ -82,7 +117,9 @@ struct SessionView: View {
                 collapsedPill
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
+            QualitySuggestion(model: model)
         }
+        .animation(.snappy, value: model.suggestion)
         .animation(.snappy, value: expanded)
     }
 
@@ -103,15 +140,22 @@ struct SessionView: View {
 
     private var expandedBar: some View {
         VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Text(model.host.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Circle().fill(statusColor).frame(width: 6, height: 6)
+                Text(hudText).font(.caption2.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                Spacer(minLength: 0)
+            }
             HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(model.host.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    HStack(spacing: 5) {
-                        Circle().fill(statusColor).frame(width: 6, height: 6)
-                        Text(hudText).font(.caption2.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                if model.canChangeQuality {
+                    Menu { QualityMenuItems(model: model) } label: {
+                        Image(systemName: "gauge.with.dots.needle.50percent")
+                            .font(.callout.weight(.semibold))
+                            .frame(width: 34, height: 34)
+                            .background(Color.white.opacity(0.12), in: Circle())
                     }
+                    .accessibilityLabel("Quality")
                 }
-                Spacer(minLength: 8)
                 Picker("Pointer", selection: Binding(get: { pointerMode }, set: { model.chosenPointerMode = $0 })) {
                     Image(systemName: "rectangle.and.hand.point.up.left").tag(PointerMode.trackpad)
                     Image(systemName: "hand.tap").tag(PointerMode.direct)
@@ -119,6 +163,8 @@ struct SessionView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 96)
                 round("keyboard", active: keyboardShown) { toggleKeyboard() }
+                round("questionmark") { surface?.releaseModifiers(); held.removeAll(); showTutorial = true }
+                Spacer(minLength: 0)
                 round("chevron.up") { expanded = false }
                 round("xmark", tint: .red) { close() }
             }
@@ -161,11 +207,7 @@ struct SessionView: View {
     }
 
     private var hudText: String {
-        var parts = [model.route]
-        if !model.path.isEmpty { parts.append(model.path) }
-        if let ms = model.latencyMs { parts.append("\(ms) ms") }
-        parts.append("\(model.fps) fps")
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
+        model.summary
     }
 
     // MARK: Buttons

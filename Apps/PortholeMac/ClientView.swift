@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: Apache-2.0
+// This Mac as the controller: the list of Macs, and one window per session.
+
+import AVFoundation
+import PortholeCore
+import SwiftUI
+
+struct OpenRequest: Codable, Hashable {
+    let hostID: String
+    let kind: SessionKind
+}
+
+/// A menu bar app has no Dock icon or app switcher entry; its client windows need both.
+@MainActor
+enum ClientWindows {
+    private static var open = 0
+    static func appeared() {
+        open += 1
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    static func disappeared() {
+        open = max(0, open - 1)
+        if open == 0 { NSApp.setActivationPolicy(.accessory) }
+    }
+}
+
+// MARK: - Macs
+
+struct MacsView: View {
+    @EnvironmentObject var hosts: HostsModel
+    @Environment(\.openWindow) private var openWindow
+    @State private var adding = false
+    @State private var removing: PairedHost?
+
+    var body: some View {
+        Group {
+            if hosts.hosts.isEmpty {
+                VStack(spacing: 12) {
+                    AppGlyph(size: 72)
+                    Text("Control your other Macs").font(.title3.weight(.semibold))
+                    Text("Install Porthole on the other Mac, then add it here.").foregroundStyle(.secondary)
+                    Button("Add a Mac…") { adding = true }.buttonStyle(.borderedProminent).controlSize(.large)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List(hosts.hosts) { host in row(host) }
+            }
+        }
+        .frame(minWidth: 520, minHeight: 320)
+        .toolbar { Button { adding = true } label: { Label("Add a Mac", systemImage: "plus") } }
+        .sheet(isPresented: $adding) { AddMacSheet() }
+        .confirmationDialog("Forget \(removing?.name ?? "this Mac")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
+            Button("Forget", role: .destructive) { if let r = removing { hosts.remove(r) }; removing = nil }
+        }
+        .onAppear { ClientWindows.appeared() }
+        .onDisappear { ClientWindows.disappeared() }
+    }
+
+    private func row(_ host: PairedHost) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "desktopcomputer").font(.title2).foregroundStyle(.tint).frame(width: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(host.name).font(.headline)
+                Text([host.usesTailscale ? "Tailscale" : nil, host.usesTailcat ? "Tailcat" : nil,
+                      host.lastConnected.map { "used \(relative($0))" }].compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Screen") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .screen)) }
+                .buttonStyle(.borderedProminent)
+            if host.noTerminal != true {
+                Button("Terminal") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .terminal)) }
+            }
+            Menu {
+                if host.usesTailscale && host.usesTailcat {
+                    Picker("Connect using", selection: Binding(get: { host.preferredRoute }, set: { hosts.setPreferredRoute($0, for: host) })) {
+                        Text("Automatic").tag(ConnectionMode?.none)
+                        Text("Tailscale").tag(ConnectionMode?.some(.tailscale))
+                        Text("Tailcat").tag(ConnectionMode?.some(.tailcat))
+                    }
+                }
+                Button("Forget This Mac…", role: .destructive) { removing = host }
+            } label: { Image(systemName: "ellipsis.circle") }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .accessibilityLabel("Options for \(host.name)")
+        }
+        .padding(.vertical, 6)
+    }
+}
+
+struct AddMacSheet: View {
+    @EnvironmentObject var hosts: HostsModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var status: String?
+    @State private var busy = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Add a Mac").font(.title2.weight(.semibold))
+            TextField("Name, Tailscale IP or Porthole link", text: $text)
+                .textFieldStyle(.roundedBorder).onSubmit(add)
+            Text("On your tailnet: type the other Mac's name. Otherwise, choose Add a Device on that Mac, then Copy Link, and paste it here.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if let status { Text(status).foregroundStyle(busy ? Color.secondary : .orange).fixedSize(horizontal: false, vertical: true) }
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Add", action: add).keyboardShortcut(.defaultAction)
+                    .disabled(busy || text.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(20)
+        .frame(width: 420)
+    }
+
+    private func add() {
+        let entry = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !busy, !entry.isEmpty else { return }
+        let invite = PairingInvite(string: entry)
+        if invite == nil, entry.contains("://") { status = "That isn't a Porthole link."; return }
+        busy = true
+        status = "Connecting…"
+        Task {
+            do {
+                if let invite { _ = try await hosts.add(invite) } else { _ = try await hosts.addTailnetMac(name: entry) }
+                dismiss()
+            } catch {
+                busy = false
+                status = SessionModel.describe(error)
+            }
+        }
+    }
+}
+
+// MARK: - Session window
+
+struct ClientSessionView: View {
+    @StateObject var model: SessionModel
+    @Environment(\.dismissWindow) private var dismissWindow
+
+    var body: some View {
+        ZStack {
+            Color.black
+            switch model.kind {
+            case .screen: RemoteScreen(model: model)
+            case .terminal: TerminalScreen(model: model).padding(6).opacity(model.state == .connected ? 1 : 0.35)
+            }
+            overlay
+            VStack { QualitySuggestion(model: model).padding(.top, 10); Spacer() }
+        }
+        .animation(.snappy, value: model.suggestion)
+        .frame(minWidth: 480, minHeight: 300)
+        .navigationTitle("\(model.host.name) \(model.kind == .screen ? "Screen" : "Terminal")")
+        .navigationSubtitle(model.state == .connected ? model.summary : "")
+        .toolbar {
+            if model.canChangeQuality {
+                Menu { QualityMenuItems(model: model) } label: { Label("Quality", systemImage: "gauge.with.dots.needle.50percent") }
+                    .help("Picture quality")
+            }
+            Button { model.stop(); dismissWindow() } label: { Label("Disconnect", systemImage: "xmark.circle") }
+                .help("Disconnect from \(model.host.name)")
+        }
+        .preferredColorScheme(.dark)
+        .onAppear { ClientWindows.appeared(); model.start() }
+        .onDisappear { model.stop(); ClientWindows.disappeared() }
+    }
+
+    @ViewBuilder
+    private var overlay: some View {
+        switch model.state {
+        case .connected: EmptyView()
+        case .connecting: ProgressView("Connecting to \(model.host.name)…").foregroundStyle(.white)
+        case .ended(let reason):
+            VStack(spacing: 12) {
+                Text(reason).multilineTextAlignment(.center).frame(maxWidth: 360)
+                HStack {
+                    if model.canRetry { Button("Reconnect") { model.start() }.buttonStyle(.borderedProminent) }
+                    Button("Close") { dismissWindow() }
+                }
+            }
+            .padding(20)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+}
+
+struct RemoteScreen: NSViewRepresentable {
+    let model: SessionModel
+    func makeNSView(context: Context) -> RemoteScreenView {
+        let view = RemoteScreenView(renderer: model.renderer)
+        let m = model
+        view.onEvent = { m.send($0) }
+        DispatchQueue.main.async { view.window?.makeFirstResponder(view) }
+        return view
+    }
+    func updateNSView(_ view: RemoteScreenView, context: Context) {}
+}
+
+/// The other Mac's picture. Pointer and keys go there while the window is in front.
+final class RemoteScreenView: NSView {
+    var onEvent: ((InputEvent) -> Void)?
+    private let renderer: VideoRenderer
+    private var observer: NSObjectProtocol?
+
+    init(renderer: VideoRenderer) {
+        self.renderer = renderer
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.addSublayer(renderer.layer)
+    }
+    required init?(coder: NSCoder) { fatalError() }
+    deinit { if let observer { NotificationCenter.default.removeObserver(observer) } }
+
+    override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override var isFlipped: Bool { true }
+
+    override func layout() {
+        super.layout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        renderer.layer.frame = bounds
+        CATransaction.commit()
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self))
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+        observer = window.map {
+            NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: $0, queue: .main) { [weak self] _ in
+                self?.onEvent?(.releaseAll)
+            }
+        }
+    }
+
+    override func resignFirstResponder() -> Bool {
+        onEvent?(.releaseAll)
+        return true
+    }
+
+    private func move(_ e: NSEvent) {
+        let size = renderer.videoSize
+        let r = size.width > 0 && size.height > 0 ? AVMakeRect(aspectRatio: size, insideRect: bounds) : bounds
+        guard r.width > 0, r.height > 0 else { return }
+        let p = convert(e.locationInWindow, from: nil)
+        onEvent?(.pointerMove(x: min(max((p.x - r.minX) / r.width, 0), 1), y: min(max((p.y - r.minY) / r.height, 0), 1)))
+    }
+    private func press(_ b: MouseButton, _ down: Bool, _ e: NSEvent) {
+        if down { window?.makeFirstResponder(self) }
+        move(e)
+        onEvent?(.button(b, down: down, clickCount: min(max(e.clickCount, 1), 3)))
+    }
+
+    override func mouseMoved(with e: NSEvent) { move(e) }
+    override func mouseDragged(with e: NSEvent) { move(e) }
+    override func rightMouseDragged(with e: NSEvent) { move(e) }
+    override func otherMouseDragged(with e: NSEvent) { move(e) }
+    override func mouseDown(with e: NSEvent) { press(.left, true, e) }
+    override func mouseUp(with e: NSEvent) { press(.left, false, e) }
+    override func rightMouseDown(with e: NSEvent) { press(.right, true, e) }
+    override func rightMouseUp(with e: NSEvent) { press(.right, false, e) }
+    override func otherMouseDown(with e: NSEvent) { press(.middle, true, e) }
+    override func otherMouseUp(with e: NSEvent) { press(.middle, false, e) }
+
+    override func scrollWheel(with e: NSEvent) {
+        let scale = e.hasPreciseScrollingDeltas ? 1.0 : 10.0
+        let phase: PortholeCore.ScrollPhase = e.momentumPhase.isEmpty
+            ? (e.phase.contains(.began) ? .began : (e.phase.contains(.ended) || e.phase.contains(.cancelled) ? .ended : .changed))
+            : .momentum
+        onEvent?(.scroll(dx: e.scrollingDeltaX * scale, dy: e.scrollingDeltaY * scale, phase: phase))
+    }
+
+    override func keyDown(with e: NSEvent) { key(e.keyCode, true) }
+    override func keyUp(with e: NSEvent) { key(e.keyCode, false) }
+
+    /// ⌘ shortcuts belong to the other Mac. macOS sends no keyUp for them.
+    override func performKeyEquivalent(with e: NSEvent) -> Bool {
+        guard window?.firstResponder === self, e.type == .keyDown, e.modifierFlags.contains(.command) else {
+            return super.performKeyEquivalent(with: e)
+        }
+        key(e.keyCode, true)
+        key(e.keyCode, false)
+        return true
+    }
+
+    override func flagsChanged(with e: NSEvent) {
+        let mask: UInt
+        switch e.keyCode {          // device-dependent bits, so left and right stay apart
+        case 0x3B: mask = 0x0001
+        case 0x38: mask = 0x0002
+        case 0x3C: mask = 0x0004
+        case 0x37: mask = 0x0008
+        case 0x36: mask = 0x0010
+        case 0x3A: mask = 0x0020
+        case 0x3D: mask = 0x0040
+        case 0x3E: mask = 0x2000
+        default: return             // Caps Lock and Fn stay on this Mac
+        }
+        key(e.keyCode, e.modifierFlags.rawValue & mask != 0)
+    }
+
+    private func key(_ code: UInt16, _ down: Bool) {
+        if let usage = KeyMap.hidUsage(forMacKeyCode: code) { onEvent?(.key(hidUsage: usage, down: down)) }
+    }
+}

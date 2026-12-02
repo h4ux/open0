@@ -40,12 +40,45 @@ secret, so there is nothing to steal from the phone.
 indicator show while someone is connected, with a one-click Disconnect. Held keys
 and buttons are released when a session ends.
 
+## Backend (official apps only)
+
+The backend takes no part in connecting or granting access, so compromising it cannot open a session.
+Feature flags can only switch off push or usage counts. A Mac contacts only the host built
+into it, never one supplied by a phone. A phone creates a separate send token per Mac; whoever holds it can
+only trigger three fixed messages, with limits, until the phone removes it. Anyone allowed to connect to a Mac
+can ask it for these generic notices; turn them off in the Mac's settings.
+APNs and database keys exist only as environment variables on the server.
+
 ## Known gaps (to fix before a public release)
 
-- Mac secrets (Tailcat private key, device secrets) are in a 0600 file, not the Keychain.
+- Mac secrets (Tailcat private key, device secrets, push send tokens) are in a 0600 file, not the Keychain.
 - No pinned mutual TLS inside the stream yet. Traffic is already WireGuard-encrypted end to end.
 - No 6-digit confirmation code (SAS) on pairing, and no optional on-Mac approval prompt.
-- No Face ID gate in the iOS app, and no persistent audit log.
+- No persistent audit log.
 - Tailcat's API can add allowlist keys but not remove them, so revocation restarts
   the listener and briefly drops other Tailcat sessions. An upstream `disallow`
   call would remove that step.
+
+## Terminal
+
+A terminal can do anything the Mac's user can, so it is off until allowed on the Mac: a switch per
+paired device, and one for tailnet devices. Over the tailnet, whoever your ACL lets in can use it once
+that switch is on; limit it with the ACL or "Also require my own Tailscale user".
+
+- Screen and terminal are never open in the same session, and one session runs at a time.
+- The shell inherits none of Porthole's files, sockets or environment.
+- It survives a dropped connection so the same device can return. It ends on removal, when its switch
+  is turned off, when Porthole quits, or after a day unattended. A tailnet device Porthole can't
+  identify gets a shell that ends with the connection.
+- macOS privacy prompts for things the shell touches name Porthole, and permissions given to Porthole
+  apply to it.
+- The other end can't read or write the phone's clipboard or open links by itself.
+- The App Store version is sandboxed and can't host a terminal.
+
+## App lock
+
+Optional, off by default. iPhone and iPad: opening the app asks for Face ID, Touch ID or the passcode.
+Mac: controlling another Mac, adding a device, Settings and granting access ask for Touch ID, Apple
+Watch or the password. You choose how soon it asks again; a Mac screen lock or sleep always asks again.
+Changing the lock asks too. It protects the app on an unlocked device. It isn't encryption, and on a
+Mac someone with your password, or control of your account, can get past it.

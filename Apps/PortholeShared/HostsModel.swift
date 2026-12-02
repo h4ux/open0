@@ -5,7 +5,9 @@
 import Foundation
 import PortholeCore
 import Security
+#if os(iOS)
 import UIKit
+#endif
 
 struct PairedHost: Codable, Identifiable, Hashable {
     var id: String              // host ID
@@ -17,9 +19,22 @@ struct PairedHost: Codable, Identifiable, Hashable {
     var port: UInt16
     var pairedAt: Date
     var lastConnected: Date?
+    /// Nil = automatic: Tailscale first, then Tailcat.
+    var preferredRoute: ConnectionMode?
+    /// Porthole on this Mac can't open terminals (App Store version). Nil = not known to.
+    var noTerminal: Bool?
 
     var usesTailscale: Bool { routes.tailscaleEndpoint != nil }
     var usesTailcat: Bool { routes.tailcatAddress != nil && deviceSecret != nil }
+
+    /// Routes to try. A preference that isn't available for this Mac is ignored.
+    var activeRoutes: HostRoutes {
+        switch preferredRoute {
+        case .tailscale where usesTailscale: return HostRoutes(tailcatAddress: nil, tailscaleEndpoint: routes.tailscaleEndpoint)
+        case .tailcat where usesTailcat: return HostRoutes(tailcatAddress: routes.tailcatAddress, tailscaleEndpoint: nil)
+        default: return routes
+        }
+    }
 }
 
 enum Keychain {
@@ -71,7 +86,7 @@ final class HostsModel: ObservableObject {
         let host = invite.isTailcatPairing
             ? try await Connector.pair(invite)
             : try await Connector.addTailnetMac(endpoint: invite.tailscaleEndpoint ?? "", port: invite.port)
-        upsert(host)
+        try upsert(host)
         return host
     }
 
@@ -84,7 +99,7 @@ final class HostsModel: ObservableObject {
             target = String(target[..<colon])
         }
         let host = try await Connector.addTailnetMac(endpoint: "\(target):\(port)", port: port)
-        upsert(host)
+        try upsert(host)
         return host
     }
 
@@ -94,7 +109,23 @@ final class HostsModel: ObservableObject {
         save()
     }
 
-    private func upsert(_ host: PairedHost) {
+    func setHostsTerminal(_ value: Bool, for host: PairedHost) {
+        guard let i = hosts.firstIndex(where: { $0.id == host.id }), (hosts[i].noTerminal != true) != value else { return }
+        hosts[i].noTerminal = value ? nil : true
+        save()
+    }
+
+    func setPreferredRoute(_ route: ConnectionMode?, for host: PairedHost) {
+        guard let i = hosts.firstIndex(where: { $0.id == host.id }) else { return }
+        hosts[i].preferredRoute = route
+        save()
+    }
+
+    /// The Mac this app runs on, which can't control itself.
+    var ownHostID: String?
+
+    private func upsert(_ host: PairedHost) throws {
+        guard host.id != ownHostID else { throw ConnectorError.noRoute("That's this Mac.") }
         if let i = hosts.firstIndex(where: { $0.id == host.id }) {
             // Merge: a Mac can be reachable both ways.
             var merged = hosts[i]
@@ -106,6 +137,7 @@ final class HostsModel: ObservableObject {
                 merged.routes.tailcatAddress = host.routes.tailcatAddress
             }
             merged.port = host.port
+            merged.noTerminal = host.noTerminal
             hosts[i] = merged
         } else {
             hosts.append(host)
@@ -114,6 +146,10 @@ final class HostsModel: ObservableObject {
     }
 
     func remove(_ host: PairedHost) {
+        #if os(iOS)
+        AccessReminder.cancel(hostID: host.id)
+        Task { await PushModel.shared.forget(hostID: host.id) }
+        #endif
         hosts.removeAll { $0.id == host.id }
         save()
     }
@@ -134,9 +170,10 @@ struct OpenedSession {
 enum ConnectorError: LocalizedError {
     case noRoute(String)
     case notPaired
+    case noTerminal(String)
     var errorDescription: String? {
         switch self {
-        case .noRoute(let why): return why
+        case .noRoute(let why), .noTerminal(let why): return why
         case .notPaired: return "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Porthole menu."
         }
     }
@@ -156,7 +193,11 @@ enum Connector {
     }
 
     static func deviceName() async -> String {
-        await MainActor.run { UIDevice.current.name }
+        #if os(iOS)
+        return await MainActor.run { UIDevice.current.name }
+        #else
+        return Host.current().localizedName ?? "Mac"
+        #endif
     }
 
     /// Tailscale first (if this device is on a tailnet and the Mac offers it), then Tailcat.
@@ -209,7 +250,7 @@ enum Connector {
                                                      tailcatPublicKey: identity.publicKey.rawValue))
         let r = try await channel.expect(.pairResponse, as: PairResponse.self, timeout: .seconds(20))
         return PairedHost(id: r.hostID, name: r.hostName, deviceID: r.deviceID, deviceSecret: r.deviceSecret,
-                          routes: r.routes, port: r.port, pairedAt: Date())
+                          routes: r.routes, port: r.port, pairedAt: Date(), noTerminal: r.hostsTerminal == false ? true : nil)
     }
 
     /// Tailscale: no pairing. Connect once to learn the Mac's ID and name.
@@ -222,18 +263,20 @@ enum Connector {
         if let c = session.tailcatClient { await c.close() }
         return PairedHost(id: session.authOK.hostID, name: session.authOK.hostName, deviceID: nil, deviceSecret: nil,
                           routes: HostRoutes(tailcatAddress: nil, tailscaleEndpoint: endpoint),
-                          port: port, pairedAt: Date())
+                          port: port, pairedAt: Date(), noTerminal: session.authOK.hostsTerminal == false ? true : nil)
     }
 
-    static func connect(_ host: PairedHost, probeOnly: Bool = false) async throws -> OpenedSession {
+    static func connect(_ host: PairedHost, kind: SessionKind = .screen, size: TerminalSize? = nil,
+                        probeOnly: Bool = false) async throws -> OpenedSession {
         let identity = try deviceIdentity()
-        let (stream, client, route) = try await open(tailscaleEndpoint: host.routes.tailscaleEndpoint,
-                                                     tailcatAddress: host.routes.tailcatAddress,
+        let (stream, client, route) = try await open(tailscaleEndpoint: host.activeRoutes.tailscaleEndpoint,
+                                                     tailcatAddress: host.activeRoutes.tailcatAddress,
                                                      port: host.port, identity: identity)
         let channel = MessageChannel(stream)
         do {
             let name = await deviceName()
-            channel.send(.hello, json: Hello(deviceID: host.deviceID, deviceName: name, probe: probeOnly ? true : nil))
+            channel.send(.hello, json: Hello(deviceID: host.deviceID, deviceName: name, probe: probeOnly ? true : nil,
+                                           kind: kind, terminalSize: size))
             // Over Tailscale the host answers authOK right away (the ACL already
             // let us in). Over Tailcat it challenges for the paired secret.
             var frame = try await withTimeout(.seconds(20)) { try await channel.nextFrame() }
@@ -244,10 +287,15 @@ enum Connector {
                 frame = try await withTimeout(.seconds(20)) { try await channel.nextFrame() }
             }
             if frame.type == .refused {
-                throw ConnectorError.noRoute((try? frame.decodeJSON(Refused.self).reason) ?? "The Mac refused the connection.")
+                let refused = try? frame.decodeJSON(Refused.self)
+                let why = refused?.reason ?? "The Mac refused the connection."
+                throw refused?.noTerminal == true ? ConnectorError.noTerminal(why) : ConnectorError.noRoute(why)
             }
             guard frame.type == .authOK else { throw WireError.unexpected("unexpected \(frame.type)") }
             let ok = try frame.decodeJSON(AuthOK.self)
+            if kind == .terminal, !probeOnly, ok.kind != .terminal {
+                throw ConnectorError.noRoute("Update Porthole on the Mac to use the terminal.")
+            }
             return OpenedSession(channel: channel, tailcatClient: client, route: route, authOK: ok)
         } catch {
             channel.close()

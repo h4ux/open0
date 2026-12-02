@@ -3,6 +3,7 @@
 
 import AppKit
 import CoreGraphics
+import PortholeCore
 import PortholeHostKit
 import ServiceManagement
 import SwiftUI
@@ -17,6 +18,20 @@ final class HostModel: ObservableObject {
     @Published private(set) var accessibilityOK = InputInjector.hasAccessibility(prompt: false)
     @Published private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
     @Published private(set) var busy = false
+
+    /// Local notifications on this Mac. Nothing is sent to a push service.
+    @Published var notificationsOn = UserDefaults.standard.object(forKey: "notifications") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(notificationsOn, forKey: "notifications") }
+    }
+    @Published var shareUsage = Usage.enabled {
+        didSet { let on = shareUsage; Task { await Usage.setEnabled(on) } }
+    }
+    @Published var showInUseBar = UserDefaults.standard.object(forKey: "inUseBar") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showInUseBar, forKey: "inUseBar"); updateInUseBar() }
+    }
+    private let inUseBar = InUseBarController()
+    private var askedAccessibility = false
+    private var lastRefusalNotice = Date.distantPast
 
     let server: HostServer?
     private var permissionTimer: Timer?
@@ -37,7 +52,15 @@ final class HostModel: ObservableObject {
         }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         startPermissionPolling()
+        followScreenLock()
         Task { await start() }
+        Task {
+            while Backend.current != nil {      // the Mac app stays open for days
+                await FeatureFlags.refresh(platform: "macos")
+                await Usage.countToday(platform: "macos", device: "mac")
+                try? await Task.sleep(for: .seconds(6 * 3600))
+            }
+        }
     }
 
     // MARK: Engine
@@ -70,6 +93,20 @@ final class HostModel: ObservableObject {
 
     func refresh() {
         snapshot = server?.snapshot()
+        updateInUseBar()
+    }
+
+    private func updateInUseBar() {
+        inUseBar.update(showInUseBar ? snapshot?.session : nil) { [weak self] in self?.disconnect() }
+    }
+
+    func setTerminal(_ on: Bool, device: PairedDevice) {
+        // Taking access away never asks; giving it does.
+        Task {
+            if on, !(await AppLock.shared.require("let \(device.name) open a terminal")) { return }
+            server?.setTerminalAllowed(on, deviceID: device.id)
+            refresh()
+        }
     }
 
     private func handle(_ event: HostEvent) {
@@ -83,10 +120,19 @@ final class HostModel: ObservableObject {
         case .revoked(let name, let reason):
             notify("Removed \(name)", reason)
         case .sessionStarted(let s):
-            notify("\(s.peerName) is controlling this Mac", "Connected via \(s.via == .tailscale ? "Tailscale" : "Tailcat"). Click the Porthole menu to disconnect.")
+            notify(s.kind == .terminal ? "\(s.peerName) opened a terminal on this Mac" : "\(s.peerName) is controlling this Mac",
+                   "Connected via \(s.viaName). Click the Porthole menu to disconnect.")
         case .error(let message):
             startError = message
-        case .sessionEnded, .refused, .stateChanged:
+        case .sessionEnded(let s):
+            notify("\(s.peerName) disconnected", "It can no longer control this Mac until it connects again.")
+        case .refused(let reason):
+            // A peer can retry quickly, so show at most one a minute.
+            if Date().timeIntervalSince(lastRefusalNotice) > 60 {
+                lastRefusalNotice = Date()
+                notify("Connection refused", reason)
+            }
+        case .stateChanged:
             break
         }
         refresh()
@@ -128,6 +174,14 @@ final class HostModel: ObservableObject {
         }
     }
 
+    /// On: alongside Tailscale. Off: Tailscale only.
+    func setTailcat(_ on: Bool) {
+        Task {
+            if on, !(await AppLock.shared.require("turn on Tailcat")) { return }
+            update { $0.mode = on ? .both : .tailscale }
+        }
+    }
+
     func setLaunchAtLogin(_ on: Bool) {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
@@ -137,17 +191,30 @@ final class HostModel: ObservableObject {
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
+    private func followScreenLock() {
+        let lock: @Sendable (Notification) -> Void = { _ in Task { @MainActor in AppLock.shared.lockNow() } }
+        DistributedNotificationCenter.default().addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main, using: lock)
+        for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
+            NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main, using: lock)
+        }
+    }
+
     // MARK: Permissions
 
     func requestScreenRecording() {
         if !CGRequestScreenCaptureAccess() {
-            open("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+            open("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_ScreenCapture")
         }
     }
 
     func requestAccessibility() {
-        if !InputInjector.hasAccessibility(prompt: true) {
-            open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+        // The first click shows macOS's own prompt, which also adds Porthole to the list.
+        // Opening Settings at the same time would compete with it, so that waits for the next click.
+        if askedAccessibility {
+            open("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility")
+        } else {
+            askedAccessibility = true
+            _ = InputInjector.hasAccessibility(prompt: true)
         }
     }
 
@@ -175,8 +242,9 @@ final class HostModel: ObservableObject {
     }
 
     private func notify(_ title: String, _ body: String) {
+        guard notificationsOn else { return }
         let content = UNMutableNotificationContent()
-        content.title = title
+        content.title = String(title.prefix(100))
         content.body = body
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }

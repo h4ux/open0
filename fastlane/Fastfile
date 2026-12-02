@@ -5,9 +5,15 @@
 #
 #   fastlane ios register   Register the bundle ID
 #   fastlane ios archive    Build and sign only
+#   fastlane ios archive_mac  Build and sign the Mac App Store app
+#   fastlane ios beta_mac     The same, and upload it to TestFlight
+#   fastlane ios direct       Build, sign (Developer ID) and notarize the direct Mac download. Publishes nothing.
 #   fastlane ios beta       Build, sign and upload to TestFlight (never submits for review)
 default_platform(:ios)
 BUNDLE_ID = "app.porthole.ios"
+MAC_BUNDLE_ID = "app.porthole.mac.store"
+# fastlane's log formatter crashes on non-ASCII output without this.
+Encoding.default_external = Encoding::UTF_8
 
 platform :ios do
   def key_path = File.expand_path(ENV.fetch("PORTHOLE_ASC_KEY_JSON"))
@@ -19,6 +25,14 @@ platform :ios do
 
   def team = File.read("../Apps/Local.xcconfig")[/DEVELOPMENT_TEAM\s*=\s*(\w+)/, 1]
 
+  # Never ship a binary that contains the builder's home path.
+  def refuse_home_paths(archive)
+    app = File.expand_path("#{archive}/Products/Applications/Porthole.app")
+    UI.user_error!("No app in the archive") unless File.directory?(app)
+    leaky = Dir.glob("#{app}/**/*").select { |f| File.file?(f) && File.binread(f).include?(Dir.home) }
+    UI.user_error!("Home path found in: #{leaky.map { |f| File.basename(f) }.join(', ')}") unless leaky.empty?
+  end
+
   desc "Register the bundle ID"
   lane :register do
     connect_key
@@ -28,6 +42,19 @@ platform :ios do
     else
       Spaceship::ConnectAPI::BundleId.create(name: "Porthole", platform: "IOS", identifier: BUNDLE_ID)
       UI.success("Bundle ID registered")
+    end
+  end
+
+  desc "Register the Mac App Store bundle ID"
+  lane :register_mac do
+    connect_key
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY])
+    id = MAC_BUNDLE_ID
+    if Spaceship::ConnectAPI::BundleId.find(id)
+      UI.success("Mac bundle ID already registered")
+    else
+      Spaceship::ConnectAPI::BundleId.create(name: "Porthole for Mac", platform: "MAC_OS", identifier: id)
+      UI.success("Mac bundle ID registered")
     end
   end
 
@@ -48,10 +75,7 @@ platform :ios do
                       "-authenticationKeyIssuerID #{key[:issuer_id]} CURRENT_PROJECT_VERSION=#{Time.now.utc.strftime('%Y%m%d%H%M')}",
               export_options: { signingStyle: "manual", signingCertificate: "Apple Distribution",
                                 manageAppVersionAndBuildNumber: false, provisioningProfiles: { BUNDLE_ID => profile } })
-    # Never ship a binary that contains the builder's home path.
-    app = File.expand_path("../.build/ios/Porthole.xcarchive/Products/Applications/Porthole.app")
-    leaky = Dir.glob("#{app}/**/*").select { |f| File.file?(f) && File.binread(f).include?(Dir.home) }
-    UI.user_error!("Home path found in: #{leaky.map { |f| File.basename(f) }.join(', ')}") unless leaky.empty?
+    refuse_home_paths("../.build/ios/Porthole.xcarchive")
   end
 
   desc "Upload to TestFlight"
@@ -59,5 +83,60 @@ platform :ios do
     archive
     upload_to_testflight(api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY], app_identifier: BUNDLE_ID,
                          skip_waiting_for_build_processing: true)
+  end
+
+  desc "Build and sign the Mac App Store app"
+  lane :archive_mac do
+    key = connect_key
+    Dir.chdir("../Apps") { sh("xcodegen", "generate", "--quiet") }
+    signing = File.expand_path("~/.config/porthole/signing")
+    FileUtils.mkdir_p(signing, mode: 0o700)
+    profile = get_provisioning_profile(api_key: key, app_identifier: MAC_BUNDLE_ID, team_id: team, output_path: signing,
+                                       platform: "macos", filename: "Porthole_MacAppStore.mobileprovision")
+    p8 = File.join(File.dirname(key_path), "AuthKey_#{key[:key_id]}.p8")
+    build_mac_app(project: "Apps/Porthole.xcodeproj", scheme: "PortholeMacStore", destination: "generic/platform=macOS",
+                  export_method: "app-store", output_directory: ".build/macstore", buildlog_path: ".build/macstore",
+                  archive_path: ".build/macstore/Porthole.xcarchive",
+                  xcargs: "-allowProvisioningUpdates -authenticationKeyPath #{p8} -authenticationKeyID #{key[:key_id]} " \
+                          "-authenticationKeyIssuerID #{key[:issuer_id]} CURRENT_PROJECT_VERSION=#{Time.now.utc.strftime('%Y%m%d%H%M')}",
+                  export_options: { signingStyle: "manual", signingCertificate: "Apple Distribution",
+                                    installerSigningCertificate: "3rd Party Mac Developer Installer",
+                                    manageAppVersionAndBuildNumber: false, provisioningProfiles: { MAC_BUNDLE_ID => profile } })
+    refuse_home_paths("../.build/macstore/Porthole.xcarchive")
+  end
+
+  desc "Upload the Mac app to TestFlight"
+  lane :beta_mac do
+    archive_mac
+    upload_to_testflight(api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY], app_identifier: MAC_BUNDLE_ID,
+                         app_platform: "osx", pkg: lane_context[SharedValues::PKG_OUTPUT_PATH],
+                         skip_waiting_for_build_processing: true)
+  end
+
+  desc "Build, sign and notarize the direct Mac download"
+  lane :direct do
+    key = connect_key
+    Dir.chdir("../Apps") { sh("xcodegen", "generate", "--quiet") }
+    p8 = File.join(File.dirname(key_path), "AuthKey_#{key[:key_id]}.p8")
+    out = File.expand_path("../.build/direct")
+    FileUtils.rm_rf(out)
+    FileUtils.mkdir_p(out)
+    auth = ["-allowProvisioningUpdates", "-authenticationKeyPath", p8, "-authenticationKeyID", key[:key_id],
+            "-authenticationKeyIssuerID", key[:issuer_id]]
+    sh("xcodebuild", "archive", "-quiet", "-project", "../Apps/Porthole.xcodeproj", "-scheme", "PortholeMac",
+       "-destination", "generic/platform=macOS", "-archivePath", "#{out}/Porthole.xcarchive", *auth,
+       "CURRENT_PROJECT_VERSION=#{Time.now.utc.strftime('%Y%m%d%H%M')}", log: false)
+    refuse_home_paths("../.build/direct/Porthole.xcarchive")
+    File.write("#{out}/export.plist", { method: "developer-id", signingStyle: "automatic", teamID: team }.to_plist)
+    # Developer ID: a certificate on this Mac, or cloud signing with the account signed in to Xcode.
+    sh("xcodebuild", "-exportArchive", "-archivePath", "#{out}/Porthole.xcarchive", "-exportPath", out,
+       "-exportOptionsPlist", "#{out}/export.plist", "-allowProvisioningUpdates", log: false)
+    app, zip = "#{out}/Porthole.app", "#{out}/Porthole.zip"
+    sh("ditto", "-c", "-k", "--keepParent", app, zip)
+    sh("xcrun", "notarytool", "submit", zip, "--wait", "--key", p8, "--key-id", key[:key_id], "--issuer", key[:issuer_id], log: false)
+    sh("xcrun", "stapler", "staple", app)
+    FileUtils.rm(zip)
+    sh("ditto", "-c", "-k", "--keepParent", app, zip)
+    sh("spctl", "--assess", "--type", "execute", "--verbose", app)
   end
 end

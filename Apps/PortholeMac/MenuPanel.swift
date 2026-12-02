@@ -64,8 +64,14 @@ struct MenuPanel: View {
         Card {
             Label("Porthole needs two permissions", systemImage: "lock.shield").font(.subheadline.weight(.semibold))
             permissionRow("Screen Recording", "to show your screen", ok: model.screenRecordingOK) { model.requestScreenRecording() }
-            permissionRow("Accessibility", "to control mouse and keyboard", ok: model.accessibilityOK) { model.requestAccessibility() }
+            permissionRow(controlPermissionName, "to control mouse and keyboard", ok: model.accessibilityOK) { model.requestAccessibility() }
         }
+    }
+
+    /// Recent macOS versions show the Accessibility permission as "Device Control and Data Access".
+    private var controlPermissionName: String {
+        if #available(macOS 27, *) { return "Device Control and Data Access" }
+        return "Accessibility"
     }
 
     private func permissionRow(_ title: String, _ why: String, ok: Bool, action: @escaping () -> Void) -> some View {
@@ -98,12 +104,12 @@ struct MenuPanel: View {
         if let s = model.snapshot?.session {
             Card {
                 HStack(spacing: 10) {
-                    Image(systemName: "iphone.radiowaves.left.and.right")
+                    Image(systemName: s.symbol)
                         .font(.title2).foregroundStyle(.green)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.peerName).font(.callout.weight(.semibold)).lineLimit(1)
                         TimelineView(.periodic(from: .now, by: 1)) { _ in
-                            Text("Controlling this Mac · \(viaName(s.via)) · \(duration(since: s.startedAt))")
+                            Text("\(s.activity) · \(s.viaName) · \(s.elapsed)")
                                 .font(.caption).foregroundStyle(.secondary).monospacedDigit()
                         }
                     }
@@ -128,7 +134,10 @@ struct MenuPanel: View {
                              active: snap.tailscaleActive)
                 transportRow(icon: "bolt.horizontal.circle", title: "Tailcat",
                              detail: snap.tailcatActive ? "Built in · pair once with a QR code" : "Off",
-                             active: snap.tailcatActive)
+                             active: snap.tailcatActive,
+                             toggle: Binding(get: { snap.tailcatActive }, set: { model.setTailcat($0) }),
+                             // Tailcat can't be switched off when it is the only way in.
+                             canToggle: !model.busy && (!snap.tailcatActive || snap.tailscale.running))
                 if !snap.tailscale.running && snap.tailcatActive {
                     Text("Tip: with Tailscale on this Mac, your devices connect with no pairing at all.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -139,7 +148,8 @@ struct MenuPanel: View {
         }
     }
 
-    private func transportRow(icon: String, title: String, detail: String, active: Bool) -> some View {
+    private func transportRow(icon: String, title: String, detail: String, active: Bool,
+                              toggle: Binding<Bool>? = nil, canToggle: Bool = true) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon).frame(width: 20).foregroundStyle(active ? Color.accentColor : .secondary)
             VStack(alignment: .leading, spacing: 0) {
@@ -147,6 +157,9 @@ struct MenuPanel: View {
                 Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer()
+            if let toggle {
+                Toggle(title, isOn: toggle).labelsHidden().toggleStyle(.switch).controlSize(.mini).disabled(!canToggle)
+            }
             StatusDot(color: active ? .green : Color.secondary.opacity(0.4))
         }
     }
@@ -169,7 +182,8 @@ struct MenuPanel: View {
             }
             ForEach(devices) { d in
                 DeviceRow(device: d, days: model.settings.autoRevokeDays,
-                          inUse: model.snapshot?.session?.deviceID == d.id) {
+                          inUse: model.snapshot?.session?.deviceID == d.id,
+                          setTerminal: { model.setTerminal($0, device: d) }) {
                     Task { await model.revoke(d) }
                 }
             }
@@ -190,6 +204,8 @@ struct MenuPanel: View {
             .disabled(!model.isRunning)
 
             Spacer()
+            Button { openWindow(id: "macs"); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "desktopcomputer") }
+                .help("Control another Mac")
             Button { openSettings(); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "gearshape") }
                 .help("Settings")
             Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
@@ -199,18 +215,13 @@ struct MenuPanel: View {
         .controlSize(.regular)
     }
 
-    private func viaName(_ via: ConnectionMode) -> String { via == .tailscale ? "Tailscale" : "Tailcat" }
-
-    private func duration(since start: Date) -> String {
-        let s = Int(Date().timeIntervalSince(start))
-        return s < 3600 ? String(format: "%d:%02d", s / 60, s % 60) : String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
-    }
 }
 
 struct DeviceRow: View {
     let device: PairedDevice
     let days: Int
     let inUse: Bool
+    let setTerminal: (Bool) -> Void
     let revoke: () -> Void
     @State private var hovering = false
     @State private var confirming = false
@@ -223,6 +234,12 @@ struct DeviceRow: View {
                 Text(detail).font(.caption).foregroundStyle(expiringSoon ? .orange : .secondary)
             }
             Spacer()
+            if TerminalShell.available {
+                Toggle(isOn: Binding(get: { device.terminalAllowed == true }, set: setTerminal)) { Image(systemName: "terminal") }
+                    .toggleStyle(.button).controlSize(.small)
+                    .help(device.terminalAllowed == true ? "\(device.name) may open a terminal" : "Let \(device.name) open a terminal")
+                    .accessibilityLabel("Terminal for \(device.name)")
+            }
             if inUse {
                 Text("In use").font(.caption2.weight(.semibold)).foregroundStyle(.green)
             } else if hovering {

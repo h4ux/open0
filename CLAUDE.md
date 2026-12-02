@@ -1,6 +1,6 @@
 # CLAUDE.md: Porthole
 
-Screen sharing (terminal coming next) from iPhone/iPad to Macs over **Tailscale**
+Screen sharing or a terminal from iPhone/iPad/Mac to Macs over **Tailscale**
 or the built-in **Tailcat**. No VNC. Owner: h4ux. Plan doc (decisions,
 roadmap, risks) lives in Claude Docs: "Mac Remote — iOS screen sharing +
 terminal over Tailscale/Tailcat: plan".
@@ -26,8 +26,9 @@ team IDs or pairing links. Run `./scripts/check-leaks.sh --all`.
   PR to add one would be welcome.
 - Auto mode: Tailscale if running on the Mac, else Tailcat. `both` is available.
 - **Open source** (Apache-2.0): Mac host, CLI, protocol, core. **Paid** iPhone/iPad
-  app on the App Store funds the project. Mac app ships outside the Mac App Store
-  (needs Screen Recording + Accessibility + the tailscale CLI → no sandbox).
+  app on the App Store funds the project. The Mac app is free, hosts and connects, and
+  ships twice: Mac App Store (`PortholeMacStore`, sandboxed: no terminal hosting, no tailscale CLI)
+  and direct download (`PortholeMac`, everything).
 - No GPL dependencies (App Store). Don't use "Tailscale"/"Tailcat" in product naming.
 
 ## Layout
@@ -41,6 +42,7 @@ Sources/PortholeHostKit   Mac engine: HostServer (listeners, access rules, pairi
                           ScreenStreamer (ScreenCaptureKit → VideoToolbox HEVC),
                           InputInjector (CGEvent), TailscaleDetector (+ whois), QRCode
 Sources/PortholeHost      porthole-host CLI (same engine)
+Apps/PortholeShared       client code both apps use (hosts, session, video, terminal)
 Apps/PortholeMac          SwiftUI MenuBarExtra app (panel, pairing window, settings)
 Apps/PortholeiOS          SwiftUI + UIKit app (home cards, add flow, session view,
                           InputSurfaceView gestures/keyboard, VideoRenderer)
@@ -52,6 +54,8 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 
 ## Conventions
 
+- The official apps' optional backend (push, flags, usage count) lives in a separate private repo.
+  `PORTHOLE_BACKEND_HOST` in Local.xcconfig turns it on; empty means no contact. Never add its keys or address here.
 - Swift 5 language mode for now (`swiftLanguageModes: [.v5]`); move to Swift 6 later.
 - macOS 14+, iOS 17+. Apple frameworks only, plus TailcatKit and later SwiftTerm (MIT).
 - `PortholeCore` re-exports TailcatKit (`@_exported import`).
@@ -64,8 +68,7 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 ## Next (roadmap)
 
 1. Compile + spike tests (above).
-2. Terminal: PTY sessions on the host (persistent, reattachable), SwiftTerm client,
-   per-device "terminal allowed" switch (off by default).
+2. Terminal: done (TerminalShell, SwiftTerm client, off by default). Next: icon font, file transfer.
 3. Security gaps from SECURITY.md: Keychain storage, pinned mutual TLS in stream,
    SAS code on pairing, Face ID gate on iOS, audit log.
 4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP; adaptive bitrate.

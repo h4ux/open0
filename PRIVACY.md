@@ -1,0 +1,36 @@
+# Privacy policy
+
+Porthole has no accounts, ads or tracking across apps, and its developers do not
+receive your screen, input, keys, Mac names or the addresses of your Macs.
+
+- **Screen and input** travel between your device and your Mac, encrypted in transit.
+- **On your device:** your list of Macs and your pairing keys are kept in the Keychain.
+- **On your Mac:** settings, keys and paired devices are kept in a file only your user can read.
+- **Camera** is used only to scan a pairing code. Images are not saved.
+- **Local network** access is used to connect directly to your Macs.
+
+## What the official apps send to the Porthole backend
+
+Apps you build from source send nothing.
+
+- **Usage count**, once a day: a random install ID, app version, system version and device type
+  (phone, tablet or Mac). The ID is stored as a keyed hash. Turn it off under Privacy on the phone or
+  Settings on the Mac and what was sent is deleted. Daily records are kept 90 days, and
+  install records 13 months after last use.
+- **Push**, only if you turn it on: your device's Apple push token and a random token per Mac.
+  Your Mac sends one of three fixed messages through it. They never name a Mac or device.
+  Turning it off deletes both. They are also deleted 180 days after your device last checked in.
+- **Feature flags:** the app version and platform, to switch off a broken feature. Not stored.
+
+As with any web service, your IP address reaches the server. Porthole stores it only as a keyed hash
+that changes daily, to limit abuse. Expired ones are deleted daily. The hosting provider may keep its own short-lived logs.
+
+## Others
+
+- **Vercel** hosts the backend and **Neon** stores its data.
+- **Apple** delivers push notifications, and may give developers crash and TestFlight data if you choose to share it.
+- **Tailscale** and the relays used by Tailcat help connect your devices. They may process
+  connection details such as IP addresses under their operators' own policies.
+
+Forget a Mac in the app or remove a device on the Mac to delete its pairing there.
+Questions: open an issue on GitHub, without personal details.

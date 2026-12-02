@@ -49,7 +49,7 @@ public enum TailscaleDetector {
     ]
 
     static var cliPath: String? {
-        cliPaths.first { FileManager.default.isExecutableFile(atPath: $0) }
+        Sandbox.active ? nil : cliPaths.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     public static func detect() -> TailscaleStatus {

@@ -23,6 +23,11 @@ public struct HostSettings: Codable, Equatable, Sendable {
     public var bitrateMbps = 20
     public var fps = 60
     public var maxWidth = 3024
+    /// Send access notices to phones that asked for them (official builds only).
+    public var pushToPhones = true
+
+    /// Devices on the tailnet may open a terminal. (Paired devices have their own switch.)
+    public var tailnetTerminal = false
 
     public init() {}
 
@@ -37,6 +42,8 @@ public struct HostSettings: Codable, Equatable, Sendable {
         bitrateMbps = try c.decodeIfPresent(Int.self, forKey: .bitrateMbps) ?? d.bitrateMbps
         fps = try c.decodeIfPresent(Int.self, forKey: .fps) ?? d.fps
         maxWidth = try c.decodeIfPresent(Int.self, forKey: .maxWidth) ?? d.maxWidth
+        pushToPhones = try c.decodeIfPresent(Bool.self, forKey: .pushToPhones) ?? d.pushToPhones
+        tailnetTerminal = try c.decodeIfPresent(Bool.self, forKey: .tailnetTerminal) ?? d.tailnetTerminal
     }
 
     var streamConfig: ScreenStreamer.Config {
@@ -52,6 +59,8 @@ public struct PairedDevice: Codable, Identifiable, Hashable, Sendable {
     public var tailcatPublicKey: String?
     public var pairedAt: Date
     public var lastUsed: Date?
+    /// Nil = not allowed.
+    public var terminalAllowed: Bool?
 
     public var lastActivity: Date { lastUsed ?? pairedAt }
 
@@ -69,6 +78,7 @@ struct HostState: Codable {
     /// Pinned after the first start so the Tailcat address stays the same.
     var tailcatRegionID: Int?
     var devices: [PairedDevice] = []
+    var pushGrants: [StoredPushGrant] = []
 
     init() {}
 
@@ -79,6 +89,7 @@ struct HostState: Codable {
         tailcatIdentityJSON = try c.decodeIfPresent(String.self, forKey: .tailcatIdentityJSON)
         tailcatRegionID = try c.decodeIfPresent(Int.self, forKey: .tailcatRegionID)
         devices = try c.decodeIfPresent([PairedDevice].self, forKey: .devices) ?? []
+        pushGrants = try c.decodeIfPresent([StoredPushGrant].self, forKey: .pushGrants) ?? []
     }
 }
 

@@ -1,11 +1,13 @@
 # Porthole
 
-Screen sharing for your Macs from iPhone and iPad, with a terminal coming in a later phase.
+<img src="docs/brand/logo.png" width="96" alt="Porthole logo: a glass disc over a green horizon">
+
+Screen sharing and a terminal for your Macs, from iPhone, iPad and other Macs.
 It runs over **Tailscale** when you have it, or the built-in **Tailcat** when you
 don't. No VNC, no port forwarding, nothing exposed to the internet.
 
 > Status: **pre-alpha.** The Mac menu bar app, the iPhone/iPad app and access control
-> are in place. The terminal and the security items in SECURITY.md come next.
+> are in place. The security items in SECURITY.md come next.
 
 ```mermaid
 flowchart LR
@@ -44,9 +46,33 @@ To restrict access in your tailnet policy, add a grant like this (the Mac app ge
 | **Porthole for iPhone & iPad** | Paid on the App Store; it funds the project | Apache-2.0 (build it yourself if you like) | `Apps/PortholeiOS` |
 | Protocol + core library | Free | Apache-2.0 | `Sources/PortholeCore`, `docs/PROTOCOL.md` |
 
-The Mac app is distributed outside the Mac App Store (Developer ID, notarized,
-Homebrew cask). It needs Screen Recording and Accessibility, and it calls the
-`tailscale` CLI, none of which work inside the App Store sandbox.
+## Install
+
+Put Porthole on every Mac you want to reach. The Mac app is free and comes in two versions. Pick one per Mac:
+
+| | Mac App Store | GitHub download |
+| --- | --- | --- |
+| Share this Mac's screen | Yes | Yes |
+| Connect to other Macs | Yes | Yes |
+| **Open a terminal on this Mac from other devices** | **No** | **Yes**, off until you allow it |
+| Check which Tailscale user is connecting | No | Yes |
+
+**Want a terminal? Use the GitHub version.** Apple's sandbox doesn't let the App Store version open one,
+so Porthole doesn't show the Terminal option for Macs that run it.
+
+- **Mac App Store:** coming soon.
+- **GitHub download:** notarized builds will be on the
+  [Releases](https://github.com/h4ux/porthole/releases) page. Until the first one, build it from source (below).
+  Open the download, drag Porthole to Applications and open it.
+
+Porthole lives in the menu bar and has no Dock icon. Click it and allow the two permissions it asks for.
+To allow terminals: Settings › Terminal for your tailnet, or the terminal button next to a paired device.
+
+Switching versions? Quit and delete the old one first, and allow the permissions again: macOS treats them as
+different apps. Paired (Tailcat) devices must pair again. Macs added
+by name over Tailscale keep working; open the screen once and the Terminal option updates.
+
+On **iPhone or iPad**, the app will be paid on the App Store. Macs are added with **+**.
 
 ## Build
 
@@ -68,8 +94,11 @@ open Apps/Porthole.xcodeproj
 
 ## Privacy
 
-- There is no Porthole account, server, analytics or telemetry. Tailscale and Tailcat
-  use their own coordination or relay servers, as each describes.
+- No Porthole account. Your screen, input and keys never go to a Porthole server.
+- The official apps use a small backend for optional push, feature flags and
+  an anonymous daily usage count you can turn off. Builds from source have no backend address
+  and contact no Porthole service. No key or account detail is in this repo.
+- Tailscale and Tailcat use their own coordination or relay servers, as each describes.
 - The Mac's keys and paired devices stay in `~/Library/Application Support/Porthole/host.json`.
   Never share that file. A pairing QR code or link is a credential while it is valid.
 - Logs can contain device names and peer addresses. Redact them before posting.

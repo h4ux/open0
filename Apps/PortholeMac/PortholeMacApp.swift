@@ -1,39 +1,57 @@
 // SPDX-License-Identifier: Apache-2.0
 // Porthole for Mac: a menu bar app. No Dock icon (LSUIElement).
 
+import PortholeCore
 import PortholeHostKit
 import SwiftUI
 
 @main
 struct PortholeMacApp: App {
     @StateObject private var model = HostModel()
+    @StateObject private var hosts = HostsModel()
 
     var body: some Scene {
         MenuBarExtra {
             MenuPanel()
                 .environmentObject(model)
         } label: {
-            Image(systemName: menuIcon)
+            menuIcon
         }
         .menuBarExtraStyle(.window)
 
         Window("Add a Device", id: "pairing") {
-            PairingView()
-                .environmentObject(model)
+            LockGate(reason: "add a device") { PairingView().environmentObject(model) }
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
 
+        Window("Macs", id: "macs") {
+            LockGate(reason: "show your Macs") { MacsView().environmentObject(hosts) }
+                .onAppear { hosts.ownHostID = model.server?.hostID }
+        }
+        .defaultSize(width: 560, height: 380)
+
+        WindowGroup(id: "session", for: OpenRequest.self) { $open in
+            if let open, let host = hosts.hosts.first(where: { $0.id == open.hostID }) {
+                LockGate(reason: "connect", connectingTo: host.name) {
+                    ClientSessionView(model: SessionModel(host: host, kind: open.kind, onConnected: { hosts.markConnected(host) },
+                                                          onHostsTerminal: { hosts.setHostsTerminal($0, for: host) }))
+                }
+                .id(open)
+            }
+        }
+        .defaultSize(width: 1100, height: 720)
+        .commandsRemoved()
+
         Settings {
-            SettingsView()
-                .environmentObject(model)
+            LockGate(reason: "change Porthole's settings") { SettingsView().environmentObject(model) }
         }
     }
 
-    private var menuIcon: String {
-        if model.snapshot?.session != nil { return "circle.circle.fill" }
-        if !model.permissionsOK || model.startError != nil { return "exclamationmark.circle" }
-        return "circle.circle"
+    private var menuIcon: Image {
+        if model.snapshot?.session != nil { return Image("MenuActive") }
+        if !model.permissionsOK || model.startError != nil { return Image(systemName: "exclamationmark.circle") }
+        return Image("Menu")
     }
 }
 
@@ -68,14 +86,11 @@ struct StatusDot: View {
 struct AppGlyph: View {
     var size: CGFloat = 34
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
-                .fill(LinearGradient(colors: [Color(red: 0.16, green: 0.45, blue: 0.98), Color(red: 0.42, green: 0.25, blue: 0.95)],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-            Circle().strokeBorder(.white.opacity(0.95), lineWidth: size * 0.09).padding(size * 0.2)
-            Circle().fill(.white.opacity(0.35)).padding(size * 0.36)
-        }
-        .frame(width: size, height: size)
+        Image("Logo")
+            .resizable()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 

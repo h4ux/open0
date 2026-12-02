@@ -93,6 +93,8 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
 
         let secondaryClick = UITapGestureRecognizer(target: self, action: #selector(onSecondaryClick(_:)))
         secondaryClick.buttonMaskRequired = .secondary
+        // The button mask doesn't apply to fingers, so without this it can take plain taps.
+        secondaryClick.allowedTouchTypes = [UITouch.TouchType.indirectPointer.rawValue as NSNumber]
         addGestureRecognizer(secondaryClick)
 
         let twoFingerTap = UITapGestureRecognizer(target: self, action: #selector(onTwoFingerTap(_:)))
@@ -161,9 +163,19 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 
+    /// For on-screen buttons: clicks where the Mac's pointer is.
+    func buttonClick(_ button: MouseButton, count: Int = 1) {
+        for n in 1...max(1, count) {
+            onEvent?(.button(button, down: true, clickCount: n))
+            onEvent?(.button(button, down: false, clickCount: n))
+        }
+        lastClickTime = 0
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
     private func click(_ button: MouseButton, at p: CGPoint) {
         let now = CACurrentMediaTime()
-        if now - lastClickTime < 0.4, hypot(p.x - lastClickPoint.x, p.y - lastClickPoint.y) < 30 {
+        if now - lastClickTime < 0.45, hypot(p.x - lastClickPoint.x, p.y - lastClickPoint.y) < 30 {
             clickCount = min(clickCount + 1, 3)
         } else {
             clickCount = 1

@@ -30,6 +30,14 @@ public enum MessageType: UInt8, Sendable {
     case videoFrame = 33    // host -> client, binary VideoFrame
     case requestKeyframe = 34 // client -> host, empty
     case input = 48         // client -> host, JSON InputEvent
+    case quality = 35       // client -> host, JSON QualityRequest, if acceptsQuality
+    case pushGrant = 49     // client -> host, JSON PushGrant
+
+    // Terminal sessions (never mixed with video or input)
+    case terminalData = 64   // either way, raw bytes
+    case terminalResize = 65 // client -> host, JSON TerminalSize
+    case terminalReplay = 66 // host -> client, raw bytes shown without answering queries in them
+    case terminalExit = 67   // host -> client, JSON TerminalExit (then close)
 }
 
 public struct Frame: Sendable {

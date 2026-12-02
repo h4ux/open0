@@ -13,6 +13,10 @@ usage: porthole-host [--pair] [--mode auto|tailscale|tailcat|both] [--port N]
                      [--auto-revoke-days N] [--only-my-user on|off]
                      [--bitrate MBPS] [--fps N] [--max-width PX]
 
+  --tailnet-terminal on|off     let devices on the tailnet open a terminal (default off)
+  --allow-terminal NAME         let this paired device open a terminal
+  --deny-terminal NAME          take that back
+
   --pair      show a pairing QR code at start (also: type p + Return any time)
   Settings given here are saved and shared with the menu bar app.
 """
@@ -21,6 +25,12 @@ let server: HostServer
 do { server = try HostServer() } catch { print("Cannot load state: \(error)"); exit(1) }
 var settings = server.settings
 var pairAtStart = false
+func setTerminal(_ on: Bool) {
+    let name: String = next { $0 }
+    let matches = server.snapshot().devices.filter { $0.name == name }
+    if matches.isEmpty { print("no paired device named \(name)"); exit(2) }
+    for d in matches { server.setTerminalAllowed(on, deviceID: d.id) }
+}
 
 var it = CommandLine.arguments.dropFirst().makeIterator()
 func next<T>(_ parse: (String) -> T?) -> T {
@@ -34,6 +44,9 @@ while let arg = it.next() {
     case "--port": settings.port = next { UInt16($0) }
     case "--auto-revoke-days": settings.autoRevokeDays = next { Int($0).flatMap { $0 >= 0 ? $0 : nil } }
     case "--only-my-user": settings.onlyMyTailnetUser = next { ["on": true, "off": false][$0] }
+    case "--tailnet-terminal": settings.tailnetTerminal = next { ["on": true, "off": false][$0] }
+    case "--allow-terminal": setTerminal(true)
+    case "--deny-terminal": setTerminal(false)
     case "--bitrate": settings.bitrateMbps = next { Int($0).flatMap { $0 > 0 ? $0 : nil } }
     case "--fps": settings.fps = next { Int($0).flatMap { (1...120).contains($0) ? $0 : nil } }
     case "--max-width": settings.maxWidth = next { Int($0).flatMap { $0 >= 320 ? $0 : nil } }
@@ -63,7 +76,7 @@ server.onEvent = { event in
         print(info.url + "\n")
     case .paired(let name): print("✓ Paired \(name)")
     case .revoked(let name, let reason): print("✗ Revoked \(name): \(reason)")
-    case .sessionStarted(let s): print("▶︎ \(s.peerName) connected via \(s.via.rawValue)")
+    case .sessionStarted(let s): print("▶︎ \(s.peerName) connected (\(s.kind.rawValue)) via \(s.via.rawValue)")
     case .sessionEnded(let s): print("■ \(s.peerName) disconnected")
     case .refused(let reason): print("! Refused a connection: \(reason)")
     case .error(let message): print("! \(message)")

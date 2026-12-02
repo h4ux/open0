@@ -102,11 +102,85 @@ final class PairingTests: XCTestCase {
 }
 
 final class MiscTests: XCTestCase {
+    func testAuthOKFromOlderHostHasNoRevokeDays() throws {
+        let old = #"{"hostID":"h","hostName":"Studio","via":"tailcat","displays":[]}"#
+        XCTAssertNil(try JSONDecoder().decode(AuthOK.self, from: Data(old.utf8)).autoRevokeDays)
+        let new = AuthOK(hostID: "h", hostName: "Studio", via: .tailcat, peerDescription: nil, displays: [], autoRevokeDays: 30)
+        XCTAssertEqual(try JSONDecoder().decode(AuthOK.self, from: JSONEncoder().encode(new)).autoRevokeDays, 30)
+    }
+
+    func testBackendAcceptsOnlyBareHosts() {
+        XCTAssertEqual(Backend(host: "push.example.com")?.base.absoluteString, "https://push.example.com")
+        for bad in [nil, "", "localhost", "https://example.com", "example.com/x", "a@example.com", "example.com:80",
+                    "$(PORTHOLE_BACKEND_HOST)", "example.com\n"] as [String?] {
+            XCTAssertNil(Backend(host: bad), bad ?? "nil")
+        }
+        XCTAssertNil(Backend.current)
+    }
+
+    func testFlagsAndPushGrant() {
+        XCTAssertEqual(FeatureFlags.parse(Data(#"{"off":["push"]}"#.utf8)), ["push"])
+        XCTAssertNil(FeatureFlags.parse(Data(#"{"on":["access"]}"#.utf8)))
+        XCTAssertTrue(FeatureFlags.isOn(.push))
+        XCTAssertTrue(PushGrant(id: UUID().uuidString, token: String(repeating: "a", count: 43)).isValid)
+        XCTAssertFalse(PushGrant(id: "x", token: String(repeating: "a", count: 43)).isValid)
+        XCTAssertFalse(PushGrant(id: UUID().uuidString, token: "a\r\nHeader: x").isValid)
+    }
+
     func testTailnetRange() {
         XCTAssertTrue(TailscaleInterface.isTailnet(0x6440_0001))   // 100.64.0.1
         XCTAssertTrue(TailscaleInterface.isTailnet(0x647F_FFFF))   // 100.127.255.255
         XCTAssertFalse(TailscaleInterface.isTailnet(0x6480_0000))  // 100.128.0.0
         XCTAssertFalse(TailscaleInterface.isTailnet(0xC0A8_0001))  // 192.168.0.1
+    }
+
+    func testQualityAdvisor() {
+        var t: TimeInterval = 100
+        func feed(_ a: inout QualityAdvisor, _ ms: Int, _ n: Int, _ level: QualityLevel) {
+            for _ in 0..<n { t += 1; a.add(ms, level: level, now: t) }
+        }
+        var a = QualityAdvisor()
+        feed(&a, 300, 7, .high); XCTAssertNil(a.suggestion)
+        feed(&a, 300, 1, .high); XCTAssertEqual(a.suggestion, .balanced)
+        feed(&a, 40, 10, .high); XCTAssertNil(a.suggestion)                 // recovered by itself
+
+        feed(&a, 300, 8, .high)
+        a.changed(from: .high, to: .balanced, now: t)
+        feed(&a, 40, 30, .balanced); XCTAssertEqual(a.suggestion, .high)
+        a.changed(from: .balanced, to: .high, now: t)
+        feed(&a, 300, 14, .high); XCTAssertEqual(a.suggestion, .balanced)   // raising was too much
+        a.changed(from: .high, to: .balanced, now: t)
+        feed(&a, 40, 100, .balanced); XCTAssertNil(a.suggestion)            // so it doesn't flip back
+
+        a = QualityAdvisor()                                                // far away: lowering can't help
+        feed(&a, 200, 8, .high); XCTAssertEqual(a.suggestion, .balanced)
+        a.changed(from: .high, to: .balanced, now: t)
+        feed(&a, 200, 40, .balanced); XCTAssertNil(a.suggestion)
+        feed(&a, 500, 8, .balanced); XCTAssertEqual(a.suggestion, .low)
+
+        a = QualityAdvisor()
+        feed(&a, 300, 8, .high)
+        a.dismissed(level: .high, now: t)
+        feed(&a, 300, 290, .high); XCTAssertNil(a.suggestion)
+        feed(&a, 300, 10, .high); XCTAssertEqual(a.suggestion, .balanced)
+        feed(&a, 300, 30, .low); XCTAssertNil(a.suggestion)                 // nothing below low
+        feed(&a, 40, 30, .high); XCTAssertNil(a.suggestion)                 // nothing above high
+    }
+
+    func testLockPolicy() throws {
+        var p = LockPolicy()
+        XCTAssertFalse(p.needsUnlock(since: nil, now: 100))             // off
+        p.on = true
+        XCTAssertTrue(p.needsUnlock(since: nil, now: 100))              // just started
+        XCTAssertTrue(p.needsUnlock(since: 100, now: 100))              // every time
+        p.graceSeconds = 60
+        XCTAssertFalse(p.needsUnlock(since: 100, now: 159))
+        XCTAssertTrue(p.needsUnlock(since: 100, now: 160))
+        XCTAssertTrue(p.needsUnlock(since: 100, now: 99))               // restarted
+        p.graceSeconds = -5
+        XCTAssertTrue(p.needsUnlock(since: 100, now: 100))
+        XCTAssertFalse(try JSONDecoder().decode(LockPolicy.self, from: Data("{}".utf8)).on)
+        XCTAssertEqual(try JSONDecoder().decode(LockPolicy.self, from: JSONEncoder().encode(p)), p)
     }
 
     func testKeyMap() {
@@ -115,5 +189,15 @@ final class MiscTests: XCTestCase {
         XCTAssertEqual(KeyMap.macKeyCode(forHIDUsage: 0x28), 0x24)   // return
         XCTAssertEqual(KeyMap.macKeyCode(forHIDUsage: 0xE3), 0x37)   // left command
         XCTAssertTrue(KeyMap.isModifier(hidUsage: 0xE1))
+    }
+
+    func testTerminalSupportIsOptionalOnTheWire() throws {
+        let old = try JSONDecoder().decode(Refused.self, from: Data(#"{"reason":"no"}"#.utf8))
+        XCTAssertNil(old.noTerminal)
+        let new = try JSONDecoder().decode(Refused.self, from: JSONEncoder().encode(Refused(reason: "no", noTerminal: true)))
+        XCTAssertEqual(new.noTerminal, true)
+        let ok = AuthOK(hostID: "h", hostName: "n", via: .tailscale, peerDescription: nil, displays: [])
+        XCTAssertNil(ok.hostsTerminal)
+        XCTAssertFalse(String(decoding: try JSONEncoder().encode(ok), as: UTF8.self).contains("hostsTerminal"))
     }
 }

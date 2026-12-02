@@ -31,6 +31,7 @@ let package = Package(
             dependencies: ["PortholeHostKit"]
         ),
         .testTarget(name: "PortholeCoreTests", dependencies: ["PortholeCore"]),
+        .testTarget(name: "PortholeHostKitTests", dependencies: ["PortholeHostKit"]),
     ],
     // Swift 5 mode for the spike; move to Swift 6 strict concurrency in the MVP.
     swiftLanguageModes: [.v5]

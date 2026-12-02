@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porthole: your Mac, from anywhere</title>
+<meta name="description" content="See and control your Macs, or open a terminal on them, from iPhone, iPad and other Macs. No account and no port forwarding. Open source.">
+<meta name="theme-color" content="#BFEBD3">
+<meta property="og:title" content="Porthole: your Mac, from anywhere">
+<meta property="og:description" content="Screen sharing and a terminal for your Macs, from iPhone, iPad and other Macs. Open source.">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="#main"><img src="logo.jpg" alt="" width="32" height="32">Porthole</a>
+  <nav aria-label="Main"><a href="#terminal">Terminal</a><a href="#private">Security</a><a href="#get">Get it</a><a class="gh" href="https://github.com/h4ux/porthole">GitHub</a></nav>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="sky">
+    <h1>Your Mac,<br>within reach.</h1>
+    <p>See and control your Macs, or open a terminal on them, from iPhone, iPad or another Mac. No account, and nothing opened to the internet.</p>
+    <div class="cta"><a class="btn" href="#get">Get Porthole</a><a class="btn line" href="https://github.com/h4ux/porthole">View the source</a></div>
+  </div>
+  <div class="sea">
+    <div class="scene" role="img" aria-label="Illustration: a Mac desktop shown on an iPad and an iPhone">
+      <div class="pad"><div class="desk">
+        <div class="menubar"><i></i><b></b><b></b><b></b><span></span></div>
+        <div class="win w1"><div class="tl"><i></i><i></i><i></i></div><div class="body"><aside><i></i><i></i><i></i><i></i></aside><div class="doc"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="win w2"><div class="tl"><i></i><i></i><i></i></div><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="dock"><i></i><i></i><i></i><i></i><i></i></div>
+      </div></div>
+      <div class="phone"><pre aria-hidden="true"><u>studio</u> ~ % uptime
+up 12 days
+<u>studio</u> ~ % git pull
+Already up to date.
+<u>studio</u> ~ % <em></em></pre><div class="keys"><i>esc</i><i>tab</i><i>ctrl</i><i>|</i><i>/</i></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap trio" aria-label="What you can do">
+  <article><h2>Use it like you're there</h2><p>Tap, drag and scroll with gestures made for touch, or use a trackpad, mouse and keyboard. Porthole suggests a lower picture quality when your connection slows down, and a higher one when it recovers.</p></article>
+  <article><h2>Mac to Mac, too</h2><p>The Mac app does both jobs: it shares this Mac and connects to your others. It sits in the menu bar, and shows who is connected, with Disconnect one click away.</p></article>
+  <article><h2>Locked to you</h2><p>Face ID, Touch ID or your passcode guards the app, with your choice of how soon it asks again.</p></article>
+</section>
+
+<section class="wrap split" id="terminal">
+  <div><h2>A real terminal in your pocket</h2>
+  <p>Choose Screen or Terminal each time you connect. You get a proper shell with the keys a phone keyboard leaves out: esc, tab, ctrl, arrows and function keys.</p>
+  <p>It's off until you allow it, device by device. Opening a terminal on a Mac needs the GitHub version of Porthole there, because Apple's sandbox doesn't let App Store apps do it.</p></div>
+  <div class="term" role="img" aria-label="Illustration: a terminal session on a Mac"><div class="tl"><i></i><i></i><i></i></div><pre aria-hidden="true"><u>studio</u> ~ % tail -2 build.log
+Compiling 212 of 212
+Build complete
+<u>studio</u> ~ % say "done"
+<u>studio</u> ~ % <em></em></pre></div>
+</section>
+
+<section class="wrap" id="connect">
+  <h2>Two ways in. Both yours.</h2>
+  <div class="ways">
+    <article><h3>Already on Tailscale?</h3><p>There's nothing to pair. Type your Mac's name and connect. Your tailnet's access rules decide who gets in.</p></article>
+    <article><h3>Not on Tailscale?</h3><p>Use the built-in Tailcat connection. Scan a code on your Mac once. A device you stop using loses access by itself, after 30 days unless you change it.</p></article>
+  </div>
+</section>
+
+<section class="deep" id="private"><div class="wrap">
+  <h2>Nobody else at the window</h2>
+  <dl>
+    <div><dt>No Porthole account</dt><dd>Your screen, typing and keys never go to a Porthole server.</dd></div>
+    <div><dt>Encrypted on the way</dt><dd>Both connections run over WireGuard encryption between your devices.</dd></div>
+    <div><dt>Nothing exposed</dt><dd>No router settings and no port forwarding. Over Tailscale it listens only on your tailnet.</dd></div>
+    <div><dt>Open to inspection</dt><dd>The apps, protocol and Mac engine are Apache-2.0. Builds from source contact no Porthole service.</dd></div>
+  </dl>
+  <p class="fine">The official apps can send an anonymous daily usage count, which you can turn off, and optional notifications. Read the <a href="https://github.com/h4ux/porthole/blob/main/PRIVACY.md">privacy policy</a> and the <a href="https://github.com/h4ux/porthole/blob/main/SECURITY.md">security notes</a>, including what isn't finished.</p>
+</div></section>
+
+<section class="wrap" id="get">
+  <h2>Get Porthole</h2>
+  <p class="lead">Porthole is in early testing. Put it on each Mac you want to reach, then add the Mac on your iPhone or iPad.</p>
+  <div class="get">
+    <article class="pick"><h3>Mac, from GitHub</h3><p class="price">Free</p><p>Everything, including terminals on this Mac. Needs macOS 14 and Apple silicon.</p><a class="btn" href="https://github.com/h4ux/porthole#install">How to install</a></article>
+    <article><h3>Mac App Store</h3><p class="price">Free</p><p>Share the screen and connect to other Macs. No terminal on this Mac.</p><span class="soon">Coming soon</span></article>
+    <article><h3>iPhone and iPad</h3><p class="price">Paid</p><p>One app for both, on iOS 17 or later. It pays for the project.</p><span class="soon">Coming soon</span></article>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><p>Porthole is open source under <a href="https://github.com/h4ux/porthole/blob/main/LICENSE">Apache-2.0</a>. It's an independent project, not affiliated with or endorsed by Tailscale or Apple. Product names belong to their owners.</p></footer>
+</body>
+</html>

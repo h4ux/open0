@@ -1,3 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Signing is personal: put your `DEVELOPMENT_TEAM` in Local.xcconfig (gitignored).
+// Personal values go in Local.xcconfig (gitignored): DEVELOPMENT_TEAM, and for the
+// official apps only, the two below. Left empty, the apps contact no Porthole service.
+//   PORTHOLE_BACKEND_HOST = backend host name, without https
+//   PORTHOLE_IOS_ENTITLEMENTS = PortholeiOS/Push.entitlements
+PORTHOLE_BACKEND_HOST =
+PORTHOLE_IOS_ENTITLEMENTS =
 #include? "Local.xcconfig"

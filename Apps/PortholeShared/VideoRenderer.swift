@@ -5,7 +5,7 @@
 import AVFoundation
 import CoreMedia
 import PortholeCore
-import UIKit
+import QuartzCore
 
 final class VideoRenderer: @unchecked Sendable {
     let layer = AVSampleBufferDisplayLayer()
@@ -22,7 +22,7 @@ final class VideoRenderer: @unchecked Sendable {
 
     init() {
         layer.videoGravity = .resizeAspect
-        layer.backgroundColor = UIColor.black.cgColor
+        layer.backgroundColor = CGColor(gray: 0, alpha: 1)
     }
 
     /// Frames rendered since the last call (for the fps HUD).

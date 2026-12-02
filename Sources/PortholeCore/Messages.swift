@@ -8,6 +8,28 @@ public enum ConnectionMode: String, Codable, Sendable {
     case tailcat
 }
 
+/// One session is one kind: a screen session carries no terminal, and the reverse.
+public enum SessionKind: String, Codable, Sendable, CaseIterable {
+    case screen
+    case terminal
+}
+
+public struct TerminalSize: Codable, Sendable, Equatable {
+    public var cols: Int
+    public var rows: Int
+    public init(cols: Int, rows: Int) {
+        self.cols = cols
+        self.rows = rows
+    }
+    /// The same size, forced into a range every shell can handle.
+    public var clamped: TerminalSize { TerminalSize(cols: min(max(cols, 10), 500), rows: min(max(rows, 4), 300)) }
+}
+
+public struct TerminalExit: Codable, Sendable {
+    public var code: Int32
+    public init(code: Int32) { self.code = code }
+}
+
 // MARK: Handshake
 
 public struct Hello: Codable, Sendable {
@@ -18,7 +40,13 @@ public struct Hello: Codable, Sendable {
     public var deviceName: String
     /// Probe only: authenticate and return AuthOK (Mac name/ID), no session.
     public var probe: Bool?
-    public init(protocolVersion: Int = portholeProtocolVersion, deviceID: String?, deviceName: String, probe: Bool? = nil) {
+    /// Nil = screen.
+    public var kind: SessionKind?
+    public var terminalSize: TerminalSize?
+    public init(protocolVersion: Int = portholeProtocolVersion, deviceID: String?, deviceName: String, probe: Bool? = nil,
+                kind: SessionKind? = nil, terminalSize: TerminalSize? = nil) {
+        self.kind = kind
+        self.terminalSize = terminalSize
         self.protocolVersion = protocolVersion
         self.deviceID = deviceID
         self.deviceName = deviceName
@@ -53,12 +81,45 @@ public struct AuthOK: Codable, Sendable {
     /// How the host identified you (e.g. "you@example.com · iPhone"), for display.
     public var peerDescription: String?
     public var displays: [DisplayInfo]
-    public init(hostID: String, hostName: String, via: ConnectionMode, peerDescription: String?, displays: [DisplayInfo]) {
+    /// Tailcat only: days without use before the host removes this device. Nil or 0 = never.
+    public var autoRevokeDays: Int?
+    /// The host can use a `pushGrant`.
+    public var acceptsPush: Bool?
+    /// The kind of session the host opened. A client that asked for a terminal must check it:
+    /// hosts from before terminals leave it out and open the screen.
+    public var kind: SessionKind?
+    /// The host can change picture quality during the session.
+    public var acceptsQuality: Bool?
+    /// Whether this build of the host can open a terminal at all, allowed or not.
+    /// Nil = a host from before this was reported.
+    public var hostsTerminal: Bool?
+    public init(hostID: String, hostName: String, via: ConnectionMode, peerDescription: String?, displays: [DisplayInfo],
+                autoRevokeDays: Int? = nil, acceptsPush: Bool? = nil, kind: SessionKind? = nil, acceptsQuality: Bool? = nil,
+                hostsTerminal: Bool? = nil) {
+        self.hostsTerminal = hostsTerminal
+        self.acceptsQuality = acceptsQuality
         self.hostID = hostID
         self.hostName = hostName
         self.via = via
         self.peerDescription = peerDescription
         self.displays = displays
+        self.autoRevokeDays = autoRevokeDays
+        self.acceptsPush = acceptsPush
+        self.kind = kind
+    }
+}
+
+/// Lets a host ask the push backend to notify this phone. Holds no address: the
+/// host only ever contacts the backend built into it.
+public struct PushGrant: Codable, Sendable, Equatable {
+    public var id: String
+    public var token: String
+    public init(id: String, token: String) {
+        self.id = id
+        self.token = token
+    }
+    public var isValid: Bool {
+        UUID(uuidString: id) != nil && token.utf8.count == 43 && token.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) != nil
     }
 }
 
@@ -108,7 +169,11 @@ public struct PairResponse: Codable, Sendable {
     public var deviceSecret: Data       // 32 bytes; stored in the iOS Keychain
     public var routes: HostRoutes
     public var port: UInt16
-    public init(hostID: String, hostName: String, deviceID: String, deviceSecret: Data, routes: HostRoutes, port: UInt16) {
+    /// As in `AuthOK`.
+    public var hostsTerminal: Bool?
+    public init(hostID: String, hostName: String, deviceID: String, deviceSecret: Data, routes: HostRoutes, port: UInt16,
+                hostsTerminal: Bool? = nil) {
+        self.hostsTerminal = hostsTerminal
         self.hostID = hostID
         self.hostName = hostName
         self.deviceID = deviceID
@@ -120,7 +185,12 @@ public struct PairResponse: Codable, Sendable {
 
 public struct Refused: Codable, Sendable {
     public var reason: String
-    public init(reason: String) { self.reason = reason }
+    /// This build of the host can't open terminals, so asking again won't help.
+    public var noTerminal: Bool?
+    public init(reason: String, noTerminal: Bool? = nil) {
+        self.reason = reason
+        self.noTerminal = noTerminal
+    }
 }
 
 // MARK: Session
