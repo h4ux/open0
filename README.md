@@ -62,7 +62,15 @@ so Porthole doesn't show the Terminal option for Macs that run it.
 
 - **Mac App Store:** coming soon.
 - **GitHub download:** get the latest notarized build from the
-  [Releases](https://github.com/h4ux/porthole/releases) page. Unzip it, move Porthole to Applications and open it.
+  [Releases](https://github.com/h4ux/porthole/releases) page. Open the DMG and drag Porthole to Applications.
+  Or install it from Terminal. The script checks the checksum, signature and notarization, and never uses sudo:
+
+  ```sh
+  curl -fsSL https://h4ux.github.io/porthole/install.sh -o install-porthole.sh
+  less install-porthole.sh      # read it first
+  sh install-porthole.sh
+  ```
+
 
 Porthole lives in the menu bar and has no Dock icon. Click it and allow the two permissions it asks for.
 To allow terminals: Settings › Terminal for your tailnet, or the terminal button next to a paired device.

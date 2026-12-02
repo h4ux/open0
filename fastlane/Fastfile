@@ -138,5 +138,11 @@ platform :ios do
     FileUtils.rm(zip)
     sh("ditto", "-c", "-k", "--keepParent", app, zip)
     sh("spctl", "--assess", "--type", "execute", "--verbose", app)
+    # The disk image. After uploading it to a release, put its version and checksum in site/install.sh.
+    dmg = "#{out}/Porthole-#{sh("plutil", "-extract", "CFBundleShortVersionString", "raw", "#{app}/Contents/Info.plist", log: false).strip}.dmg"
+    sh("../scripts/make-dmg.sh", app, dmg)
+    sh("xcrun", "notarytool", "submit", dmg, "--wait", "--key", p8, "--key-id", key[:key_id], "--issuer", key[:issuer_id], log: false)
+    sh("xcrun", "stapler", "staple", dmg)
+    sh("shasum", "-a", "256", dmg)
   end
 end
