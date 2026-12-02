@@ -20,9 +20,9 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 ![Tailscale](https://img.shields.io/badge/works%20with-Tailscale-242424?logo=tailscale)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-006B47)](CONTRIBUTING.md)
 
-[**Website**](https://h4ux.github.io/porthole/) · [**Download for Mac**](https://github.com/h4ux/porthole/releases) · [**How to use it**](#use-it) · [**Security**](SECURITY.md)
+[**Website**](https://h4ux.github.io/porthole/) · [**Download for Mac**](https://github.com/h4ux/porthole/releases) · [**iPhone and iPad**](https://apps.apple.com/app/id6841967633) · [**How to use it**](#use-it) · [**Security**](SECURITY.md)
 
-<sub>App Store for iPhone, iPad and Mac: coming soon.</sub>
+<sub>Mac App Store: coming soon.</sub>
 
 <br>
 
@@ -129,7 +129,7 @@ Switching versions? Quit and delete the old one first, and allow the permissions
 different apps. Paired (Tailcat) devices must pair again. Macs added
 by name over Tailscale keep working; open the screen once and the Terminal option updates.
 
-On **iPhone or iPad**, the app is coming to the App Store: Get Help is free, and connecting to Macs needs Premium. Built from source, it has everything.
+On **iPhone or iPad**, get it from the [App Store](https://apps.apple.com/app/id6841967633): Get Help is free, and connecting to Macs needs Premium. Built from source, it has everything.
 
 ## Use it
 
