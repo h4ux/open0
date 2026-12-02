@@ -61,9 +61,8 @@ Put Porthole on every Mac you want to reach. The Mac app is free and comes in tw
 so Porthole doesn't show the Terminal option for Macs that run it.
 
 - **Mac App Store:** coming soon.
-- **GitHub download:** notarized builds will be on the
-  [Releases](https://github.com/h4ux/porthole/releases) page. Until the first one, build it from source (below).
-  Open the download, drag Porthole to Applications and open it.
+- **GitHub download:** get the latest notarized build from the
+  [Releases](https://github.com/h4ux/porthole/releases) page. Unzip it, move Porthole to Applications and open it.
 
 Porthole lives in the menu bar and has no Dock icon. Click it and allow the two permissions it asks for.
 To allow terminals: Settings › Terminal for your tailnet, or the terminal button next to a paired device.
