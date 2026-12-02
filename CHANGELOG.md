@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.3.1 (iPhone and iPad)
+
+- iPhone and iPad: pinch or tap Zoom to enlarge the Mac's screen. The view follows the pointer, and three fingers move it.
+
 ## 0.3.0
 
 - iPhone and iPad: Get Help is free, and the rest is Premium in the App Store app. Builds from source have everything.

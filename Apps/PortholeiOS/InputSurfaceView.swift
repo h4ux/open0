@@ -8,6 +8,8 @@
 //  2-finger tap   right-click              long press     right-click
 //  2-finger drag  scroll                   2-finger drag  scroll
 //  tap, then drag drag                     Pencil/pointer hover moves the cursor
+//  Both: pinch zooms the picture, 3-finger drag moves around it. Zoomed in, the
+//  trackpad pointer is tracked here and the picture follows it.
 //
 //  Hardware keyboards send physical keys (HID usages); the soft keyboard sends text.
 
@@ -25,6 +27,16 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         }
     }
     private var dragging = false
+    var onZoom: ((CGFloat) -> Void)?
+    private var zoom = ScreenZoom()
+    /// Where the Mac's pointer is on the picture, when we placed it there.
+    private var pointer: CGPoint?
+    private var lastPinch: CGPoint = .zero
+    private var lastPinchScale: CGFloat = 1
+    private var pinchTouches = 0
+    private var keyboardHeight: CGFloat = 0
+    private weak var pinchGesture: UIPinchGestureRecognizer?
+    private weak var scrollGesture: UIPanGestureRecognizer?
     let renderer: VideoRenderer
 
     // Click tracking for double/triple clicks.
@@ -42,33 +54,142 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         self.renderer = renderer
         super.init(frame: .zero)
         backgroundColor = .black
+        clipsToBounds = true
         layer.addSublayer(renderer.layer)
         isMultipleTouchEnabled = true
         setUpGestures()
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoved(_:)),
+                                               name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoved(_:)),
+                                               name: UIResponder.keyboardWillHideNotification, object: nil)
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        updateZoomSpace()
+        if let pointer { zoom.reveal(pointer) }
+        placePicture()
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        setNeedsLayout()
+    }
+
+    private func updateZoomSpace() {
+        zoom.view = bounds
+        zoom.video = renderer.videoSize
+        let s = safeAreaInsets
+        // Room for the controls at the top and the click buttons or keyboard at the bottom.
+        zoom.covered = UIEdgeInsets(top: s.top + 48, left: s.left, bottom: max(s.bottom + 72, keyboardHeight), right: s.right)
+    }
+
+    private func placePicture() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        renderer.layer.frame = bounds
+        renderer.layer.frame = zoom.layerFrame
         CATransaction.commit()
+    }
+
+    @objc private func keyboardMoved(_ n: Notification) {
+        var h: CGFloat = 0
+        if n.name != UIResponder.keyboardWillHideNotification, let window,
+           let end = (n.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue {
+            let frame = convert(window.convert(end, from: window.screen.coordinateSpace), from: window)
+            h = max(0, min(bounds.maxY - frame.minY, bounds.height))
+        }
+        keyboardHeight = h
+        setNeedsLayout()
     }
 
     /// The rectangle the (aspect-fit) video occupies inside this view.
     private var videoRect: CGRect {
-        let size = renderer.videoSize
-        guard size.width > 0, size.height > 0 else { return bounds }
-        return AVMakeRect(aspectRatio: size, insideRect: bounds)
+        zoom.video = renderer.videoSize
+        return zoom.picture
     }
 
+    // MARK: Zoom
+
+    /// For the on-screen button: zooms toward the pointer, or the middle.
+    func setZoom(_ scale: CGFloat) {
+        updateZoomSpace()
+        let at = pointer.map(zoom.location) ?? CGPoint(x: bounds.midX, y: bounds.midY)
+        zoom.zoom(to: scale, from: at, to: at)
+        if let pointer { zoom.reveal(pointer) }
+        zoomChanged()
+        showPointer()
+    }
+
+    private func zoomChanged() {
+        placePicture()
+        onZoom?(zoom.scale)
+    }
+
+    /// Zoomed in, a trackpad click must not land somewhere out of sight, so the pointer comes along.
+    private func showPointer() {
+        guard mode == .trackpad, zoom.isZoomed, !dragging else { return }
+        let seen = zoom.visible
+        if let pointer, seen.contains(zoom.location(of: pointer)) { return }
+        movePointer(to: zoom.point(at: CGPoint(x: seen.midX, y: seen.midY)))
+    }
+
+    private func movePointer(to p: CGPoint) {
+        pointer = p
+        onEvent?(.pointerMove(x: Double(p.x), y: Double(p.y)))
+    }
+
+    @objc private func onPinch(_ g: UIPinchGestureRecognizer) {
+        let p = g.location(in: self)
+        switch g.state {
+        case .began:
+            updateZoomSpace()
+            lastPinch = p
+            lastPinchScale = g.scale
+            pinchTouches = g.numberOfTouches
+        case .changed:
+            // The middle jumps when a finger is added or lifted.
+            if g.numberOfTouches != pinchTouches { pinchTouches = g.numberOfTouches; lastPinch = p }
+            zoom.zoom(to: zoom.scale * g.scale / max(lastPinchScale, 0.01), from: lastPinch, to: p)
+            lastPinch = p
+            lastPinchScale = g.scale
+            zoomChanged()
+        default:
+            if zoom.scale < 1.08 { zoom.reset() }
+            zoomChanged()
+            showPointer()
+        }
+    }
+
+    @objc private func onMovePicture(_ g: UIPanGestureRecognizer) {
+        zoom.pan(by: g.translation(in: self))
+        g.setTranslation(.zero, in: self)
+        placePicture()
+        if g.state == .ended || g.state == .cancelled { showPointer() }
+    }
+
+    // Three fingers would otherwise mean undo, copy or paste.
+    override var editingInteractionConfiguration: UIEditingInteractionConfiguration { .none }
+
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        // Two fingers: whichever of spreading and dragging is clearly larger wins.
+        guard let pinch = pinchGesture, let scroll = scrollGesture, pinch.numberOfTouches >= 2 else {
+            return super.gestureRecognizerShouldBegin(g)
+        }
+        let spread = abs(pinch.scale - 1) * 150
+        let t = scroll.translation(in: self)
+        if g === scroll { return spread < 12 || spread < hypot(t.x, t.y) / 2 }
+        if g === pinch { return spread > hypot(t.x, t.y) / 2 }
+        return super.gestureRecognizerShouldBegin(g)
+    }
+
+    /// The picture point under a touch. Callers move the Mac's pointer there.
     private func normalized(_ p: CGPoint) -> (Double, Double) {
-        let r = videoRect
-        let x = min(max((p.x - r.minX) / r.width, 0), 1)
-        let y = min(max((p.y - r.minY) / r.height, 0), 1)
-        return (Double(x), Double(y))
+        zoom.video = renderer.videoSize
+        let n = zoom.point(at: p)
+        pointer = n
+        return (Double(n.x), Double(n.y))
     }
 
     /// Converts view points to Mac points for relative motion.
@@ -116,6 +237,16 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         scroll.maximumNumberOfTouches = 2
         scroll.allowedScrollTypesMask = .all          // trackpad / mouse wheel too
         addGestureRecognizer(scroll)
+        scrollGesture = scroll
+
+        let pinch = UIPinchGestureRecognizer(target: self, action: #selector(onPinch(_:)))
+        addGestureRecognizer(pinch)
+        pinchGesture = pinch
+
+        let movePicture = UIPanGestureRecognizer(target: self, action: #selector(onMovePicture(_:)))
+        movePicture.minimumNumberOfTouches = 3
+        movePicture.maximumNumberOfTouches = 3
+        addGestureRecognizer(movePicture)
 
         let hover = UIHoverGestureRecognizer(target: self, action: #selector(onHover(_:)))
         addGestureRecognizer(hover)
@@ -218,13 +349,30 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
             case .changed:
                 let d = CGPoint(x: t.x - lastPan.x, y: t.y - lastPan.y)
                 lastPan = t
-                let gain = trackpadGain
-                onEvent?(.pointerDelta(dx: Double(d.x) * gain, dy: Double(d.y) * gain))
+                if zoom.isZoomed {
+                    moveZoomedPointer(by: d)
+                } else {
+                    pointer = nil           // Relative moves may leave this display, so we can't know.
+                    let gain = trackpadGain
+                    onEvent?(.pointerDelta(dx: Double(d.x) * gain, dy: Double(d.y) * gain))
+                }
             default:
                 endDrag()
                 tapThenDrag = false
             }
         }
+    }
+
+    private func moveZoomedPointer(by d: CGPoint) {
+        let r = videoRect
+        guard r.width > 0, r.height > 0 else { return }
+        let seen = zoom.visible
+        let from = pointer ?? zoom.point(at: CGPoint(x: seen.midX, y: seen.midY))
+        // 1.2 points on this screen per point of finger travel, at any zoom.
+        movePointer(to: CGPoint(x: min(max(from.x + d.x * 1.2 / r.width, 0), 1),
+                                y: min(max(from.y + d.y * 1.2 / r.height, 0), 1)))
+        if let pointer { zoom.reveal(pointer) }
+        placePicture()
     }
 
     private func beginDrag() {

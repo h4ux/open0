@@ -15,6 +15,7 @@ struct SessionView: View {
     @State private var keyboardShown = false
     @State private var held: Set<UInt16> = []
     @State private var showTutorial = false
+    @State private var zoom: CGFloat = 1
 
     /// Touch where there is room (iPad, open iPhone Duo), trackpad otherwise.
     /// Follows folding and resizing until the user picks a mode.
@@ -26,7 +27,7 @@ struct SessionView: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color.black.ignoresSafeArea()
-            SurfaceRepresentable(model: model, mode: pointerMode) { surface = $0 }
+            SurfaceRepresentable(model: model, mode: pointerMode, onZoom: { zoom = $0 }) { surface = $0 }
                 .ignoresSafeArea()
 
             overlayState
@@ -114,7 +115,10 @@ struct SessionView: View {
                 expandedBar
                     .transition(.move(edge: .top).combined(with: .opacity))
             } else {
-                collapsedPill
+                HStack(spacing: 8) {
+                    collapsedPill
+                    if zoom > 1 { zoomButton }
+                }
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
             QualitySuggestion(model: model)
@@ -138,6 +142,23 @@ struct SessionView: View {
         .foregroundStyle(.white)
     }
 
+    /// Zooms in, or back out to the whole screen.
+    private var zoomButton: some View {
+        Button { surface?.setZoom(zoom > 1 ? 1 : 2.5) } label: {
+            HStack(spacing: 5) {
+                Image(systemName: zoom > 1 ? "minus.magnifyingglass" : "plus.magnifyingglass")
+                Text(zoom > 1 ? "\(Double(zoom).formatted(.number.precision(.fractionLength(1))))×" : "Zoom").monospacedDigit()
+            }
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(.ultraThinMaterial, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .disabled(model.state != .connected)
+        .accessibilityLabel(zoom > 1 ? "Show whole screen" : "Zoom in")
+    }
+
     private var expandedBar: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
@@ -145,6 +166,7 @@ struct SessionView: View {
                 Circle().fill(statusColor).frame(width: 6, height: 6)
                 Text(hudText).font(.caption2.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 Spacer(minLength: 0)
+                zoomButton
             }
             HStack(spacing: 10) {
                 if model.canChangeQuality {
@@ -262,6 +284,7 @@ struct SessionView: View {
 struct SurfaceRepresentable: UIViewRepresentable {
     @ObservedObject var model: SessionModel
     let mode: PointerMode
+    let onZoom: (CGFloat) -> Void
     let onCreate: (InputSurfaceView) -> Void
 
     func makeUIView(context: Context) -> InputSurfaceView {
@@ -269,6 +292,7 @@ struct SurfaceRepresentable: UIViewRepresentable {
         let m = model
         view.onEvent = { event in m.send(event) }
         view.mode = mode
+        view.onZoom = onZoom
         DispatchQueue.main.async {
             onCreate(view)
             // Stay first responder for hardware keys; the soft keyboard stays
