@@ -23,7 +23,11 @@ PRIVATE
 • Paired devices you stop using are removed automatically, after 30 days by default
 • Your Mac shows when someone is connected and can disconnect them
 
-Get Help is free. Connecting to your Macs needs Open0 Premium: yearly with a free week to try, or once for life.
+OPEN0 PREMIUM
+Get Help is free. Adding and connecting to Macs needs Premium: a yearly subscription with 7 days free for new subscribers, or a one-time purchase that lasts for life. Payment is charged to your Apple Account. The subscription renews each year unless you cancel at least 24 hours before the period ends. Manage or cancel it in your App Store account settings.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://github.com/h4ux/porthole/blob/main/PRIVACY.md
 
 Requires the free Open0 app on a Mac with macOS 14 or later. The Mac app and protocol are open source. Open0 is not affiliated with Apple or Tailscale.
 
