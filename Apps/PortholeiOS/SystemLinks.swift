@@ -11,7 +11,8 @@ import WidgetKit
 struct PortholeShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: OpenMacIntent(),
-                    phrases: ["Open \(\.$target) in \(.applicationName)", "Show \(\.$target) in \(.applicationName)", "Connect to my Mac with \(.applicationName)"],
+                    phrases: [     // Apple refuses "Mac" in a phrase
+                        "Open \(\.$target) in \(.applicationName)", "Show \(\.$target) in \(.applicationName)", "Connect with \(.applicationName)"],
                     shortTitle: "Open Mac", systemImageName: "desktopcomputer")
         AppShortcut(intent: OpenTerminalIntent(),
                     phrases: ["Open a terminal on \(\.$target) in \(.applicationName)", "Open a terminal in \(.applicationName)"],

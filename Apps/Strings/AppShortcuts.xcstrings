@@ -1,43 +1,43 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Connect to my Mac with ${applicationName}": {
+    "Connect with ${applicationName}": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Verbinde mich mit meinem Mac über ${applicationName}"
+            "value": "Verbinde mich über ${applicationName}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Conectar a mi Mac con ${applicationName}"
+            "value": "Conectar con ${applicationName}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Me connecter à mon Mac avec ${applicationName}"
+            "value": "Me connecter avec ${applicationName}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Connettiti al mio Mac con ${applicationName}"
+            "value": "Connettiti con ${applicationName}"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "${applicationName}でMacに接続"
+            "value": "${applicationName}で接続"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Conectar ao meu Mac com o ${applicationName}"
+            "value": "Conectar com o ${applicationName}"
           }
         }
       }
