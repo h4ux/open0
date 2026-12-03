@@ -10,6 +10,7 @@ import VisionKit
 struct PortholeApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var hosts = HostsModel()
+    @StateObject private var clipboard = ClipboardHistory()
     @State private var incomingLink: PairingInvite?
     @StateObject private var lock = AppLock.shared
     @State private var promptDue = true
@@ -39,6 +40,7 @@ struct PortholeApp: App {
             HomeView(incomingLink: $incomingLink)
                 .themed()
                 .environmentObject(hosts)
+                .environmentObject(clipboard)
                 .onAppear { cover(phase) }
                 .onChange(of: lock.locked) { cover(phase) }
                 .onChange(of: phase) { _, now in
@@ -95,6 +97,7 @@ struct Chip: View {
 
 struct HomeView: View {
     @EnvironmentObject var hosts: HostsModel
+    @EnvironmentObject var clipboard: ClipboardHistory
     @ObservedObject private var router = OpenRouter.shared
     @ObservedObject private var lock = AppLock.shared
     @Binding var incomingLink: PairingInvite?
@@ -178,7 +181,7 @@ struct HomeView: View {
                 TutorialView(mode: hSize == .regular && vSize == .regular ? .direct : .trackpad) { showTutorial = false }
                     .preferredColorScheme(.dark)
             }
-            .sheet(isPresented: $showPrivacy) { SettingsView().themed().environmentObject(hosts) }
+            .sheet(isPresented: $showPrivacy) { SettingsView().themed().environmentObject(hosts).environmentObject(clipboard) }
             .alert("Rename this Mac", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { host in
                 TextField(host.macName ?? host.name, text: $newName)
                 Button("Rename") { hosts.rename(host, to: newName) }
@@ -196,7 +199,7 @@ struct HomeView: View {
                 let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host, device: $0) },
                                              onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) }) }
                 switch open.kind {
-                case .screen: SessionView(model: model())
+                case .screen: SessionView(model: model()).environmentObject(clipboard)
                 case .terminal: TerminalSessionView(model: model())
                 }
             }

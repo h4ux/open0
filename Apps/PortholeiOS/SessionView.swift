@@ -9,6 +9,7 @@ import TipKit
 
 struct SessionView: View {
     @StateObject var model: SessionModel
+    @EnvironmentObject private var clipboard: ClipboardHistory
     @State private var pickingFile = false
     @State private var pickingPhoto = false
     @Environment(\.dismiss) private var dismiss
@@ -107,7 +108,7 @@ struct SessionView: View {
         .persistentSystemOverlays(.hidden)
         .preferredColorScheme(.dark)
         .liveActivity(model)
-        .onAppear { model.start() }
+        .onAppear { model.extras.history = clipboard; model.start() }
         .onDisappear { model.stop() }
         .task {
             // Collapse the controls a few seconds after connecting.
@@ -358,6 +359,9 @@ struct SessionView: View {
             round("computermouse", showTrackpad ? "Hide trackpad" : "Show trackpad", active: showTrackpad) {
                 if keyboardShown { keyboardWasAutomatic = false; setKeyboard(false); showTrackpad = true } else { showTrackpad.toggle() }
             }
+        }
+        if clipboard.enabled, model.extras.hasClipboard {
+            HistoryControlButton(history: clipboard, extras: model.extras)
         }
         ExtrasButton(extras: model.extras, pickingFile: $pickingFile, pickingPhoto: $pickingPhoto) { _ = surface?.becomeFirstResponder() }
         round("questionmark", "Practice gestures") { surface?.releaseModifiers(); held.removeAll(); showTutorial = true }

@@ -646,6 +646,46 @@
         }
       }
     },
+    "%lld recent items": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld aktuelle Einträge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld elementos recientes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld éléments récents"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld elementi recenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "最近の項目 %lld 件"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld itens recentes"
+          }
+        }
+      }
+    },
     "1 device saved this Mac's password": {
       "localizations": {
         "de": {
@@ -3895,6 +3935,46 @@
         }
       }
     },
+    "Clear": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Leeren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Borrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Effacer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Svuota"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "消去"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Limpar"
+          }
+        }
+      }
+    },
     "Clear the note": {
       "localizations": {
         "de": {
@@ -4095,6 +4175,46 @@
         }
       }
     },
+    "Clipboard History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zwischenablageverlauf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historial del portapapeles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historique du presse-papiers"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cronologia degli appunti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "クリップボード履歴"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Histórico da área de transferência"
+          }
+        }
+      }
+    },
     "Clipboard and Files": {
       "localizations": {
         "de": {
@@ -4131,6 +4251,46 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Área de Transferência e Arquivos"
+          }
+        }
+      }
+    },
+    "Clipboard history": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zwischenablageverlauf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historial del portapapeles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historique du presse-papiers"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cronologia degli appunti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "クリップボード履歴"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Histórico da área de transferência"
           }
         }
       }
@@ -5251,6 +5411,86 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Copiado do Mac de demonstração"
+          }
+        }
+      }
+    },
+    "Copied here and on the Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hier und auf dem Mac kopiert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiado aquí y en el Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copié ici et sur le Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiato qui e sul Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ここと Mac にコピーしました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiado aqui e no Mac"
+          }
+        }
+      }
+    },
+    "Copies here and on the Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kopiert hier und auf dem Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se copia aquí y en el Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copie ici et sur le Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copia qui e sul Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ここと Mac にコピーします。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copia aqui e no Mac."
           }
         }
       }
@@ -9221,6 +9461,46 @@
         }
       }
     },
+    "Keep a clipboard history": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zwischenablageverlauf behalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mantener un historial del portapapeles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conserver un historique du presse-papiers"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mantieni una cronologia degli appunti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "クリップボード履歴を保持"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Manter um histórico da área de transferência"
+          }
+        }
+      }
+    },
     "Keep this Mac awake": {
       "localizations": {
         "de": {
@@ -11507,6 +11787,86 @@
         }
       }
     },
+    "Nothing copied yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch nichts kopiert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aún no se ha copiado nada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien de copié pour l'instant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ancora niente copiato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "まだ何もコピーしていません"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nada copiado ainda"
+          }
+        }
+      }
+    },
+    "Nothing copied yet. Copy text or a picture and it shows up here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch nichts kopiert. Kopiere Text oder ein Bild, dann erscheint es hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aún no se ha copiado nada. Copia texto o una imagen y aparecerá aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien de copié pour l'instant. Copiez du texte ou une image : il apparaîtra ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ancora niente copiato. Copia del testo o un'immagine e comparirà qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "まだ何もコピーしていません。テキストや画像をコピーするとここに表示されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nada copiado ainda. Copie um texto ou uma imagem e ele aparece aqui."
+          }
+        }
+      }
+    },
     "Nothing is copied or sent until the person asks for it, and never while this Mac is locked. Passwords copied from a password manager are never sent. Files go to Downloads.": {
       "localizations": {
         "de": {
@@ -11543,6 +11903,46 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Nada é copiado ou enviado até que a pessoa peça, e nunca enquanto este Mac estiver bloqueado. Senhas copiadas de um gerenciador de senhas nunca são enviadas. Os arquivos vão para Downloads."
+          }
+        }
+      }
+    },
+    "Nothing yet. Items you paste or copy to the Mac show up here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Noch nichts. Was du auf den Mac einfügst oder kopierst, erscheint hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nada todavía. Lo que pegues o copies al Mac aparecerá aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien pour l'instant. Ce que vous collez ou copiez vers le Mac apparaît ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ancora niente. Ciò che incolli o copi sul Mac compare qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "まだありません。Mac に貼り付けたりコピーした項目がここに表示されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nada ainda. O que você cola ou copia para o Mac aparece aqui."
           }
         }
       }
@@ -14227,6 +14627,46 @@
         }
       }
     },
+    "Picture": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bild"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Imagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Image"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Immagine"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画像"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Imagem"
+          }
+        }
+      }
+    },
     "Picture quality": {
       "localizations": {
         "de": {
@@ -15353,6 +15793,46 @@
         }
       }
     },
+    "Puts the item back on this clipboard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Legt den Eintrag wieder in diese Zwischenablage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vuelve a poner el elemento en este portapapeles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remet l'élément dans ce presse-papiers."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rimette l'elemento in questi appunti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "項目をこのクリップボードに戻します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Coloca o item de volta nesta área de transferência."
+          }
+        }
+      }
+    },
     "Quality": {
       "localizations": {
         "de": {
@@ -15553,6 +16033,46 @@
         }
       }
     },
+    "Recently copied items — choose one to copy here and on the Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zuletzt kopierte Einträge – einen auswählen, um ihn hier und auf dem Mac zu kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elementos copiados recientemente: elige uno para copiarlo aquí y en el Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Éléments copiés récemment — choisissez-en un pour le copier ici et sur le Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elementi copiati di recente: scegline uno per copiarlo qui e sul Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "最近コピーした項目 — 1 つ選ぶと、ここと Mac にコピーします"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Itens copiados recentemente — escolha um para copiar aqui e no Mac"
+          }
+        }
+      }
+    },
     "Reconnect": {
       "localizations": {
         "de": {
@@ -15709,6 +16229,86 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Confiabilidade"
+          }
+        }
+      }
+    },
+    "Remembers the last %lld things you copy, in the menu and in a session's toolbar, so you can put one back on the clipboard here and on a Mac you're connected to. Kept in memory only, never saved to disk, and passwords are skipped.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Merkt sich die letzten %lld kopierten Einträge, im Menü und in der Symbolleiste einer Sitzung, damit du einen davon wieder in die Zwischenablage legen kannst – hier und auf einem verbundenen Mac. Nur im Arbeitsspeicher, nie auf der Festplatte gespeichert, und Passwörter werden übersprungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recuerda los últimos %lld elementos que copias, en el menú y en la barra de herramientas de una sesión, para que puedas volver a ponerlos en el portapapeles aquí y en un Mac conectado. Se guarda solo en memoria, nunca en el disco, y las contraseñas se omiten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mémorise les %lld derniers éléments copiés, dans le menu et dans la barre d'outils d'une session, pour que vous puissiez en remettre un dans le presse-papiers ici et sur un Mac connecté. Conservé en mémoire uniquement, jamais enregistré sur le disque, et les mots de passe sont ignorés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ricorda gli ultimi %lld elementi che copi, nel menu e nella barra degli strumenti di una sessione, così puoi rimetterne uno negli appunti qui e su un Mac connesso. Conservato solo in memoria, mai salvato su disco, e le password vengono ignorate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コピーした項目を最新の %lld 件まで、メニューとセッションのツールバーに記憶します。ここや接続中の Mac のクリップボードに戻せます。メモリ内のみに保持し、ディスクには保存せず、パスワードは除外します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lembra os últimos %lld itens que você copia, no menu e na barra de ferramentas de uma sessão, para que você possa colocar um de volta na área de transferência aqui e em um Mac conectado. Mantido apenas na memória, nunca salvo no disco, e senhas são ignoradas."
+          }
+        }
+      }
+    },
+    "Remembers what you paste or copy to a Mac while connected, so you can send a past item again from the session controls. Kept in memory only, never saved to disk.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Merkt sich, was du während einer Verbindung auf einen Mac einfügst oder kopierst, damit du einen früheren Eintrag erneut aus den Sitzungssteuerungen senden kannst. Nur im Arbeitsspeicher, nie auf der Festplatte gespeichert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recuerda lo que pegas o copias a un Mac mientras estás conectado, para que puedas volver a enviar un elemento anterior desde los controles de la sesión. Se guarda solo en memoria, nunca en el disco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mémorise ce que vous collez ou copiez vers un Mac pendant une connexion, pour que vous puissiez renvoyer un élément précédent depuis les commandes de la session. Conservé en mémoire uniquement, jamais enregistré sur le disque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ricorda ciò che incolli o copi su un Mac mentre sei connesso, così puoi inviare di nuovo un elemento precedente dai controlli della sessione. Conservato solo in memoria, mai salvato su disco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "接続中に Mac へ貼り付けたりコピーした内容を記憶し、セッションの操作部から以前の項目を再送信できます。メモリ内のみに保持し、ディスクには保存しません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lembra o que você cola ou copia para um Mac enquanto está conectado, para que você possa enviar um item anterior novamente pelos controles da sessão. Mantido apenas na memória, nunca salvo no disco."
           }
         }
       }
@@ -20589,6 +21189,46 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "O TestFlight instala as atualizações e tem o ajuste automático."
+          }
+        }
+      }
+    },
+    "That is too large to copy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Das ist zu groß zum Kopieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Es demasiado grande para copiarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "C'est trop volumineux pour être copié."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "È troppo grande da copiare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "大きすぎてコピーできません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "É grande demais para copiar."
           }
         }
       }

@@ -19,6 +19,7 @@ struct SettingsView: View {
 private struct GeneralSettings: View {
     @EnvironmentObject var model: HostModel
     @EnvironmentObject var hosts: HostsModel
+    @EnvironmentObject var clipboard: ClipboardHistory
     @State private var portText = ""
 
     private func applyPort() {
@@ -51,6 +52,10 @@ private struct GeneralSettings: View {
             Toggle("Show notifications", isOn: $model.notificationsOn)
             Toggle("Show who is connected on screen", isOn: $model.showInUseBar)
             Text("When a device connects, disconnects, pairs, is removed or is refused. They stay on this Mac.")
+                .font(.caption).foregroundStyle(.secondary)
+
+            Toggle("Keep a clipboard history", isOn: $clipboard.enabled)
+            Text("Remembers the last \(ClipboardHistory.max) things you copy, in the menu and in a session's toolbar, so you can put one back on the clipboard here and on a Mac you're connected to. Kept in memory only, never saved to disk, and passwords are skipped.")
                 .font(.caption).foregroundStyle(.secondary)
 
             if Backend.current != nil {

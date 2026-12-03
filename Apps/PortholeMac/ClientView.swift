@@ -195,6 +195,7 @@ struct AddMacSheet: View {
 
 struct ClientSessionView: View {
     @StateObject var model: SessionModel
+    @EnvironmentObject private var clipboard: ClipboardHistory
     @Environment(\.dismissWindow) private var dismissWindow
     @AppStorage(TrackpadLayout.key) private var showTrackpad = false
 
@@ -227,6 +228,9 @@ struct ClientSessionView: View {
                     .help("Picture quality")
             }
             if model.kind == .screen {
+                if clipboard.enabled, model.extras.hasClipboard {
+                    HistoryToolbarButton(history: clipboard, extras: model.extras)
+                }
                 MacExtras(extras: model.extras)
                 Toggle(isOn: $showTrackpad) { Label("Trackpad", systemImage: "computermouse") }
                     .help("Show an on-screen trackpad")
@@ -235,7 +239,7 @@ struct ClientSessionView: View {
                 .help("Disconnect from \(model.host.name)")
         }
         .preferredColorScheme(.dark)
-        .onAppear { ClientWindows.appeared(); model.start() }
+        .onAppear { ClientWindows.appeared(); model.extras.history = clipboard; model.start() }
         .onDisappear { model.stop(); ClientWindows.disappeared() }
     }
 
@@ -264,6 +268,24 @@ struct ClientSessionView: View {
             .padding(20)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
+    }
+}
+
+/// The clipboard history dropdown, in the session's toolbar. Choosing an item copies it to both Macs.
+private struct HistoryToolbarButton: View {
+    @ObservedObject var history: ClipboardHistory
+    let extras: SessionExtras
+    @State private var open = false
+
+    var body: some View {
+        Button { open = true } label: { Label("Clipboard History", systemImage: "list.clipboard") }
+            .help("Recently copied items — choose one to copy here and on the Mac")
+            .popover(isPresented: $open, arrowEdge: .bottom) {
+                ClipboardHistoryList(history: history, toBoth: true) { content in
+                    history.copyLocal(content)
+                    extras.pushClipboard(content)
+                }
+            }
     }
 }
 

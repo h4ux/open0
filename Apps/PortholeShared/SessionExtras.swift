@@ -28,6 +28,9 @@ final class SessionExtras: ObservableObject {
     /// The area the picture has, in points.
     var area: CGSize = .zero
 
+    /// Where clipboard items are remembered, when the history option is on. Set by the session view.
+    weak var history: ClipboardHistory?
+
     private var channel: MessageChannel?
     nonisolated let files = FilesBox()
     nonisolated let player = AudioPlayer()
@@ -173,6 +176,7 @@ final class SessionExtras: ObservableObject {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(s, forType: .string)
             #endif
+            history?.record(c)
             say(String(localized: "Copied from the Mac"))
         case .png(let d):
             #if os(iOS)
@@ -181,6 +185,7 @@ final class SessionExtras: ObservableObject {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setData(d, forType: .png)
             #endif
+            history?.record(c)
             say(String(localized: "Copied a picture from the Mac"))
         case .unavailable(let why): say(why)
         }
@@ -191,9 +196,19 @@ final class SessionExtras: ObservableObject {
         guard hasClipboard, let channel else { return }
         guard let d = c.encoded() else { return say(String(localized: "That is too large to paste.")) }
         channel.send(.clipboard, d)
+        history?.record(c)
         for (key, down) in [(UInt16(0xE3), true), (0x19, true), (0x19, false), (0xE3, false)] {
             channel.send(.input, json: InputEvent.key(hidUsage: key, down: down))
         }
+    }
+
+    /// Puts an item on the Mac's clipboard without pressing anything — for "copy to both devices".
+    func pushClipboard(_ c: ClipboardContent) {
+        guard hasClipboard, let channel else { return }
+        guard let d = c.encoded() else { return say(String(localized: "That is too large to copy.")) }
+        channel.send(.clipboard, d)
+        history?.record(c)
+        say(String(localized: "Copied here and on the Mac"))
     }
 
     #if os(macOS)

@@ -9,11 +9,13 @@ import SwiftUI
 struct PortholeMacApp: App {
     @StateObject private var model = HostModel()
     @StateObject private var hosts = HostsModel()
+    @StateObject private var clipboard = ClipboardHistory()
 
     var body: some Scene {
         MenuBarExtra {
             MenuPanel()
                 .environmentObject(model)
+                .environmentObject(clipboard)
                 .themed()
         } label: {
             menuIcon
@@ -47,6 +49,7 @@ struct PortholeMacApp: App {
                 LockGate(reason: "connect", connectingTo: host.name) {
                     ClientSessionView(model: SessionModel(host: host, kind: open.kind, onConnected: { hosts.markConnected(host, device: $0) },
                                                           onHostsTerminal: { hosts.setHostsTerminal($0, for: host) }))
+                        .environmentObject(clipboard)
                 }
                 .id(open)
                 .themed()
@@ -56,7 +59,7 @@ struct PortholeMacApp: App {
         .commandsRemoved()
 
         Settings {
-            LockGate(reason: String(localized: "change Porthole's settings")) { SettingsView().environmentObject(model).environmentObject(hosts) }.themed()
+            LockGate(reason: String(localized: "change Porthole's settings")) { SettingsView().environmentObject(model).environmentObject(hosts).environmentObject(clipboard) }.themed()
                 .onAppear { ClientWindows.appeared() }.onDisappear { ClientWindows.disappeared() }
         }
     }

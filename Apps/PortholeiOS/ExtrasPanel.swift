@@ -227,6 +227,31 @@ struct ExtrasHooks: ViewModifier {
     }
 }
 
+/// The clipboard history dropdown in the session controls. Choosing an item copies it here and on the Mac.
+struct HistoryControlButton: View {
+    @ObservedObject var history: ClipboardHistory
+    let extras: SessionExtras
+    @State private var open = false
+
+    var body: some View {
+        Button { open = true } label: {
+            Image(systemName: "list.clipboard")
+                .font(.callout.weight(.semibold))
+                .frame(width: 34, height: 34)
+                .background(Color.white.opacity(0.12), in: Circle())
+                .contentShape(Circle().inset(by: -5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Clipboard history")
+        .popover(isPresented: $open) {
+            ClipboardHistoryList(history: history, toBoth: true) { content in
+                history.copyLocal(content)
+                extras.pushClipboard(content)
+            }
+        }
+    }
+}
+
 /// Shown when the Mac offers anything in the panel.
 struct ExtrasButton: View {
     @ObservedObject var extras: SessionExtras

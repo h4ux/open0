@@ -7,8 +7,10 @@ import SwiftUI
 
 struct MenuPanel: View {
     @EnvironmentObject var model: HostModel
+    @EnvironmentObject var clipboard: ClipboardHistory
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
+    @State private var showHistory = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -18,6 +20,7 @@ struct MenuPanel: View {
             if let error = model.startError { errorCard(error) }
 
             sessionCard
+            if clipboard.enabled { clipboardCard }
             connectionCard
             if model.snapshot?.tailcatActive == true { devicesCard }
 
@@ -25,6 +28,29 @@ struct MenuPanel: View {
         }
         .padding(14)
         .frame(width: 340)
+    }
+
+    // MARK: Clipboard history
+
+    private var clipboardCard: some View {
+        Button { showHistory = true } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "list.clipboard").frame(width: 20).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Clipboard History").font(.callout)
+                    Text(clipboard.items.isEmpty ? String(localized: "Nothing copied yet")
+                                                  : String(localized: "\(clipboard.items.count) recent items"))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: $showHistory, arrowEdge: .leading) {
+            ClipboardHistoryList(history: clipboard) { clipboard.copyLocal($0) }
+        }
     }
 
     // MARK: Header

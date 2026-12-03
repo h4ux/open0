@@ -5,6 +5,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var hosts: HostsModel
+    @EnvironmentObject private var clipboard: ClipboardHistory
     @ObservedObject private var push = PushModel.shared
     @ObservedObject private var premium = Premium.shared
     @State private var showPaywall = false
@@ -36,6 +37,13 @@ struct SettingsView: View {
                     Text("Screen")
                 } footer: {
                     Text("The keyboard opens when you click something to type in on the Mac. Needs Porthole for Mac 0.3.2 or later from GitHub; the Mac App Store version can't tell.")
+                }
+                Section {
+                    Toggle("Keep a clipboard history", isOn: $clipboard.enabled)
+                } header: {
+                    Text("Clipboard")
+                } footer: {
+                    Text("Remembers what you paste or copy to a Mac while connected, so you can send a past item again from the session controls. Kept in memory only, never saved to disk.")
                 }
                 Section {
                     LockSettings()
