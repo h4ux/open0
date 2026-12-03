@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Porthole is now Open0. The website moved to https://open0.dev, and the old address and install command forward there.
 - iPhone, iPad and Mac: copy and paste between your device and the Mac, and send files both ways. Nothing moves until you ask.
 - iPhone, iPad and Mac: hear the Mac's sound, switch displays, and fit the Mac's display to your screen while connected.
 - Mac: Settings › Access has a switch for each: clipboard and files, sound, and resizing a display.

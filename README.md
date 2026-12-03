@@ -20,7 +20,7 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 ![Tailscale](https://img.shields.io/badge/works%20with-Tailscale-242424?logo=tailscale)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-006B47)](CONTRIBUTING.md)
 
-[**Website**](https://h4ux.github.io/porthole/) · [**Download for Mac**](https://github.com/h4ux/porthole/releases) · [**iPhone and iPad**](https://apps.apple.com/app/id6841967633) · [**How to use it**](#use-it) · [**Security**](SECURITY.md)
+[**Website**](https://open0.dev/) · [**Download for Mac**](https://github.com/h4ux/porthole/releases) · [**iPhone and iPad**](https://apps.apple.com/app/id6841967633) · [**How to use it**](#use-it) · [**Security**](SECURITY.md)
 
 <sub>Mac App Store: coming soon.</sub>
 
@@ -124,7 +124,7 @@ so Porthole doesn't show the Terminal option for Macs that run it.
   Or install it from Terminal. The script checks the checksum, signature and notarization, and never uses sudo:
 
   ```sh
-  curl -fsSL https://h4ux.github.io/porthole/install.sh -o install-porthole.sh
+  curl -fsSL https://open0.dev/install.sh -o install-porthole.sh
   less install-porthole.sh      # read it first
   sh install-porthole.sh
   ```
