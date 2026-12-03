@@ -95,6 +95,8 @@ private struct GeneralSettings: View {
 private struct AccessSettings: View {
     @EnvironmentObject var model: HostModel
     @State private var copied = false
+    @State private var diskAccess = false
+    @State private var settingRules = false
 
     var body: some View {
         Form {
@@ -125,13 +127,14 @@ private struct AccessSettings: View {
                     HStack {
                         Text("Full Disk Access (optional)")
                         Spacer()
-                        Button("Open System Settings…") {
-                            if let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles") {
-                                NSWorkspace.shared.open(url)
-                            }
+                        if diskAccess {
+                            Label("On", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                        } else {
+                            Button("Show in Finder") { FullDiskAccess.showInFinder() }
+                            Button("Open System Settings…") { FullDiskAccess.openSettings() }
                         }
                     }
-                    Text("macOS asks on this Mac before a terminal opens Documents, Desktop, Downloads and similar places, and the command waits until someone answers. To avoid that, turn on Porthole under Full Disk Access (use + if it isn't listed), then quit and reopen Porthole. Every device you let open a terminal can then read those places.")
+                    Text("macOS asks on this Mac before a terminal opens Documents, Desktop, Downloads and similar places, and the command waits until someone answers. To avoid that, turn on Porthole under Full Disk Access, then quit and reopen Porthole. If it isn't listed, choose Show in Finder and drag Porthole into the list. Every device you let open a terminal can then read those places.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -161,9 +164,27 @@ private struct AccessSettings: View {
                     }
                     .controlSize(.small)
                 }
+                if let ts = model.snapshot?.tailscale, ts.running {
+                    DisclosureGroup("Advanced") {
+                        HStack {
+                            Text("Let Porthole add the rule for you, with a Tailscale key. You see the change before anything is saved.")
+                                .font(.caption).foregroundStyle(.secondary)
+                            Spacer()
+                            Button("Set Up Rules…") { settingRules = true }
+                        }
+                    }
+                    .sheet(isPresented: $settingRules) { TailscaleRulesSheet(status: ts, port: model.settings.port) }
+                }
             }
         }
         .formStyle(.grouped)
+        .onAppear(perform: refresh)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
+    }
+
+    private func refresh() {
+        // Opening Settings alone must not add Porthole to the system's list.
+        diskAccess = UserDefaults.standard.bool(forKey: "askedDiskAccess") && FullDiskAccess.check()
     }
 
     private func binding<T>(_ key: WritableKeyPath<HostSettings, T>) -> Binding<T> {

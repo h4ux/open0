@@ -25,7 +25,10 @@ the Mac itself, which no ACL covers. The direct download identifies every connec
 `tailscale whois` and refuses peers Tailscale doesn't know. The App Store version is sandboxed and
 can't ask, so it shows the name a device gives itself, marked unverified. The user and device appear in the menu,
 in a notification, and in the log. *Also require my own Tailscale user* adds a
-user check on top of the ACL for shared tailnets. Tailscale devices need no
+user check on top of the ACL for shared tailnets. Settings › Access › Tailscale › Advanced
+can add a rule to the policy with a key you paste. It goes only to api.tailscale.com, redirects are refused, and
+it is never stored. Porthole only adds entries, shows them first, and saves only if the policy is still the one it
+read. It won't change a policy that has no rules, is managed elsewhere, or belongs to another tailnet. Tailscale devices need no
 secret, so there is nothing to steal from the phone.
 
 **Tailcat.**

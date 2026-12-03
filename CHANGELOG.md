@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.5
+
+- Mac: Settings › Access › Tailscale › Advanced can add Porthole's rule to your tailnet policy with a key you paste, after showing the exact change.
+- Mac: Settings › Access asks macOS to list Porthole under Full Disk Access, shows when it is on, and can show the app in Finder to drag in.
 
 ## 0.3.4
 

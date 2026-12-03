@@ -5,6 +5,9 @@ receive your screen, input, keys, Mac names or the addresses of your Macs.
 
 - **Screen and input** travel between your device and your Mac, encrypted in transit.
   After a click, the Mac tells the device whether it landed in something to type in: yes or no, nothing else.
+- **Tailscale rules (Mac, only if you use it):** Settings › Access › Tailscale › Advanced sends the key you paste to
+  api.tailscale.com, reads your tailnet's policy and device list, and saves a rule if you confirm. The key, policy and
+  list stay in memory, are never stored, and never go to Porthole's developers.
 - **Finding Macs:** when you add a Mac over Tailscale, a Mac you already added can name your other Macs on the tailnet.
   It answers only devices signed in to Tailscale as you, and nothing goes to Porthole's developers.
 - **Get Help** shows your screen to one person you allow, encrypted in transit, until you stop or 60 minutes pass. It is not recorded by Porthole. A local log of connection quality, without names or pictures, stays on the device unless you share it.
