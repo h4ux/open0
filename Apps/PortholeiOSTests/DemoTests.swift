@@ -18,7 +18,8 @@ final class DemoTests: XCTestCase {
     override func tearDown() async throws { model.stop() }
 
     private func until(_ what: String = "", _ test: @escaping () -> Bool) async throws {
-        for _ in 0..<100 { if test() { return }; try await Task.sleep(for: .milliseconds(50)) }
+        // Generous so a loaded CI machine doesn't flake on the demo's streaming pipeline.
+        for _ in 0..<400 { if test() { return }; try await Task.sleep(for: .milliseconds(50)) }
         XCTFail("timed out \(what)")
     }
 

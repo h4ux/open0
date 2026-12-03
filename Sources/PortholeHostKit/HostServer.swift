@@ -59,6 +59,9 @@ public final class HostServer: @unchecked Sendable {
     public let hostName: String
 
     private let store: HostStore
+    private let audit: AuditLog
+    /// The on-this-Mac record of connections, pairings and refusals.
+    public var auditLogURL: URL { audit.url }
     private let push: PushSender
     private let keepAwake = KeepAwake()
     private let lock = NSLock()
@@ -95,6 +98,7 @@ public final class HostServer: @unchecked Sendable {
 
     public init() throws {
         store = try HostStore()
+        audit = AuditLog(directory: store.url.deletingLastPathComponent())
         push = PushSender(store: store)
         hostName = Host.current().localizedName ?? "Mac"
     }
@@ -122,7 +126,7 @@ public final class HostServer: @unchecked Sendable {
         return endpointLocked
     }
 
-    private func emit(_ e: HostEvent) { onEvent?(e) }
+    private func emit(_ e: HostEvent) { audit.record(e); onEvent?(e) }
 
     // MARK: Lifecycle
 

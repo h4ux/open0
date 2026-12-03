@@ -145,6 +145,16 @@ private struct AccessSettings: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
+            if let log = model.server?.auditLogURL {
+                Section("Activity") {
+                    LabeledContent("Connection log") {
+                        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
+                    }
+                    Text("Porthole keeps a record on this Mac of when devices connect, pair or are turned away. It stays on this Mac and is never sent anywhere.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
             if TerminalShell.available {
                 Section("Terminal") {
                     Toggle("Let devices on my tailnet open a terminal", isOn: binding(\.tailnetTerminal))
