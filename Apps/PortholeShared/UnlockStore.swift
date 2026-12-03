@@ -6,6 +6,9 @@ import Foundation
 import LocalAuthentication
 import PortholeCore
 import Security
+#if os(macOS)
+import AppKit
+#endif
 
 enum UnlockStore {
     private struct Saved: Codable { var key: UnlockKey; var password: String }
@@ -70,6 +73,10 @@ enum UnlockStore {
     static func sealed(for hostID: String, name: String, nonce: Data) async throws -> UnlockRequest {
         let context = LAContext()
         context.localizedFallbackTitle = ""
+        #if os(macOS)
+        // The Touch ID prompt deactivates the app; bring the session window back so it doesn't minimize.
+        defer { NSApp.activate() }
+        #endif
         #if os(iOS)
         let reason = String(localized: "Log in to \(name).")
         #else

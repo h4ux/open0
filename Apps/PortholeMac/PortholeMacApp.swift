@@ -22,6 +22,7 @@ struct PortholeMacApp: App {
 
         Window("Add a Device", id: "pairing") {
             LockGate(reason: String(localized: "add a device")) { PairingView().environmentObject(model) }.themed()
+                .onAppear { ClientWindows.appeared() }.onDisappear { ClientWindows.disappeared() }
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
@@ -56,6 +57,7 @@ struct PortholeMacApp: App {
 
         Settings {
             LockGate(reason: String(localized: "change Porthole's settings")) { SettingsView().environmentObject(model).environmentObject(hosts) }.themed()
+                .onAppear { ClientWindows.appeared() }.onDisappear { ClientWindows.disappeared() }
         }
     }
 

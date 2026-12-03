@@ -4,6 +4,9 @@
 import LocalAuthentication
 import PortholeCore
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 @MainActor
 final class AppLock: ObservableObject {
@@ -70,6 +73,11 @@ final class AppLock: ObservableObject {
         guard !asking else { return false }
         asking = true
         defer { asking = false }
+        #if os(macOS)
+        // The Touch ID / password prompt deactivates the app; bring Porthole back afterwards so the
+        // window that asked doesn't close (Settings) or drop behind and minimize (session window).
+        defer { NSApp.activate() }
+        #endif
         do {
             let started = generation
             #if os(iOS)
