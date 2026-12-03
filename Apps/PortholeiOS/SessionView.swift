@@ -19,11 +19,14 @@ struct SessionView: View {
     @State private var zoom: CGFloat = 1
     @State private var halfFolded = false
     @State private var upright = true
+    @State private var spaceSize = CGSize.zero
+    @State private var spaceInsets = EdgeInsets()
     /// Opened by a click on the Mac, so a click elsewhere closes it again.
     @State private var keyboardWasAutomatic = false
     static let autoKeyboardKey = "autoKeyboard", laptopKey = "laptopLayout", hingeKey = "hasHinge"
     @AppStorage(autoKeyboardKey) private var autoKeyboard = true
     @AppStorage(laptopKey) private var laptopAllowed = true
+    @AppStorage(TrackpadLayout.key) private var showTrackpad = false
     @AppStorage(hingeKey) private var hasHinge = false
 
     /// Folded like a small laptop: the hinge runs across the screen.
@@ -40,7 +43,7 @@ struct SessionView: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color.black.ignoresSafeArea()
-            SurfaceRepresentable(model: model, mode: pointerMode, laptop: laptop, onZoom: { zoom = $0 }) { surface = $0 }
+            SurfaceRepresentable(model: model, mode: pointerMode, laptop: laptop, trackpad: padRect, onZoom: { zoom = $0 }) { surface = $0 }
                 .ignoresSafeArea()
 
             overlayState
@@ -50,6 +53,8 @@ struct SessionView: View {
                 controls.padding(.top, 8)
                 if keyboardShown {
                     VStack { Spacer(); keyRow.padding(6).background(.ultraThinMaterial) }
+                } else if trackpadOpen {
+                    trackpadPanel
                 } else if pointerMode == .trackpad, model.state == .connected {
                     VStack { Spacer(); clickBar.padding(.bottom, 12) }
                 }
@@ -66,6 +71,13 @@ struct SessionView: View {
             if state == .connected, !TutorialStep.seen(pointerMode) { showTutorial = true }
         }
         .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { upright = $0 }
+        .background {
+            GeometryReader { g in
+                Color.clear
+                    .onChange(of: g.size, initial: true) { measure(g) }
+                    .onChange(of: g.safeAreaInsets) { measure(g) }
+            }
+        }
         .onHalfFold { half in
             halfFolded = half == true
             if half != nil { hasHinge = true }
@@ -82,6 +94,46 @@ struct SessionView: View {
             try? await Task.sleep(for: .seconds(4))
             withAnimation(.snappy) { expanded = false }
         }
+    }
+
+    private var trackpadOpen: Bool {
+        showTrackpad && !laptop && !keyboardShown && !showTutorial && model.state == .connected
+    }
+
+    private var padRect: CGRect? {
+        guard trackpadOpen, spaceSize.width > 0 else { return nil }
+        return TrackpadLayout.pad(panelRect)
+    }
+
+    private var panelRect: CGRect {
+        TrackpadLayout.panel(in: spaceSize, bottomInset: spaceInsets.bottom, trailingInset: spaceInsets.trailing)
+    }
+
+    private var trackpadPanel: some View {
+        let panel = panelRect
+        return VStack(spacing: 6) {
+            // Only drawn: touches pass through to the session surface.
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.white.opacity(0.1))
+                .strokeBorder(Color.white.opacity(0.3))
+                .frame(height: max(panel.height - TrackpadLayout.buttons, 0))
+                .allowsHitTesting(false)
+            HStack(spacing: 6) {
+                PadButton(name: "Click") { surface?.holdButton(.left, down: $0) } tap: { surface?.buttonClick(.left) }
+                PadButton(name: "Right-click") { surface?.holdButton(.right, down: $0) } tap: { surface?.buttonClick(.right) }
+            }
+            .frame(height: TrackpadLayout.buttons - 6)
+        }
+        .frame(width: panel.width, height: panel.height)
+        .background {
+            // Over the picture it must stay visible on light windows.
+            if !TrackpadLayout.docked(in: spaceSize) {
+                RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.ultraThinMaterial).padding(-6).allowsHitTesting(false)
+            }
+        }
+        .position(x: panel.midX, y: panel.midY)
+        .ignoresSafeArea()
+        .foregroundStyle(.white)
     }
 
     private var laptopDeck: some View {
@@ -243,6 +295,12 @@ struct SessionView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 96) }
                 round("keyboard", active: keyboardShown) { toggleKeyboard() }
+                if !laptop {
+                    round("computermouse", active: showTrackpad) {
+                        if keyboardShown { keyboardWasAutomatic = false; setKeyboard(false); showTrackpad = true } else { showTrackpad.toggle() }
+                    }
+                    .accessibilityLabel(showTrackpad ? "Hide trackpad" : "Show trackpad")
+                }
                 round("questionmark") { surface?.releaseModifiers(); held.removeAll(); showTutorial = true }
                 Spacer(minLength: 0)
                 round("chevron.up") { expanded = false }
@@ -324,6 +382,12 @@ struct SessionView: View {
         .buttonStyle(.plain)
     }
 
+    private func measure(_ g: GeometryProxy) {
+        let s = g.safeAreaInsets
+        spaceInsets = s
+        spaceSize = CGSize(width: g.size.width + s.leading + s.trailing, height: g.size.height + s.top + s.bottom)
+    }
+
     private func toggleHeld(_ usage: UInt16) {
         if surface?.toggleModifier(usage) == true { held.insert(usage) } else { held.remove(usage) }
     }
@@ -358,10 +422,39 @@ struct SessionView: View {
     }
 }
 
+/// Held down while touched, so another finger can drag with it.
+private struct PadButton: View {
+    let name: String
+    let press: (Bool) -> Void
+    let tap: () -> Void
+    @GestureState private var touching = false
+    @State private var down = false
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 11, style: .continuous)
+            .fill(Color.white.opacity(down ? 0.4 : 0.16))
+            .overlay { Text(name).font(.callout.weight(.semibold)) }
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).updating($touching) { _, on, _ in on = true })
+            .onChange(of: touching) { _, on in set(on) }
+            .onDisappear { set(false) }
+            .accessibilityLabel(name)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { tap() }
+    }
+
+    private func set(_ on: Bool) {
+        guard on != down else { return }
+        down = on
+        press(on)
+    }
+}
+
 struct SurfaceRepresentable: UIViewRepresentable {
     @ObservedObject var model: SessionModel
     let mode: PointerMode
     var laptop = false
+    var trackpad: CGRect?
     let onZoom: (CGFloat) -> Void
     let onCreate: (InputSurfaceView) -> Void
 
@@ -382,6 +475,7 @@ struct SurfaceRepresentable: UIViewRepresentable {
 
     func updateUIView(_ view: InputSurfaceView, context: Context) {
         view.laptop = laptop
+        view.trackpad = trackpad
         view.mode = mode
     }
 }

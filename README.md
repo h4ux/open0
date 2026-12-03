@@ -36,6 +36,7 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 ## What it does
 
 - **Screen:** HEVC video with touch, trackpad, keyboard and Pencil. Quality can be changed while connected.
+- **Nano mode:** half fold an iPhone Duo and it works like a tiny laptop, with your Mac above and a keyboard and trackpad below.
 - **Terminal:** a real shell on your Mac that survives a dropped connection. Off until you allow it.
 - **Mac to Mac:** the Mac app both shares its screen and connects to other Macs.
 - **Get Help:** show your iPhone or iPad screen, view-only, to someone on a Mac (iOS 27).

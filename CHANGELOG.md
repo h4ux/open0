@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.4
+
+- iPhone, iPad and Mac: an on-screen trackpad with click and right-click buttons you can hold to drag.
+- iPhone Duo: the half-folded layout is now called Nano mode.
+
 ## 0.3.3
 
 - Mac: connecting turns the display on and keeps it on, so a locked Mac shows its lock screen instead of black. Capture restarts by itself if the display goes away.

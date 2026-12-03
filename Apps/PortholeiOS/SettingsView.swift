@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var showPaywall = false
     @AppStorage(SessionView.autoKeyboardKey) private var autoKeyboard = true
     @AppStorage(SessionView.laptopKey) private var laptop = true
+    @AppStorage(TrackpadLayout.key) private var trackpad = false
     @AppStorage(SessionView.hingeKey) private var hasHinge = false
     @AppStorage(HomeView.listKey) private var asList = false
     @State private var usage = Usage.enabled
@@ -26,7 +27,8 @@ struct SettingsView: View {
                 }
                 Section {
                     Toggle("Open keyboard for text fields", isOn: $autoKeyboard)
-                    if hasHinge { Toggle("Laptop layout when half folded", isOn: $laptop) }
+                    Toggle("Show on-screen trackpad", isOn: $trackpad)
+                    if hasHinge { Toggle("Nano mode when half folded", isOn: $laptop) }
                 } header: {
                     Text("Screen")
                 } footer: {

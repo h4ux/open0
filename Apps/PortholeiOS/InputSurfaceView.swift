@@ -37,6 +37,16 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
     private var keyboardHeight: CGFloat = 0
     /// Half folded: the picture stays in the upper half, and the lower half is the trackpad.
     var laptop = false { didSet { if laptop != oldValue { setNeedsLayout() } } }
+    /// The on-screen trackpad, when shown. Touches there act as a trackpad in either mode.
+    var trackpad: CGRect? {
+        didSet {
+            guard trackpad != oldValue else { return }
+            if startedOnPad { endDrag() }
+            setNeedsLayout()
+        }
+    }
+    private var startedOnPad = false
+    private var activeMode: PointerMode { startedOnPad ? .trackpad : mode }
     private weak var pinchGesture: UIPinchGestureRecognizer?
     private weak var scrollGesture: UIPanGestureRecognizer?
     let renderer: VideoRenderer
@@ -89,6 +99,12 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
             return
         }
         // Room for the controls at the top and the click buttons or keyboard at the bottom.
+        if let trackpad, keyboardHeight == 0, TrackpadLayout.docked(in: bounds.size) {
+            let top = s.top + 48
+            zoom.view = CGRect(x: bounds.minX, y: bounds.minY + top, width: bounds.width, height: max(trackpad.minY - 8 - top, 1))
+            zoom.covered = UIEdgeInsets(top: 0, left: s.left, bottom: 0, right: s.right)
+            return
+        }
         let top = s.top + 48, keyboard = keyboardHeight + 56
         if keyboardHeight > 0, bounds.height > bounds.width, bounds.height - top - keyboard > 100 {
             // Upright: the whole picture moves above the keyboard.
@@ -150,7 +166,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
 
     /// Zoomed in, a trackpad click must not land somewhere out of sight, so the pointer comes along.
     private func showPointer() {
-        guard mode == .trackpad, zoom.isZoomed, !dragging else { return }
+        guard activeMode == .trackpad, zoom.isZoomed, !dragging else { return }
         let seen = zoom.visible
         if let pointer, seen.contains(zoom.location(of: pointer)) { return }
         movePointer(to: zoom.point(at: CGPoint(x: seen.midX, y: seen.midY)))
@@ -240,6 +256,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         addGestureRecognizer(secondaryClick)
 
         let twoFingerTap = UITapGestureRecognizer(target: self, action: #selector(onTwoFingerTap(_:)))
+        twoFingerTap.delegate = self
         twoFingerTap.numberOfTouchesRequired = 2
         addGestureRecognizer(twoFingerTap)
 
@@ -254,6 +271,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         addGestureRecognizer(pan)
 
         let scroll = UIPanGestureRecognizer(target: self, action: #selector(onScroll(_:)))
+        scroll.delegate = self
         scroll.minimumNumberOfTouches = 2
         scroll.maximumNumberOfTouches = 2
         scroll.allowedScrollTypesMask = .all          // trackpad / mouse wheel too
@@ -265,6 +283,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         pinchGesture = pinch
 
         let movePicture = UIPanGestureRecognizer(target: self, action: #selector(onMovePicture(_:)))
+        movePicture.delegate = self
         movePicture.minimumNumberOfTouches = 3
         movePicture.maximumNumberOfTouches = 3
         addGestureRecognizer(movePicture)
@@ -280,7 +299,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
     @objc private func onTap(_ g: UITapGestureRecognizer) {
         let p = g.location(in: self)
         // Pencil and trackpad/mouse taps are absolute in both modes.
-        if mode == .direct || lastTouchType == .pencil || lastTouchType == .indirectPointer {
+        if activeMode == .direct || lastTouchType == .pencil || lastTouchType == .indirectPointer {
             let (x, y) = normalized(p)
             onEvent?(.pointerMove(x: x, y: y))
         }
@@ -290,6 +309,10 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         lastTouchType = touch.type
+        // The first finger decides, so a gesture keeps its meaning if it slides off the pad.
+        if g.numberOfTouches == 0, !dragging {
+            startedOnPad = touch.type == .direct && trackpad?.contains(touch.location(in: self)) == true
+        }
         return true
     }
 
@@ -300,7 +323,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
     }
 
     @objc private func onTwoFingerTap(_ g: UITapGestureRecognizer) {
-        if mode == .direct {
+        if activeMode == .direct {
             let (x, y) = normalized(g.location(in: self))
             onEvent?(.pointerMove(x: x, y: y))
         }
@@ -308,7 +331,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
     }
 
     @objc private func onLongPress(_ g: UILongPressGestureRecognizer) {
-        guard mode == .direct, g.state == .began else { return }
+        guard activeMode == .direct, g.state == .began else { return }
         let (x, y) = normalized(g.location(in: self))
         onEvent?(.pointerMove(x: x, y: y))
         click(.right, at: g.location(in: self))
@@ -325,6 +348,20 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         UISelectionFeedbackGenerator().selectionChanged()
     }
 
+    /// For on-screen buttons that can be held while another finger moves the pointer.
+    func holdButton(_ button: MouseButton, down: Bool) {
+        if down {
+            let now = CACurrentMediaTime()
+            let again = now - lastClickTime < 0.45 && lastHeld == button
+            clickCount = again ? min(clickCount + 1, 3) : 1
+            lastClickTime = now
+            lastHeld = button
+            UISelectionFeedbackGenerator().selectionChanged()
+        }
+        onEvent?(.button(button, down: down, clickCount: clickCount))
+    }
+    private var lastHeld: MouseButton?
+
     private func click(_ button: MouseButton, at p: CGPoint) {
         let now = CACurrentMediaTime()
         if now - lastClickTime < 0.45, hypot(p.x - lastClickPoint.x, p.y - lastClickPoint.y) < 30 {
@@ -332,16 +369,17 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         } else {
             clickCount = 1
         }
+        lastHeld = nil
         lastClickTime = now
         lastClickPoint = p
         onEvent?(.button(button, down: true, clickCount: clickCount))
         onEvent?(.button(button, down: false, clickCount: clickCount))
-        if mode == .trackpad { UISelectionFeedbackGenerator().selectionChanged() }
+        if activeMode == .trackpad { UISelectionFeedbackGenerator().selectionChanged() }
     }
 
     @objc private func onPan(_ g: UIPanGestureRecognizer) {
         let p = g.location(in: self)
-        switch mode {
+        switch activeMode {
         case .direct:
             let (x, y) = normalized(p)
             switch g.state {
@@ -412,7 +450,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         switch g.state {
         case .began:
             lastScroll = .zero
-            if mode == .direct {
+            if activeMode == .direct {
                 let (x, y) = normalized(g.location(in: self))
                 onEvent?(.pointerMove(x: x, y: y))
             }

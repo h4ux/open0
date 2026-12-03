@@ -179,6 +179,7 @@ struct AddMacSheet: View {
 struct ClientSessionView: View {
     @StateObject var model: SessionModel
     @Environment(\.dismissWindow) private var dismissWindow
+    @AppStorage(TrackpadLayout.key) private var showTrackpad = false
 
     var body: some View {
         ZStack {
@@ -187,6 +188,7 @@ struct ClientSessionView: View {
             case .screen: RemoteScreen(model: model)
             case .terminal: TerminalScreen(model: model).padding(6).opacity(model.state == .connected ? 1 : 0.35)
             }
+            if model.kind == .screen, showTrackpad, model.state == .connected { trackpad }
             overlay
             VStack { QualitySuggestion(model: model).padding(.top, 10); Spacer() }
         }
@@ -199,12 +201,25 @@ struct ClientSessionView: View {
                 Menu { QualityMenuItems(model: model) } label: { Label("Quality", systemImage: "gauge.with.dots.needle.50percent") }
                     .help("Picture quality")
             }
+            if model.kind == .screen {
+                Toggle(isOn: $showTrackpad) { Label("Trackpad", systemImage: "computermouse") }
+                    .help("Show an on-screen trackpad")
+            }
             Button { model.stop(); dismissWindow() } label: { Label("Disconnect", systemImage: "xmark.circle") }
                 .help("Disconnect from \(model.host.name)")
         }
         .preferredColorScheme(.dark)
         .onAppear { ClientWindows.appeared(); model.start() }
         .onDisappear { model.stop(); ClientWindows.disappeared() }
+    }
+
+    private var trackpad: some View {
+        GeometryReader { g in
+            let panel = TrackpadLayout.panel(in: g.size)
+            MacTrackpad { model.send($0) }
+                .frame(width: panel.width, height: panel.height)
+                .position(x: panel.midX, y: panel.midY)
+        }
     }
 
     @ViewBuilder
@@ -310,12 +325,14 @@ final class RemoteScreenView: NSView {
     override func otherMouseDown(with e: NSEvent) { press(.middle, true, e) }
     override func otherMouseUp(with e: NSEvent) { press(.middle, false, e) }
 
-    override func scrollWheel(with e: NSEvent) {
+    override func scrollWheel(with e: NSEvent) { onEvent?(Self.scrollEvent(e)) }
+
+    static func scrollEvent(_ e: NSEvent) -> InputEvent {
         let scale = e.hasPreciseScrollingDeltas ? 1.0 : 10.0
         let phase: PortholeCore.ScrollPhase = e.momentumPhase.isEmpty
             ? (e.phase.contains(.began) ? .began : (e.phase.contains(.ended) || e.phase.contains(.cancelled) ? .ended : .changed))
             : .momentum
-        onEvent?(.scroll(dx: e.scrollingDeltaX * scale, dy: e.scrollingDeltaY * scale, phase: phase))
+        return .scroll(dx: e.scrollingDeltaX * scale, dy: e.scrollingDeltaY * scale, phase: phase)
     }
 
     override func keyDown(with e: NSEvent) { key(e.keyCode, true) }
