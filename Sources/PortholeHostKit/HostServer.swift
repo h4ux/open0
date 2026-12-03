@@ -491,10 +491,13 @@ public final class HostServer: @unchecked Sendable {
         return store.device(id: id)?.terminalAllowed == true
     }
 
-    private func touch(deviceID: String?) {
+    private func touch(deviceID: String?, info: DeviceInfo? = nil) {
         guard let deviceID else { return }
         store.update { state in
-            if let i = state.devices.firstIndex(where: { $0.id == deviceID }) { state.devices[i].lastUsed = Date() }
+            if let i = state.devices.firstIndex(where: { $0.id == deviceID }) {
+                state.devices[i].lastUsed = Date()
+                if let info { state.devices[i].info = info }
+            }
         }
     }
 
@@ -557,7 +560,7 @@ public final class HostServer: @unchecked Sendable {
         }
         let device = PairedDevice(id: UUID().uuidString, name: name,
                                   secret: SessionAuth.randomBytes(32), tailcatPublicKey: key.rawValue,
-                                  pairedAt: Date(), lastUsed: Date())
+                                  pairedAt: Date(), lastUsed: Date(), info: req.device?.checked)
         // WireGuard-level allowlist: only paired devices can reach the Mac over Tailcat.
         lock.lock(); let server = tailcatServer; let address = tailcatAddress; lock.unlock()
         try await server?.allow(key)
@@ -567,7 +570,7 @@ public final class HostServer: @unchecked Sendable {
         channel.send(.pairResponse, json: PairResponse(hostID: store.snapshot.hostID, hostName: hostName,
                                                        deviceID: device.id, deviceSecret: device.secret,
                                                        routes: routes, port: store.snapshot.settings.port,
-                                                       hostsTerminal: TerminalShell.available))
+                                                       hostsTerminal: TerminalShell.available, device: .current))
         hostLog("✓ Paired \(device.name)")
         emit(.paired(device.name))
         push.notifyAll(.paired)
@@ -652,8 +655,9 @@ public final class HostServer: @unchecked Sendable {
             info = SessionInfo(peerName: device.name, via: .tailcat, deviceID: device.id)
             terminalAllowed = device.terminalAllowed == true
             shellKey = "device:\(device.id)"
-            if hello.probe != true { touch(deviceID: device.id) }
+            if hello.probe != true { touch(deviceID: device.id, info: hello.device?.checked) }
         }
+        info.device = hello.device?.checked
 
         channel.allowLargeFrames()
         admitted()
@@ -662,9 +666,10 @@ public final class HostServer: @unchecked Sendable {
             // "Add this Mac" check from a device: identify ourselves, no session.
             // Only the owner's own devices, which Tailscale shows the same list, get the Macs.
             let macs = hello.findMacs == true && isOwner ? await TailscaleDetector.myMacs() : nil
-            channel.send(.authOK, json: AuthOK(hostID: snap.hostID, hostName: hostName, via: via,
-                                               peerDescription: info.peerName, displays: [],
-                                               hostsTerminal: TerminalShell.available, macs: macs))
+            var ok = AuthOK(hostID: snap.hostID, hostName: hostName, via: via, peerDescription: info.peerName, displays: [],
+                            hostsTerminal: TerminalShell.available, macs: macs)
+            ok.device = .current
+            channel.send(.authOK, json: ok)
             channel.close()
             return
         }

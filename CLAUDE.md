@@ -44,7 +44,7 @@ Sources/PortholeHostKit   Mac engine: HostServer (listeners, access rules, pairi
                           InputInjector (CGEvent), TailscaleDetector (+ whois), QRCode
 Sources/PortholeHost      porthole-host CLI (same engine)
 Apps/PortholeShared       client code both apps use (hosts, session, video, terminal)
-Apps/PortholeLinks        App Intents, link + Mac list shared by the iOS app and widgets (names only, never secrets)
+Apps/PortholeLinks        App Intents, link + Mac list shared by the iOS app and widgets (names and kinds only, never secrets)
 Apps/PortholeWidgets      iOS widget extension: widgets, control, Live Activity
 Apps/Strings              string catalogs; `scripts/strings.py` syncs and checks them
 Apps/PortholeMac          SwiftUI MenuBarExtra app (panel, pairing window, settings)

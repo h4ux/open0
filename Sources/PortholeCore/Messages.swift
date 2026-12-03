@@ -45,8 +45,11 @@ public struct Hello: Codable, Sendable {
     public var terminalSize: TerminalSize?
     /// With `probe`, over Tailscale: also name your other Macs on the tailnet.
     public var findMacs: Bool?
+    public var device: DeviceInfo?
     public init(protocolVersion: Int = portholeProtocolVersion, deviceID: String?, deviceName: String, probe: Bool? = nil,
-                kind: SessionKind? = nil, terminalSize: TerminalSize? = nil, findMacs: Bool? = nil) {
+                kind: SessionKind? = nil, terminalSize: TerminalSize? = nil, findMacs: Bool? = nil,
+                device: DeviceInfo? = nil) {
+        self.device = device
         self.findMacs = findMacs
         self.kind = kind
         self.terminalSize = terminalSize
@@ -109,6 +112,8 @@ public struct AuthOK: Codable, Sendable {
     public var display: UInt32?
     /// The host can change a display's size to suit the client.
     public var acceptsFit: Bool?
+    /// What the host is.
+    public var device: DeviceInfo?
     public init(hostID: String, hostName: String, via: ConnectionMode, peerDescription: String?, displays: [DisplayInfo],
                 autoRevokeDays: Int? = nil, acceptsPush: Bool? = nil, kind: SessionKind? = nil, acceptsQuality: Bool? = nil,
                 hostsTerminal: Bool? = nil, macs: [TailnetMac]? = nil, acceptsUnlock: Bool? = nil) {
@@ -173,7 +178,10 @@ public struct PairRequest: Codable, Sendable {
     /// The device's Tailcat node key ("nodekey:…"). The host adds it to the
     /// WireGuard allowlist, so only paired devices can even reach the Mac.
     public var tailcatPublicKey: String?
-    public init(protocolVersion: Int = portholeProtocolVersion, token: Data, deviceName: String, tailcatPublicKey: String?) {
+    public var device: DeviceInfo?
+    public init(protocolVersion: Int = portholeProtocolVersion, token: Data, deviceName: String, tailcatPublicKey: String?,
+                device: DeviceInfo? = nil) {
+        self.device = device
         self.protocolVersion = protocolVersion
         self.token = token
         self.deviceName = deviceName
@@ -201,8 +209,10 @@ public struct PairResponse: Codable, Sendable {
     public var port: UInt16
     /// As in `AuthOK`.
     public var hostsTerminal: Bool?
+    public var device: DeviceInfo?
     public init(hostID: String, hostName: String, deviceID: String, deviceSecret: Data, routes: HostRoutes, port: UInt16,
-                hostsTerminal: Bool? = nil) {
+                hostsTerminal: Bool? = nil, device: DeviceInfo? = nil) {
+        self.device = device
         self.hostsTerminal = hostsTerminal
         self.hostID = hostID
         self.hostName = hostName

@@ -34,16 +34,19 @@ Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token
 ## Session handshake
 
 ```
-client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?}
+client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?, device?}
 
 over Tailscale (ACL already passed; host runs `tailscale whois`):
-host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?}
+host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?, device?}
 
 over Tailcat:
 host   → client challenge {protocolVersion, hostName, nonce(32)}
 client → host   auth      {deviceID, mac = HMAC-SHA256(deviceSecret, nonce ‖ "porthole-v1-session")}
 host   → client authOK    {…}
 ```
+
+`device` is `{kind, model?, os?}` (also in `pairRequest` and `pairResponse`), such as `{macbook, "MacBook Air", "macOS 27.2"}`.
+It is shown next to the name and decides nothing; receivers keep only plain short text and the kinds they know.
 
 Either path may end in `refused {reason}`. `hostsTerminal` (in `authOK` and `pairResponse`) and
 `noTerminal` say whether this build of the host can open terminals at all; clients hide Terminal when it can't. With `probe: true` the host sends

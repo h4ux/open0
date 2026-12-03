@@ -9,11 +9,14 @@ struct MacEntity: AppEntity, Identifiable {
     let id: String
     @Property(title: "Name") var name: String
 
+    private let icon: String
+
     init(_ m: ListedMac) {
+        icon = m.icon
         id = m.id
         name = m.name
     }
-    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)", image: .init(systemName: "desktopcomputer")) }
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)", image: .init(systemName: icon)) }
 }
 
 struct MacQuery: EntityStringQuery {

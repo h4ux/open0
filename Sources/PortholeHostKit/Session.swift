@@ -12,6 +12,8 @@ public struct SessionInfo: Identifiable, Equatable, Sendable {
     public var deviceID: String?         // Tailcat-paired device, if any
     public var kind: SessionKind = .screen
     public var startedAt = Date()
+    /// What the device said it is. Only for show.
+    public var device: DeviceInfo?
 }
 
 final class Session: @unchecked Sendable {
@@ -110,6 +112,7 @@ final class Session: @unchecked Sendable {
         var ok = AuthOK(hostID: hostID, hostName: hostName, via: info.via, peerDescription: info.peerName, displays: displays,
                autoRevokeDays: autoRevokeDays, acceptsPush: PushSender.available, kind: info.kind,
                acceptsQuality: info.kind == .screen, hostsTerminal: TerminalShell.available, acceptsUnlock: info.kind == .screen)
+        ok.device = .current
         guard info.kind == .screen else { return ok }
         let p = permissions()
         ok.acceptsClipboard = p.shareClipboard

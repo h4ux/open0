@@ -39,7 +39,7 @@ struct PortholeMacApp: App {
         WindowGroup(id: "session", for: OpenRequest.self) { $open in
             if let open, let host = hosts.hosts.first(where: { $0.id == open.hostID }) {
                 LockGate(reason: "connect", connectingTo: host.name) {
-                    ClientSessionView(model: SessionModel(host: host, kind: open.kind, onConnected: { hosts.markConnected(host) },
+                    ClientSessionView(model: SessionModel(host: host, kind: open.kind, onConnected: { hosts.markConnected(host, device: $0) },
                                                           onHostsTerminal: { hosts.setHostsTerminal($0, for: host) }))
                 }
                 .id(open)
@@ -102,6 +102,7 @@ struct AppGlyph: View {
 
 extension PairedDevice {
     var symbol: String {
+        if let info { return info.symbol }
         let n = name.lowercased()
         if n.contains("ipad") { return "ipad" }
         if n.contains("mac") { return "laptopcomputer" }

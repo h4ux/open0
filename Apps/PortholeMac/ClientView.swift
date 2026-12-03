@@ -73,11 +73,11 @@ struct MacsView: View {
 
     private func row(_ host: PairedHost) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "desktopcomputer").font(.title2).foregroundStyle(.tint).frame(width: 34)
+            Image(systemName: host.symbol).font(.title2).foregroundStyle(.tint).frame(width: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(host.name).font(.headline)
                 Text(host.needsPairing ? String(localized: "Synced from iCloud. Pair this Mac with it to connect.")
-                     : [host.usesTailscale ? "Tailscale" : nil, host.usesTailcat ? "Tailcat" : nil,
+                     : [host.device?.summary, host.usesTailscale ? "Tailscale" : nil, host.usesTailcat ? "Tailcat" : nil,
                       host.lastConnected.map { "used \(relative($0))" }].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -132,7 +132,7 @@ struct AddMacSheet: View {
                     }
                     ForEach(finder.found) { mac in
                         HStack {
-                            Label(mac.name, systemImage: "desktopcomputer").lineLimit(1)
+                            Label(mac.name, systemImage: mac.symbol).lineLimit(1)
                             Spacer()
                             Button("Add") { text = mac.endpoint; add() }.disabled(busy).accessibilityLabel("Add \(mac.name)")
                         }

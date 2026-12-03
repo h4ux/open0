@@ -35,7 +35,7 @@ struct MacsProvider: AppIntentTimelineProvider {
         return MacsEntry(date: Date(), macs: macs)
     }
     func placeholder(in context: Context) -> MacsEntry {
-        MacsEntry(date: Date(), macs: [ListedMac(id: "1", name: "Studio", terminal: true), ListedMac(id: "2", name: "MacBook", terminal: true)])
+        MacsEntry(date: Date(), macs: [ListedMac(id: "1", name: "Studio", terminal: true, symbol: "macstudio"), ListedMac(id: "2", name: "MacBook", terminal: true, symbol: "macbook")])
     }
     func snapshot(for c: MacsConfig, in context: Context) async -> MacsEntry {
         let e = entry(c)
@@ -62,18 +62,18 @@ struct MacsWidgetView: View {
             switch family {
             case .systemMedium: medium
             case .accessoryCircular:
-                ZStack { AccessoryWidgetBackground(); Image(systemName: "desktopcomputer").font(.title2) }
+                ZStack { AccessoryWidgetBackground(); Image(systemName: entry.first?.icon ?? "desktopcomputer").font(.title2) }
                     .accessibilityLabel(label)
             case .accessoryRectangular:
                 HStack(spacing: 8) {
-                    Image(systemName: "desktopcomputer").font(.title3)
+                    Image(systemName: entry.first?.icon ?? "desktopcomputer").font(.title3)
                     VStack(alignment: .leading) {
                         Text(entry.first?.name ?? "Porthole").font(.headline).lineLimit(1)
                         Text("Open screen").font(.caption)
                     }
                     Spacer(minLength: 0)
                 }
-            case .accessoryInline: Label(entry.first?.name ?? "Porthole", systemImage: "desktopcomputer")
+            case .accessoryInline: Label(entry.first?.name ?? "Porthole", systemImage: entry.first?.icon ?? "desktopcomputer")
             default: small
             }
         }
@@ -85,7 +85,7 @@ struct MacsWidgetView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: "desktopcomputer").font(.title2).foregroundStyle(Color("AccentColor")).widgetAccentable()
+            Image(systemName: entry.first?.icon ?? "desktopcomputer").font(.title2).foregroundStyle(Color("AccentColor")).widgetAccentable()
             Spacer(minLength: 0)
             if let m = entry.first {
                 Text(m.name).font(.headline).lineLimit(2).minimumScaleFactor(0.8)
@@ -106,7 +106,7 @@ struct MacsWidgetView: View {
                     HStack(spacing: 10) {
                         Link(destination: OpenLink(mac: m.id, terminal: false).url) {
                             Label { Text(m.name).font(.subheadline.weight(.semibold)).lineLimit(1) } icon: {
-                                Image(systemName: "desktopcomputer").foregroundStyle(Color("AccentColor")).widgetAccentable()
+                                Image(systemName: m.icon).foregroundStyle(Color("AccentColor")).widgetAccentable()
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -139,7 +139,7 @@ struct OpenMacControl: ControlWidget {
         AppIntentControlConfiguration(kind: "openmac", intent: OpenMacControlConfig.self) { config in
             let mac = config.mac.flatMap { c in MacList.read().first { $0.id == c.id } } ?? MacList.recent.first
             ControlWidgetButton(action: OpenFromControl(mac)) {
-                Label { mac.map { Text($0.name) } ?? Text("Porthole") } icon: { Image(systemName: "desktopcomputer") }
+                Label { mac.map { Text($0.name) } ?? Text("Porthole") } icon: { Image(systemName: mac?.icon ?? "desktopcomputer") }
             }
         }
         .displayName("Open Mac")

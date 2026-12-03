@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// What widgets, Siri and Spotlight may know: names of your Macs and when you used them.
+// What widgets, Siri and Spotlight may know: names and kinds of your Macs and when you used them.
 // Never an address, key or secret. Shared with the widgets through an app group, if there is one.
 
 import Foundation
@@ -9,6 +9,9 @@ struct ListedMac: Codable, Hashable, Identifiable, Sendable {
     var name: String
     var terminal: Bool
     var last: Date?
+    /// Nil = not known yet.
+    var symbol: String?
+    var icon: String { symbol ?? "desktopcomputer" }
 }
 
 enum MacList {

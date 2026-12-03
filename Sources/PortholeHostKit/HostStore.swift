@@ -76,6 +76,8 @@ public struct PairedDevice: Codable, Identifiable, Hashable, Sendable {
     public var lastUsed: Date?
     /// Nil = not allowed.
     public var terminalAllowed: Bool?
+    /// What the device said it is. Only for show.
+    public var info: DeviceInfo?
 
     public var lastActivity: Date { lastUsed ?? pairedAt }
 

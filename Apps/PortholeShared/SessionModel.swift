@@ -80,11 +80,11 @@ final class SessionModel: ObservableObject {
     /// Only for a Mac found locked when connecting, never one you lock during the session.
     private var autoLogIn = false
 
-    private let onConnected: () -> Void
+    private let onConnected: (DeviceInfo?) -> Void
     /// The Mac said whether it can open terminals.
     private let onHostsTerminal: (Bool) -> Void
 
-    init(host: PairedHost, kind: SessionKind = .screen, onConnected: @escaping () -> Void = {},
+    init(host: PairedHost, kind: SessionKind = .screen, onConnected: @escaping (DeviceInfo?) -> Void = { _ in },
          onHostsTerminal: @escaping (Bool) -> Void = { _ in }) {
         self.host = host
         self.kind = kind
@@ -124,7 +124,7 @@ final class SessionModel: ObservableObject {
                 canUnlock = kind == .screen && s.authOK.acceptsUnlock == true && s.authOK.hostID == host.id
                 advisor.restart(LockPolicy.now())
                 if canChangeQuality, quality != .high { s.channel.send(.quality, json: QualityRequest(level: quality)) }
-                onConnected()
+                onConnected(s.authOK.device?.checked)
                 if let hosts = s.authOK.hostsTerminal { onHostsTerminal(hosts) }
                 #if os(iOS)
                 if s.authOK.via == .tailcat, host.id != DemoMac.id {

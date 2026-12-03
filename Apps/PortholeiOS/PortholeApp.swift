@@ -119,7 +119,7 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
 
-    private var columns: [GridItem] { [GridItem(.adaptive(minimum: vSize == .regular && hSize == .regular ? 220 : 160, maximum: 320), spacing: 14)] }
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: vSize == .regular && hSize == .regular ? 220 : 160, maximum: 320), spacing: 14, alignment: .top)] }
 
     var body: some View {
         NavigationStack {
@@ -130,7 +130,7 @@ struct HomeView: View {
                     if hosts.hosts.isEmpty {
                         emptyState
                     } else {
-                        LazyVGrid(columns: asList ? [GridItem(.flexible())] : columns, spacing: 14) {
+                        LazyVGrid(columns: asList ? [GridItem(.flexible(), alignment: .top)] : columns, spacing: 14) {
                             ForEach(hosts.hosts) { host in
                                 MacCard(host: host, asList: asList) { kind in
                                     if host.needsPairing { add(); return }
@@ -193,7 +193,7 @@ struct HomeView: View {
             }) { PaywallView() }
             .onChange(of: incomingLink?.id, initial: true) { openLink() }
             .fullScreenCover(item: $active) { open in
-                let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host) },
+                let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host, device: $0) },
                                              onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) }) }
                 switch open.kind {
                 case .screen: SessionView(model: model())
@@ -366,7 +366,7 @@ struct MacCard: View {
     }
 
     private var icon: some View {
-        Image(systemName: "desktopcomputer")
+        Image(systemName: host.symbol)
             .font(.system(size: 26, weight: .regular))
             .foregroundStyle(.tint)
             .frame(width: 46, height: 46)
@@ -381,6 +381,7 @@ struct MacCard: View {
                 chips
                 chips.labelStyle(.iconOnly)         // narrow cards and large text
             }
+            if let what = host.device?.summary { Text(verbatim: what).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8) }
             Text(host.lastConnected.map { String(localized: "Used \($0.formatted(.relative(presentation: .named)))") } ?? (host.needsPairing ? String(localized: "From iCloud. Pair to connect") : String(localized: "Not used yet")))
                 .font(.caption).foregroundStyle(.secondary)
         }
@@ -514,7 +515,7 @@ struct AddMacView: View {
                             run(String(localized: "Connecting to \(mac.name)…")) { try await hosts.addTailnetMac(name: mac.endpoint) }
                         } label: {
                             HStack {
-                                Label(mac.name, systemImage: "desktopcomputer").lineLimit(1)
+                                Label(mac.name, systemImage: mac.symbol).lineLimit(1)
                                 Spacer()
                                 Image(systemName: "plus.circle.fill").foregroundStyle(.tint)
                             }

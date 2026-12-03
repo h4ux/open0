@@ -26,7 +26,7 @@ enum SystemLinks {
     static var on: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
 
     static func update(_ hosts: [PairedHost]) {
-        let macs = on ? hosts.filter { !$0.needsPairing }.map { ListedMac(id: $0.id, name: $0.name, terminal: $0.noTerminal != true, last: $0.lastConnected) } : []
+        let macs = on ? hosts.filter { !$0.needsPairing }.map { ListedMac(id: $0.id, name: $0.name, terminal: $0.noTerminal != true, last: $0.lastConnected, symbol: $0.device?.symbol) } : []
         let names = MacList.read().map { [$0.id, $0.name] }
         guard MacList.write(macs) else { return }
         WidgetCenter.shared.reloadAllTimelines()

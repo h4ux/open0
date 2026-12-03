@@ -8,6 +8,7 @@
 - iPhone and iPad: a demo Mac to try without a Mac or a connection.
 - iPhone and iPad: open a Mac from Siri, Shortcuts, Spotlight, a widget or Control Center, and see open sessions on the Lock Screen. Settings turns this off.
 - iPhone and iPad: Liquid Glass controls, tips, keyboard shortcuts in the list of Macs, and Apple Pencil: double-tap or squeeze to right-click. A Pencil or mouse now points and drags directly in trackpad mode too.
+- iPhone, iPad and Mac: each Mac, iPhone and iPad shows its own icon (MacBook, Mac mini, Mac Studio, iMac and so on), model and system version, once connected with this version on both ends.
 - Better VoiceOver, larger text and Reduce Motion support.
 - German, Spanish, French, Italian, Japanese and Brazilian Portuguese (drafts).
 - The sharing features need this version on both ends. Older versions still work together as before.

@@ -105,10 +105,11 @@ struct MenuPanel: View {
         if let s = model.snapshot?.session {
             Card {
                 HStack(spacing: 10) {
-                    Image(systemName: s.symbol)
+                    Image(systemName: s.device?.symbol ?? s.symbol)
                         .font(.title2).foregroundStyle(.green)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.peerName).font(.callout.weight(.semibold)).lineLimit(1)
+                        if let what = s.device?.summary { Text(verbatim: what).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                         TimelineView(.periodic(from: .now, by: 1)) { _ in
                             Text("\(s.activity) · \(s.viaName) · \(s.elapsed)")
                                 .font(.caption).foregroundStyle(.secondary).monospacedDigit()
@@ -235,6 +236,7 @@ struct DeviceRow: View {
             Image(systemName: device.symbol).frame(width: 20).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 0) {
                 Text(device.name).font(.callout).lineLimit(1)
+                if let what = device.info?.summary { Text(verbatim: what).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                 Text(detail).font(.caption).foregroundStyle(expiringSoon ? .orange : .secondary)
             }
             Spacer()

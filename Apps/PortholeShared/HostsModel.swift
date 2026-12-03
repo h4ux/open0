@@ -31,6 +31,9 @@ struct PairedHost: Codable, Identifiable, Hashable {
     var fromSync: Bool?
     /// The Mac is paired with one of your devices, so this one could pair too.
     var offersTailcat: Bool?
+    /// What the Mac said it is, when last connected.
+    var device: DeviceInfo?
+    var symbol: String { device?.symbol ?? "desktopcomputer" }
 
     /// Synced from a device that pairs with it: this device has no way in yet.
     var needsPairing: Bool { !usesTailscale && !usesTailcat }
@@ -199,9 +202,10 @@ final class HostsModel: ObservableObject {
         return host
     }
 
-    func markConnected(_ host: PairedHost) {
+    func markConnected(_ host: PairedHost, device: DeviceInfo? = nil) {
         guard let i = hosts.firstIndex(where: { $0.id == host.id }) else { return }
         hosts[i].lastConnected = Date()
+        if let device { hosts[i].device = device }
         save()
     }
 
@@ -264,6 +268,7 @@ final class HostsModel: ObservableObject {
             merged.changed = Date()
             if host.routes.tailscaleEndpoint != nil { merged.fromSync = nil }
             merged.noTerminal = host.noTerminal
+            if let d = host.device { merged.device = d }
             hosts[i] = merged
         } else {
             hosts.append(host)
@@ -400,11 +405,12 @@ enum Connector {
         }
         let name = await deviceName()
         channel.send(.pairRequest, json: PairRequest(token: token, deviceName: name,
-                                                     tailcatPublicKey: identity.publicKey.rawValue))
+                                                     tailcatPublicKey: identity.publicKey.rawValue, device: .current))
         await onCode(PairingCode.digits(token: token, deviceKey: identity.publicKey.rawValue))
         let r = try await channel.expect(.pairResponse, as: PairResponse.self, timeout: .seconds(100))
         return PairedHost(id: r.hostID, name: r.hostName, deviceID: r.deviceID, deviceSecret: r.deviceSecret,
-                          routes: r.routes, port: r.port, pairedAt: Date(), noTerminal: r.hostsTerminal == false ? true : nil)
+                          routes: r.routes, port: r.port, pairedAt: Date(), noTerminal: r.hostsTerminal == false ? true : nil,
+                          device: r.device?.checked)
     }
 
     /// Tailscale: no pairing. Connect once to learn the Mac's ID and name.
@@ -417,7 +423,8 @@ enum Connector {
         if let c = session.tailcatClient { await c.close() }
         return PairedHost(id: session.authOK.hostID, name: session.authOK.hostName, deviceID: nil, deviceSecret: nil,
                           routes: HostRoutes(tailcatAddress: nil, tailscaleEndpoint: endpoint),
-                          port: port, pairedAt: Date(), noTerminal: session.authOK.hostsTerminal == false ? true : nil)
+                          port: port, pairedAt: Date(), noTerminal: session.authOK.hostsTerminal == false ? true : nil,
+                          device: session.authOK.device?.checked)
     }
 
     /// A Mac's answer to which other Macs you have on the tailnet.
@@ -440,7 +447,7 @@ enum Connector {
         do {
             let name = await deviceName()
             channel.send(.hello, json: Hello(deviceID: host.deviceID, deviceName: name, probe: probeOnly ? true : nil,
-                                           kind: kind, terminalSize: size, findMacs: findMacs ? true : nil))
+                                           kind: kind, terminalSize: size, findMacs: findMacs ? true : nil, device: .current))
             // Over Tailscale the host answers authOK right away (the ACL already
             // let us in). Over Tailcat it challenges for the paired secret.
             var frame = try await withTimeout(.seconds(20)) { try await channel.nextFrame() }
