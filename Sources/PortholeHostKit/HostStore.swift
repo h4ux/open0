@@ -128,7 +128,7 @@ final class HostStore: @unchecked Sendable {
 
     convenience init() throws {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Porthole", isDirectory: true)
+            .appendingPathComponent("Porthole", isDirectory: true)   // kept after the rename to Open0: existing state lives here
         try self.init(directory: dir, service: SecretVault.defaultService)
     }
 
@@ -149,7 +149,7 @@ final class HostStore: @unchecked Sendable {
             do { saved = try vault.read() } catch {
                 // Never carry on without them: the next save would drop every paired device.
                 hostLog("!! could not read the keys: \(error)")
-                throw WireError.unexpected("Porthole can't read its keys from the Keychain. Unlock the login keychain and try again.")
+                throw WireError.unexpected("Open0 can't read its keys from the Keychain. Unlock the login keychain and try again.")
             }
             if saved == nil { hostLog("!! the keys are missing from the Keychain; paired devices must pair again") }
             state.fill(saved ?? HostSecrets())
@@ -163,13 +163,13 @@ final class HostStore: @unchecked Sendable {
     /// The menu bar app and the CLI share this state, so only one runs at a time.
     private static func claim(_ lockFile: URL) throws {
         let fd = open(lockFile.path, O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0o600)
-        guard fd >= 0 else { throw WireError.unexpected("Can't open Porthole's state folder.") }
+        guard fd >= 0 else { throw WireError.unexpected("Can't open Open0's state folder.") }
         for _ in 0..<30 {                       // an update relaunches while the old copy quits
             if flock(fd, LOCK_EX | LOCK_NB) == 0 { return }     // held until the process ends
             usleep(100_000)
         }
         Darwin.close(fd)
-        throw WireError.unexpected("Porthole is already running on this Mac.")
+        throw WireError.unexpected("Open0 is already running on this Mac.")
     }
 
     var snapshot: HostState {

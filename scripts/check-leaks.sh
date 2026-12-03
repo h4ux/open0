@@ -26,7 +26,7 @@ patterns=(
   'claude\.ai/code/session_'
 )
 # Documentation placeholders and public addresses that are safe.
-allow='(example\.(com|org|net|ts\.net)|[a-z]+\.example\.ts\.net|git@github\.com|noreply@anthropic\.com|users\.noreply\.github\.com|100\.64\.0\.(0|1)([^0-9]|$)|100\.101\.102\.103|100\.127\.255\.255|192\.168\.0\.1([^0-9]|$))'
+allow='(example\.(com|org|net|ts\.net)|[a-z]+\.example\.ts\.net|git@github\.com|noreply@anthropic\.com|support@open0\.dev|users\.noreply\.github\.com|100\.64\.0\.(0|1)([^0-9]|$)|100\.101\.102\.103|100\.127\.255\.255|192\.168\.0\.1([^0-9]|$))'
 
 if [ "$mode" = "--all" ]; then
   list() { git ls-files -z --cached --others --exclude-standard; }

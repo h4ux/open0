@@ -59,7 +59,7 @@ struct PortholeMacApp: App {
         .commandsRemoved()
 
         Settings {
-            LockGate(reason: String(localized: "change Porthole's settings")) { SettingsView().environmentObject(model).environmentObject(hosts).environmentObject(clipboard) }.themed()
+            LockGate(reason: String(localized: "change Open0's settings")) { SettingsView().environmentObject(model).environmentObject(hosts).environmentObject(clipboard) }.themed()
                 .onAppear { ClientWindows.appeared() }.onDisappear { ClientWindows.disappeared() }
         }
     }

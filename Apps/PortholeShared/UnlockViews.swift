@@ -60,7 +60,7 @@ struct SavePasswordSheet: View {
     @State private var problem: String?
 
     private var explanation: String {
-        String(localized: "The password you use to log in to this Mac. It stays on this device, protected by \(AppLock.methodName), and isn't synced. When you connect and the Mac is locked, Porthole asks for \(AppLock.methodName) and logs in. Anyone who can pass \(AppLock.methodName) here can then unlock that Mac. It can't log in after the Mac restarts.")
+        String(localized: "The password you use to log in to this Mac. It stays on this device, protected by \(AppLock.methodName), and isn't synced. When you connect and the Mac is locked, Open0 asks for \(AppLock.methodName) and logs in. Anyone who can pass \(AppLock.methodName) here can then unlock that Mac. It can't log in after the Mac restarts.")
     }
 
     private func save() {

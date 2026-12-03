@@ -396,7 +396,7 @@ public final class HostServer: @unchecked Sendable {
         lock.lock(); let tailcat = useTailcat; lock.unlock()
 
         guard tailcat else {
-            guard let ts = tailscaleEndpoint else { throw WireError.unexpected("Porthole isn't listening yet.") }
+            guard let ts = tailscaleEndpoint else { throw WireError.unexpected("Open0 isn't listening yet.") }
             let invite = PairingInvite(hostName: hostName, port: settings.port, token: nil,
                                        pairingTailcatAddress: nil, tailscaleEndpoint: ts)
             let info = PairingInfo(kind: .tailscale, url: invite.url.absoluteString, expires: nil)
@@ -541,7 +541,7 @@ public final class HostServer: @unchecked Sendable {
 
     private func handlePair(_ channel: MessageChannel, _ req: PairRequest) async throws {
         guard req.protocolVersion == portholeProtocolVersion else {
-            return refuse(channel, "Version mismatch: update Porthole on both devices.")
+            return refuse(channel, "Version mismatch: update Open0 on both devices.")
         }
         guard let window = consumePairing(token: req.token) else {
             return refuse(channel, "This pairing code is invalid or has expired. Create a new one on the Mac.")
@@ -620,7 +620,7 @@ public final class HostServer: @unchecked Sendable {
     private func handleHello(_ channel: MessageChannel, _ hello: Hello, via: ConnectionMode, peerIP: String?,
                              admitted: () -> Void) async throws {
         guard hello.protocolVersion == portholeProtocolVersion else {
-            return refuse(channel, "Version mismatch: update Porthole on both devices.")
+            return refuse(channel, "Version mismatch: update Open0 on both devices.")
         }
         let snap = store.snapshot
         var info: SessionInfo
@@ -696,10 +696,10 @@ public final class HostServer: @unchecked Sendable {
         let temporaryKey = shellKey == nil ? "tailnet:\(UUID().uuidString)" : nil
         if info.kind == .terminal {
             guard TerminalShell.available else {
-                return refuse(channel, "This Mac has the App Store version of Porthole, which can't open a terminal.", noTerminal: true)
+                return refuse(channel, "This Mac has the App Store version of Open0, which can't open a terminal.", noTerminal: true)
             }
             guard terminalAllowed else {
-                return refuse(channel, "Terminal is off for this device. Turn it on in Porthole on the Mac.")
+                return refuse(channel, "Terminal is off for this device. Turn it on in Open0 on the Mac.")
             }
             do {
                 shell = try self.shell(for: shellKey ?? temporaryKey!, size: size)

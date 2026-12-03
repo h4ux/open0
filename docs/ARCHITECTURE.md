@@ -18,7 +18,7 @@ flowchart LR
 ```
 
 Both sides use `PortholeCore` for framing, messages and transports. The menu bar
-app and `porthole-host` share `PortholeHostKit`.
+app and `open0-host` share `PortholeHostKit`.
 
 ## How a device gets in
 
@@ -39,7 +39,7 @@ flowchart TD
   H -->|no| X2
 ```
 
-The tailnet ACL is applied by Tailscale before a connection reaches Porthole.
+The tailnet ACL is applied by Tailscale before a connection reaches Open0.
 
 ## Tailcat pairing
 

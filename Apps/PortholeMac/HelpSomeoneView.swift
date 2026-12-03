@@ -191,7 +191,7 @@ struct HelpSomeoneView: View {
             VStack(spacing: 14) {
                 Image(systemName: "person.2.wave.2").font(.system(size: 44)).foregroundStyle(.tint)
                 Text("Help someone with their iPhone or iPad").font(.title3.weight(.semibold))
-                Text("They open Porthole, choose Get Help and send you a link. You see their screen; you can't touch it.")
+                Text("They open Open0, choose Get Help and send you a link. You see their screen; you can't touch it.")
                     .foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 if !model.message.isEmpty { Text(model.message).foregroundStyle(.secondary) }
                 TextField("Your name, shown on their iPhone", text: $name)

@@ -59,7 +59,7 @@ struct MenuPanel: View {
         HStack(spacing: 10) {
             AppGlyph()
             VStack(alignment: .leading, spacing: 2) {
-                Text("Porthole").font(.headline)
+                Text("Open0").font(.headline)
                 HStack(spacing: 6) {
                     StatusDot(color: statusColor, pulsing: model.snapshot?.session != nil)
                     Text(statusText).font(.caption).foregroundStyle(.secondary)
@@ -88,7 +88,7 @@ struct MenuPanel: View {
 
     private var permissionsCard: some View {
         Card {
-            Label("Porthole needs two permissions", systemImage: "lock.shield").font(.subheadline.weight(.semibold))
+            Label("Open0 needs two permissions", systemImage: "lock.shield").font(.subheadline.weight(.semibold))
             permissionRow(String(localized: "Screen Recording"), String(localized: "to show your screen"), ok: model.screenRecordingOK) { model.requestScreenRecording() }
             permissionRow(controlPermissionName, String(localized: "to control mouse and keyboard"), ok: model.accessibilityOK) { model.requestAccessibility() }
         }
@@ -241,7 +241,7 @@ struct MenuPanel: View {
             Button { openSettings(); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "gearshape") }
                 .help("Settings").accessibilityLabel("Settings")
             Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
-                .help("Quit Porthole").accessibilityLabel("Quit Porthole")
+                .help("Quit Open0").accessibilityLabel("Quit Open0")
         }
         .buttonStyle(.borderless)
         .controlSize(.regular)

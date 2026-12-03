@@ -36,7 +36,7 @@ public struct Backend: Sendable {
         }
         if let bearer { r.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization") }
         // The default value holds no personal data, but there is no reason to send OS build details.
-        r.setValue("Porthole", forHTTPHeaderField: "User-Agent")
+        r.setValue("Open0", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await Self.session.data(for: r)
         return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
     }

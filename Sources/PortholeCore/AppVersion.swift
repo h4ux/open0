@@ -43,7 +43,7 @@ public struct GitHubRelease: Decodable, Sendable {
     public static func newest(in releases: [GitHubRelease]) -> (version: AppVersion, download: URL)? {
         releases.compactMap { r -> (version: AppVersion, download: URL)? in
             guard !r.draft, let v = AppVersion(r.tag_name) else { return nil }
-            let expected = "https://github.com/\(repository)/releases/download/\(r.tag_name)/Porthole-\(v)-mac.zip"
+            let expected = "https://github.com/\(repository)/releases/download/\(r.tag_name)/Open0-\(v)-mac.zip"
             guard r.assets.contains(where: { $0.browser_download_url == expected }), let u = URL(string: expected) else { return nil }
             return (version: v, download: u)
         }.max { $0.version < $1.version }

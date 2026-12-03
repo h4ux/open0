@@ -1,0 +1,1 @@
+remote desktop,screen share,menu bar,tailnet,vpn,wireguard,control,private,remote access

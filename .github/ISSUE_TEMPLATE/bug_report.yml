@@ -14,7 +14,7 @@ body:
     validations: { required: true }
   - type: input
     id: versions
-    attributes: { label: Porthole, macOS and iOS versions }
+    attributes: { label: Open0, macOS and iOS versions }
   - type: dropdown
     id: transport
     attributes: { label: Transport, options: [Tailscale, Tailcat direct, Tailcat relay, Not sure] }

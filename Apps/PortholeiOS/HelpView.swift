@@ -198,7 +198,7 @@ struct HelpView: View {
         case .idle:
             Image(systemName: "person.2.wave.2").font(.system(size: 56)).foregroundStyle(.tint).padding(.top)
             Text("Show your screen to someone you trust").font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-            Text("They see your screen in Porthole on their Mac. They can look, but not touch. Nothing stays connected afterwards.")
+            Text("They see your screen in Open0 on their Mac. They can look, but not touch. Nothing stays connected afterwards.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Make a link") { model.getHelp() }.buttonStyle(.borderedProminent).controlSize(.large)
         case .starting:
@@ -209,7 +209,7 @@ struct HelpView: View {
             Button("Copy the link") {
                 UIPasteboard.general.setItems([["public.utf8-plain-text": invite.text]], options: [.expirationDate: until, .localOnly: true])
             }
-            Text("On their Mac: Porthole menu, then Help Someone.").font(.footnote).foregroundStyle(.secondary)
+            Text("On their Mac: Open0 menu, then Help Someone.").font(.footnote).foregroundStyle(.secondary)
             Text("Expires in \(until, style: .relative)").font(.footnote).foregroundStyle(.secondary)
         case .asking(let name, let code):
             Text("\(name) wants to see your screen").font(.title2).multilineTextAlignment(.center)

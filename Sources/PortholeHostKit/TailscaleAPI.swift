@@ -13,10 +13,10 @@ public enum TailscaleAPIError: Error, Equatable, LocalizedError {
         case .notAllowed: return "This key can't do that. It needs the Policy File permission, from an admin of this tailnet."
         case .changed: return "The policy changed on Tailscale in the meantime. Nothing was saved. Show the changes again."
         case .wrongNetwork: return "This key is for a different tailnet than the one this Mac is on. Nothing was changed."
-        case .managedElsewhere(let link): return "Your policy is managed somewhere else\(link.map { " (\($0))" } ?? ""), so Porthole won't change it here."
+        case .managedElsewhere(let link): return "Your policy is managed somewhere else\(link.map { " (\($0))" } ?? ""), so Open0 won't change it here."
         case .rejected(let why): return "Tailscale refused: \(why)"
         case .unsure: return "Tailscale didn't answer, so the change may or may not have been saved. Check Access Controls before trying again."
-        case .noVersion: return "Tailscale didn't say which version of the policy this is, so Porthole can't change it safely."
+        case .noVersion: return "Tailscale didn't say which version of the policy this is, so Open0 can't change it safely."
         }
     }
 }

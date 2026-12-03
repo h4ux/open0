@@ -103,7 +103,7 @@ struct SecretVault {
         let data = try JSONEncoder().encode(secrets)
         var status = SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary)
         if status == errSecItemNotFound {
-            let add = query.merging([kSecValueData: data, kSecAttrLabel: "Porthole host keys",
+            let add = query.merging([kSecValueData: data, kSecAttrLabel: "Open0 host keys",
                                      kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]) { $1 }
             status = SecItemAdd(add as CFDictionary, nil)
         }

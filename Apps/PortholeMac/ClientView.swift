@@ -43,7 +43,7 @@ struct MacsView: View {
                 VStack(spacing: 12) {
                     AppGlyph(size: 72)
                     Text("Control your other Macs").font(.title3.weight(.semibold))
-                    Text("Install Porthole on the other Mac, then add it here.").foregroundStyle(.secondary)
+                    Text("Install Open0 on the other Mac, then add it here.").foregroundStyle(.secondary)
                     Button("Add a Mac…") { adding = true }.buttonStyle(.borderedProminent).controlSize(.large)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -147,11 +147,11 @@ struct AddMacSheet: View {
                         }
                     }
                     if !finder.searching, finder.found.isEmpty {
-                        Text("No other Macs with Porthole found.").font(.caption).foregroundStyle(.secondary)
+                        Text("No other Macs with Open0 found.").font(.caption).foregroundStyle(.secondary)
                     }
                 }
             }
-            TextField("Name, Tailscale IP or Porthole link", text: $text)
+            TextField("Name, Tailscale IP or Open0 link", text: $text)
                 .textFieldStyle(.roundedBorder).onSubmit(add)
             Text("On your tailnet: type the other Mac's name. Otherwise, choose Add a Device on that Mac, then Copy Link, and paste it here.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -176,7 +176,7 @@ struct AddMacSheet: View {
         let entry = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !busy, !entry.isEmpty else { return }
         let invite = PairingInvite(string: entry)
-        if invite == nil, entry.contains("://") { status = String(localized: "That isn't a Porthole link."); return }
+        if invite == nil, entry.contains("://") { status = String(localized: "That isn't an Open0 link."); return }
         busy = true
         status = String(localized: "Connecting…")
         Task {

@@ -38,7 +38,7 @@ struct TerminalSessionView: View {
                     .disabled(model.state != .connected)
                 overlay
                 if model.terminalQuiet {
-                    Text("Nothing yet? The Mac may be asking for permission. Answer on the Mac, or open its Screen from here. Full Disk Access in Porthole's Terminal settings on the Mac avoids these questions.")
+                    Text("Nothing yet? The Mac may be asking for permission. Answer on the Mac, or open its Screen from here. Full Disk Access in Open0's Terminal settings on the Mac avoids these questions.")
                         .font(.footnote).padding(12).frame(maxWidth: 420)
                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .padding().frame(maxHeight: .infinity, alignment: .top).allowsHitTesting(false)

@@ -11,4 +11,4 @@ default_view = "icon-view"
 show_toolbar = show_sidebar = show_status_bar = show_pathbar = show_tab_view = False
 icon_size = 128
 text_size = 14
-icon_locations = {"Porthole.app": (160, 205), "Applications": (500, 205)}
+icon_locations = {"Open0.app": (160, 205), "Applications": (500, 205)}

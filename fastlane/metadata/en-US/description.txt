@@ -1,4 +1,4 @@
-Porthole shows your Mac's screen on your iPhone or iPad and lets you control it.
+Open0 shows your Mac's screen on your iPhone or iPad and lets you control it, or open a terminal on it. Nothing on your Mac is opened to the internet.
 
 CONNECT YOUR WAY
 • Using Tailscale? Type your Mac's name. Your tailnet's access rules decide who can connect.
@@ -6,14 +6,25 @@ CONNECT YOUR WAY
 
 MADE FOR TOUCH
 • Trackpad mode for small screens, touch mode for large ones
-• Scroll, right-click and drag with familiar gestures
-• Hardware keyboards, plus Mac modifier keys on screen
+• Scroll, right-click and drag with familiar gestures, or use Apple Pencil, a mouse and a keyboard
+• Copy and paste, send files both ways, hear the Mac's sound, and switch displays
 • Adapts as you fold, rotate or resize
 
+A TERMINAL TOO
+• Open a shell on your Mac when you allow it, device by device
+• Needs the free Open0 for Mac download from open0.dev on that Mac
+
+GET HELP FOR FREE
+• Show your screen to someone helping you. They can look, but not touch.
+
 PRIVATE
-• No Porthole account, ads or cross-app tracking
+• No Open0 account, ads or cross-app tracking
 • Encrypted connections between your device and your Mac
 • Paired devices you stop using are removed automatically, after 30 days by default
 • Your Mac shows when someone is connected and can disconnect them
 
-Requires the free Porthole app on a Mac with macOS 14 or later. The Mac app and protocol are open source. Porthole is not affiliated with Apple or Tailscale.
+Get Help is free. Connecting to your Macs needs Open0 Premium: yearly with a free week to try, or once for life.
+
+Requires the free Open0 app on a Mac with macOS 14 or later. The Mac app and protocol are open source. Open0 is not affiliated with Apple or Tailscale.
+
+Questions: support@open0.dev

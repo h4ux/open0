@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Starts PortholeWatcher, which opens Porthole again unless it was quit. Quitting marks the
+// Starts Open0Watcher, which opens Open0 again unless it was quit. Quitting marks the
 // pipe; nothing else does. Signal handlers would miss crashes in the Go code inside Tailcat.
 
 import AppKit
@@ -55,7 +55,7 @@ enum CrashGuard {
     private static func arm() {
         // Something that crashes at once would only crash again.
         guard watcher == nil, recentCrashes().count < 3,
-              let helper = Bundle.main.url(forAuxiliaryExecutable: "PortholeWatcher") else { return }
+              let helper = Bundle.main.url(forAuxiliaryExecutable: "Open0Watcher") else { return }
         var ends: [Int32] = [-1, -1]
         guard pipe(&ends) == 0 else { return }
         for fd in ends { _ = fcntl(fd, F_SETFD, FD_CLOEXEC) }       // no other child may hold the pipe open

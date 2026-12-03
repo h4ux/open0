@@ -124,7 +124,7 @@ final class AppLock: ObservableObject {
         if policy.needsUnlock(since: lastInUse, now: LockPolicy.now()) { locked = true }
     }
 
-    func unlockApp() async { _ = await authenticate("open Porthole") }
+    func unlockApp() async { _ = await authenticate("open Open0") }
 
     /// Forget the last unlock, whatever the time setting.
     func lockNow() {
@@ -138,7 +138,7 @@ final class AppLock: ObservableObject {
 
     func change(_ edit: @escaping (inout LockPolicy) -> Void) {
         Task {
-            guard await authenticate(String(localized: "change Porthole's lock")) else { return }
+            guard await authenticate(String(localized: "change Open0's lock")) else { return }
             var p = policy
             edit(&p)
             policy = p

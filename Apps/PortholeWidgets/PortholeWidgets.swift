@@ -68,12 +68,12 @@ struct MacsWidgetView: View {
                 HStack(spacing: 8) {
                     Image(systemName: entry.first?.icon ?? "desktopcomputer").font(.title3)
                     VStack(alignment: .leading) {
-                        Text(entry.first?.name ?? "Porthole").font(.headline).lineLimit(1)
+                        Text(entry.first?.name ?? "Open0").font(.headline).lineLimit(1)
                         Text("Open screen").font(.caption)
                     }
                     Spacer(minLength: 0)
                 }
-            case .accessoryInline: Label(entry.first?.name ?? "Porthole", systemImage: entry.first?.icon ?? "desktopcomputer")
+            case .accessoryInline: Label(entry.first?.name ?? "Open0", systemImage: entry.first?.icon ?? "desktopcomputer")
             default: small
             }
         }
@@ -81,7 +81,7 @@ struct MacsWidgetView: View {
         .widgetURL(entry.first.map { OpenLink(mac: $0.id, terminal: false).url })
     }
 
-    private var label: Text { entry.first.map { Text("Open \($0.name)") } ?? Text("Open Porthole") }
+    private var label: Text { entry.first.map { Text("Open \($0.name)") } ?? Text("Open Open0") }
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -91,7 +91,7 @@ struct MacsWidgetView: View {
                 Text(m.name).font(.headline).lineLimit(2).minimumScaleFactor(0.8)
                 Text("Tap to open").font(.caption).foregroundStyle(.secondary)
             } else {
-                Text("Open Porthole").font(.headline)
+                Text("Open Open0").font(.headline)
                 Text("Add a Mac to see it here").font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -139,11 +139,11 @@ struct OpenMacControl: ControlWidget {
         AppIntentControlConfiguration(kind: "openmac", intent: OpenMacControlConfig.self) { config in
             let mac = config.mac.flatMap { c in MacList.read().first { $0.id == c.id } } ?? MacList.recent.first
             ControlWidgetButton(action: OpenFromControl(mac)) {
-                Label { mac.map { Text($0.name) } ?? Text("Porthole") } icon: { Image(systemName: mac?.icon ?? "desktopcomputer") }
+                Label { mac.map { Text($0.name) } ?? Text("Open0") } icon: { Image(systemName: mac?.icon ?? "desktopcomputer") }
             }
         }
         .displayName("Open Mac")
-        .description("Opens a Mac's screen in Porthole.")
+        .description("Opens a Mac's screen in Open0.")
     }
 }
 

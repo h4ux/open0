@@ -16,7 +16,7 @@ final class Updater: ObservableObject {
             switch self {
             case .appStore: return "App Store"
             case .testFlight: return "TestFlight"
-            case .direct: return String(localized: "Porthole download (GitHub)")
+            case .direct: return String(localized: "Open0 download (GitHub)")
             case .built: return String(localized: "Built from source")
             }
         }
@@ -109,7 +109,7 @@ final class Updater: ObservableObject {
 
     private static let session: URLSession = {
         let c = URLSessionConfiguration.ephemeral
-        c.httpAdditionalHeaders = ["User-Agent": "Porthole"]
+        c.httpAdditionalHeaders = ["User-Agent": "Open0"]
         return URLSession(configuration: c)
     }()
 
@@ -137,7 +137,7 @@ final class Updater: ObservableObject {
             let current = Bundle.main.bundleURL
             guard !current.path.contains("/AppTranslocation/"),
                   FileManager.default.isWritableFile(atPath: current.deletingLastPathComponent().path) else {
-                throw Problem(String(localized: "Move Porthole to the Applications folder first."))
+                throw Problem(String(localized: "Move Open0 to the Applications folder first."))
             }
             let (file, response) = try await Self.session.download(from: download)
             defer { try? FileManager.default.removeItem(at: file) }
@@ -151,19 +151,25 @@ final class Updater: ObservableObject {
                 unzip.arguments = ["-x", "-k", file.path, folder.path]
                 try unzip.run()
                 unzip.waitUntilExit()
-                let app = folder.appendingPathComponent("Porthole.app")
+                let app = folder.appendingPathComponent("Open0.app")
                 guard unzip.terminationStatus == 0 else { throw Problem(String(localized: "The download is damaged.")) }
                 try Self.verify(app, version: version)
                 return app
             }.value
             if automatic, busy() { state = .available(version); return }     // someone connected meanwhile
-            _ = try FileManager.default.replaceItemAt(current, withItemAt: new)
+            var installed = try FileManager.default.replaceItemAt(current, withItemAt: new) ?? current
+            // Copies from before the rename live at Porthole.app: move them to Open0.app when free.
+            let renamed = installed.deletingLastPathComponent().appendingPathComponent("Open0.app")
+            if installed.lastPathComponent != renamed.lastPathComponent, !FileManager.default.fileExists(atPath: renamed.path),
+               (try? FileManager.default.moveItem(at: installed, to: renamed)) != nil {
+                installed = renamed
+            }
             state = .working(String(localized: "Restarting…"))
             // Opens the new version once this one is gone.
             let wait = Process()
             wait.executableURL = URL(fileURLWithPath: "/bin/sh")
             wait.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open \"$2\"", "sh",
-                              String(ProcessInfo.processInfo.processIdentifier), current.path]
+                              String(ProcessInfo.processInfo.processIdentifier), installed.path]
             try wait.run()
             NSApp.terminate(nil)
         } catch let p as Problem {
@@ -183,7 +189,7 @@ final class Updater: ObservableObject {
         let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSCheckNestedCode | kSecCSStrictValidate)
         guard SecStaticCodeCheckValidity(code, flags, mine) == errSecSuccess,
               SecStaticCodeCheckValidity(code, flags, notarized) == errSecSuccess else {
-            throw Problem(String(localized: "The update isn't signed by Porthole's developer, so it wasn't installed."))
+            throw Problem(String(localized: "The update isn't signed by Open0's developer, so it wasn't installed."))
         }
         let info = Bundle(url: app)?.infoDictionary
         guard info?["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier,

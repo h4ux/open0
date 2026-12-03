@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# make-dmg.sh <Porthole.app> <out.dmg>: a disk image with the app, an arrow and Applications.
+# make-dmg.sh <Open0.app> <out.dmg>: a disk image with the app, an arrow and Applications.
 # Needs dmgbuild (pip install dmgbuild==2.0.0); set DMGBUILD to its path if it isn't on PATH.
 set -euo pipefail
 app=$1 out=$2
@@ -10,4 +10,4 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 swift "$here/background.swift" "$tmp/background.tiff"
 rm -f "$out"
-"${DMGBUILD:-dmgbuild}" -s "$here/settings.py" -D app="$app" -D background="$tmp/background.tiff" Porthole "$out" >/dev/null
+"${DMGBUILD:-dmgbuild}" -s "$here/settings.py" -D app="$app" -D background="$tmp/background.tiff" Open0 "$out" >/dev/null

@@ -13,10 +13,10 @@ public enum PolicyError: Error, Equatable, LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .unreadable: return "Porthole can't read this policy file, so it won't change it."
-        case .noRules: return "This policy has no access rules, which can mean everything is allowed. Adding a first rule could cut off your other connections, so Porthole won't. Your devices may already be able to connect."
-        case .repeatedKey(let k): return "The policy has \u{201C}\(k)\u{201D} more than once, so Porthole won't change it."
-        case .unexpected(let k): return "\u{201C}\(k)\u{201D} in the policy isn't what Porthole expects, so it won't change it."
+        case .unreadable: return "Open0 can't read this policy file, so it won't change it."
+        case .noRules: return "This policy has no access rules, which can mean everything is allowed. Adding a first rule could cut off your other connections, so Open0 won't. Your devices may already be able to connect."
+        case .repeatedKey(let k): return "The policy has \u{201C}\(k)\u{201D} more than once, so Open0 won't change it."
+        case .unexpected(let k): return "\u{201C}\(k)\u{201D} in the policy isn't what Open0 expects, so it won't change it."
         }
     }
 }

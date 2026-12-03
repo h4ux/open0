@@ -290,10 +290,10 @@ final class HostsModel: ObservableObject {
                 throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), with another address. To use the new one, forget that Mac first."))
             }
             if host.deviceSecret != nil, let a = old.tailcatAddress, a != host.routes.tailcatAddress {
-                throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), with another address. If you reset Porthole on it, forget that Mac first."))
+                throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), with another address. If you reset Open0 on it, forget that Mac first."))
             }
             if let a = merged.hostKey, let b = host.hostKey, a != b {
-                throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), and this Mac couldn't prove it's the same one. If you reset Porthole on it, forget that Mac first."))
+                throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), and this Mac couldn't prove it's the same one. If you reset Open0 on it, forget that Mac first."))
             }
             if merged.hostKey == nil { merged.hostKey = host.hostKey }
             if merged.macName != nil { merged.macName = host.name } else { merged.name = host.name }
@@ -370,9 +370,9 @@ enum ConnectorError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notThisMac:
-            return String(localized: "This isn't the Mac you added: it couldn't prove it's the same Porthole. If Porthole was reinstalled or reset on that Mac, remove it here and add it again.")
+            return String(localized: "This isn't the Mac you added: it couldn't prove it's the same Open0. If Open0 was reinstalled or reset on that Mac, remove it here and add it again.")
         case .noRoute(let why), .noTerminal(let why): return why
-        case .notPaired: return String(localized: "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Porthole menu.")
+        case .notPaired: return String(localized: "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Open0 menu.")
         }
     }
 }
@@ -414,7 +414,7 @@ enum Connector {
                 guard let remote = stream.connection.currentPath?.remoteEndpoint,
                       TailscaleInterface.tailnetIP(remote) != nil else {
                     await stream.close()
-                    throw ConnectorError.noRoute(String(localized: "\(host) isn't on your tailnet, so Porthole didn't connect."))
+                    throw ConnectorError.noRoute(String(localized: "\(host) isn't on your tailnet, so Open0 didn't connect."))
                 }
                 return (stream, nil, "Tailscale")
             } catch {
@@ -528,7 +528,7 @@ enum Connector {
                 throw ConnectorError.notThisMac
             }
             if kind == .terminal, !probeOnly, ok.kind != .terminal {
-                throw ConnectorError.noRoute(String(localized: "Update Porthole on the Mac to use the terminal."))
+                throw ConnectorError.noRoute(String(localized: "Update Open0 on the Mac to use the terminal."))
             }
             return OpenedSession(channel: channel, tailcatClient: client, route: route, authOK: ok, hostKey: proven)
         } catch {

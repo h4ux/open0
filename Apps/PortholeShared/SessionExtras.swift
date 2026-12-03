@@ -83,7 +83,7 @@ final class SessionExtras: ObservableObject {
         #if os(macOS)
         t.prepare = { url in
             var u = url, v = URLResourceValues()
-            v.quarantineProperties = [kLSQuarantineTypeKey as String: kLSQuarantineTypeOtherDownload as String, kLSQuarantineAgentNameKey as String: "Porthole"]
+            v.quarantineProperties = [kLSQuarantineTypeKey as String: kLSQuarantineTypeOtherDownload as String, kLSQuarantineAgentNameKey as String: "Open0"]
             try? u.setResourceValues(v)
         }
         #endif

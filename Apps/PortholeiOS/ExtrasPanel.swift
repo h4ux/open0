@@ -187,7 +187,7 @@ struct ReceivedSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Text("Save what you want to keep. Porthole deletes its copies the next time it opens.")
+                Text("Save what you want to keep. Open0 deletes its copies the next time it opens.")
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center).padding()
             }
         }

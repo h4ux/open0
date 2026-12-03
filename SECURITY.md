@@ -1,25 +1,27 @@
 # Security
 
-Porthole gives a remote device control of your Mac, so security is a core feature.
+Open0 gives a remote device control of your Mac, so security is a core feature.
 
 ## Reporting a vulnerability
 
 Please report privately through a GitHub Security Advisory on this repository
 (Security tab › Report a vulnerability). Do not open public issues for
 vulnerabilities, and leave real hostnames, addresses, keys and QR codes out of the report.
-Only the latest code on `main` is supported while Porthole is pre-alpha.
+If you can't use GitHub, email support@open0.dev. Email is not encrypted, so ask for a
+private channel first and leave exploit details out of that first message.
+Only the latest code on `main` is supported while Open0 is pre-alpha.
 
 ## Keeping this repository clean
 
 A commit hook and CI run `scripts/check-leaks.sh`, which looks for keys, pairing links,
 tailnet names, private and tailnet addresses, emails and home paths. It is a safety
 net, not a guarantee. If something leaks, rotate it first: removing a commit does not
-recall copies. For Porthole itself, remove the affected devices and, if `host.json`
-leaked, quit Porthole, delete that file, and pair again.
+recall copies. For Open0 itself, remove the affected devices and, if `host.json`
+leaked, quit Open0, delete that file, and pair again.
 
 ## Access model
 
-**Tailscale.** The tailnet ACL is the gate. Porthole binds only to the Mac's
+**Tailscale.** The tailnet ACL is the gate. Open0 binds only to the Mac's
 tailnet IP and drops any peer outside Tailscale's address ranges, and any program on
 the Mac itself, which no ACL covers. The direct download identifies every connection with
 `tailscale whois` and refuses peers Tailscale doesn't know. The App Store version is sandboxed and
@@ -27,7 +29,7 @@ can't ask, so it shows the name a device gives itself, marked unverified. The us
 in a notification, and in the log. *Also require my own Tailscale user* adds a
 user check on top of the ACL for shared tailnets. Settings › Access › Tailscale › Advanced
 can add a rule to the policy with a key you paste. It goes only to api.tailscale.com, redirects are refused, and
-it is never stored. Porthole only adds entries, shows them first, and saves only if the policy is still the one it
+it is never stored. Open0 only adds entries, shows them first, and saves only if the policy is still the one it
 read. It won't change a policy that has no rules, is managed elsewhere, or belongs to another tailnet. Tailscale devices need no
 secret, so there is nothing to steal from the phone. Each Mac has a signing key in its Keychain; a device pins it when it
 adds the Mac and then refuses to go on, before sending any input or password, when whatever answers at that address can't
@@ -44,7 +46,7 @@ sign a fresh challenge with it.
 | Revocation | Deletes the secret, then restarts the Tailcat listener without that key (same identity and region, so other devices are unaffected). Takes effect immediately. |
 
 **iCloud sync (off by default).** One iCloud Keychain item per Mac, end-to-end encrypted by Apple, readable only by
-Porthole apps from the same developer. It holds an ID, names, the Tailscale address and port, and whether pairing is offered.
+Open0 apps from the same developer. It holds an ID, names, the Tailscale address and port, and whether pairing is offered.
 It never holds a device key, pairing secret or Tailcat address, so each device still needs its own access and removing one
 works as before. An address you added on a device never changes through sync. Someone who can add a device to your
 iCloud Keychain can read and change the list, but a changed address must still be on your tailnet.
@@ -55,7 +57,7 @@ device and the Mac share. The password is sealed (AES-256-GCM, key from HKDF-SHA
 Mac's ID, fixed length), so something else answering at the Mac's address can't read it. Exception: the key itself travels at the first connection
 after saving, protected like the rest of that session. The Mac types the password only while its lock screen is showing, checked before every key, at most
 once per session, and never stores or logs it. After a failure the device doesn't try again by itself. Removing a paired device, or
-Remove All in the Mac's Settings › Access, makes saved passwords useless. It can't log in before Porthole runs (after a restart, or FileVault).
+Remove All in the Mac's Settings › Access, makes saved passwords useless. It can't log in before Open0 runs (after a restart, or FileVault).
 A person who controls the Mac's own account, or passes biometrics on the device, can of course get in. macOS could in theory end its
 lock screen between the check and one key.
 
@@ -63,7 +65,7 @@ lock screen between the check and one key.
 Mac's Settings › Access. The Mac's clipboard is read only when the person asks, never in the background, and
 not if it is marked concealed or transient, as password managers do. The client refuses clipboard contents and files it didn't ask for.
 File names are reduced to a visible name inside Downloads, existing files are never replaced, received files are quarantined on the Mac, and sizes and unacknowledged data are
-limited. A display resized for a session gets its size back when the session ends or Porthole quits. A person who controls the screen could already
+limited. A display resized for a session gets its size back when the session ends or Open0 quits. A person who controls the screen could already
 do all this by hand; the switches limit the shortcuts, not that person.
 
 **Siri, Spotlight, widgets and links.** They know only an ID, a name, whether there is a terminal, and the time of last use. They only ask the app to open a Mac:
@@ -107,11 +109,11 @@ paired device, and one for tailnet devices. Over the tailnet, whoever your ACL l
 that switch is on; limit it with the ACL or "Also require my own Tailscale user".
 
 - Screen and terminal are never open in the same session, and one session runs at a time.
-- The shell inherits none of Porthole's files, sockets or environment.
+- The shell inherits none of Open0's files, sockets or environment.
 - It survives a dropped connection so the same device can return. It ends on removal, when its switch
-  is turned off, when Porthole quits, or after a day unattended. A tailnet device Porthole can't
+  is turned off, when Open0 quits, or after a day unattended. A tailnet device Open0 can't
   identify gets a shell that ends with the connection.
-- macOS privacy prompts for things the shell touches name Porthole, and permissions given to Porthole
+- macOS privacy prompts for things the shell touches name Open0, and permissions given to Open0
   apply to it.
 - The other end can't read or write the phone's clipboard or open links by itself.
 - The App Store version is sandboxed and can't host a terminal.
@@ -128,5 +130,5 @@ Mac someone with your password, or control of your account, can get past it.
 
 The direct download installs an update only if it is signed by the same developer as the running copy, notarized
 by Apple, the same app, and newer. A copy built from source never replaces itself. Automatic updates are off until
-turned on, and wait until nobody is connected. A small helper opens Porthole again after a crash; it does
-nothing else and leaves when Porthole quits.
+turned on, and wait until nobody is connected. A small helper opens Open0 again after a crash; it does
+nothing else and leaves when Open0 quits.

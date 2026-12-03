@@ -92,7 +92,7 @@ final class Premium: ObservableObject {
             switch try await product.purchase() {
             case .success(.verified(let t)): await t.finish()
             case .success(.unverified): self.message = String(localized: "Apple couldn't verify this purchase. You can try Restore Purchases.")
-            case .pending: self.message = String(localized: "Waiting for approval. Porthole unlocks once it's approved.")
+            case .pending: self.message = String(localized: "Waiting for approval. Open0 unlocks once it's approved.")
             case .userCancelled: break
             @unknown default: break
             }
@@ -149,7 +149,7 @@ struct PaywallView: View {
                 .frame(maxWidth: .infinity)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Porthole Premium")
+            .navigationTitle("Open0 Premium")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }

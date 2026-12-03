@@ -1,1 +1,1 @@
-remote desktop,screen share,tailnet,trackpad,keyboard,vpn,wireguard,control,computer,private
+remote desktop,screen share,mac,terminal,ssh,tailnet,trackpad,vpn,wireguard,control,private

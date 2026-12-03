@@ -49,7 +49,7 @@ private final class DemoDesktop: @unchecked Sendable {
     private var display: UInt32 = 1
     private var fitted = false
     private var wallpaper = 0
-    private var note = String(localized: "Welcome to Porthole.\nThis Mac lives on your device, so nothing you do here goes anywhere.\n\nClick here and type.")
+    private var note = String(localized: "Welcome to Open0.\nThis Mac lives on your device, so nothing you do here goes anywhere.\n\nClick here and type.")
     private var clipboard = String(localized: "Copied from the demo Mac")
     private var modifiers: Set<UInt16> = []
     private var menu: CGPoint?
@@ -415,7 +415,7 @@ private final class DemoDesktop: @unchecked Sendable {
             }
         default:
             text(playing ? "❚❚" : "▶", CGRect(x: body.minX, y: body.minY + 6, width: 60, height: 50), 34, .systemPink)
-            text(String(localized: "Porthole Waltz"), CGRect(x: body.minX + 70, y: body.minY + 2, width: body.width - 70, height: 26), 19, .black, weight: .semibold)
+            text(String(localized: "Open0 Waltz"), CGRect(x: body.minX + 70, y: body.minY + 2, width: body.width - 70, height: 26), 19, .black, weight: .semibold)
             text(audioOn ? String(localized: "Playing on your device") : String(localized: "Turn on sound in the … menu to hear it"),
                  CGRect(x: body.minX + 70, y: body.minY + 32, width: body.width - 70, height: 50), 15, .gray)
         }

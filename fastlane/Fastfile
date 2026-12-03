@@ -9,6 +9,7 @@
 #   fastlane ios beta_mac     The same, and upload it to TestFlight
 #   fastlane ios direct       Build, sign (Developer ID) and notarize the direct Mac download. Publishes nothing.
 #   fastlane ios beta       Build, sign and upload to TestFlight (never submits for review)
+require "tmpdir"
 default_platform(:ios)
 BUNDLE_ID = "app.porthole.ios"
 WIDGETS_BUNDLE_ID = "app.porthole.ios.widgets"
@@ -28,7 +29,7 @@ platform :ios do
 
   # Never ship a binary that contains the builder's home path.
   def refuse_home_paths(archive)
-    app = File.expand_path("#{archive}/Products/Applications/Porthole.app")
+    app = File.expand_path("#{archive}/Products/Applications/Open0.app")
     UI.user_error!("No app in the archive") unless File.directory?(app)
     leaky = Dir.glob("#{app}/**/*").select { |f| File.file?(f) && File.binread(f).include?(Dir.home) }
     UI.user_error!("Home path found in: #{leaky.map { |f| File.basename(f) }.join(', ')}") unless leaky.empty?
@@ -41,7 +42,7 @@ platform :ios do
     if Spaceship::ConnectAPI::BundleId.find(BUNDLE_ID)
       UI.success("Bundle ID already registered")
     else
-      Spaceship::ConnectAPI::BundleId.create(name: "Porthole", platform: "IOS", identifier: BUNDLE_ID)
+      Spaceship::ConnectAPI::BundleId.create(name: "Open0", platform: "IOS", identifier: BUNDLE_ID)
       UI.success("Bundle ID registered")
     end
   end
@@ -54,7 +55,7 @@ platform :ios do
     if Spaceship::ConnectAPI::BundleId.find(id)
       UI.success("Mac bundle ID already registered")
     else
-      Spaceship::ConnectAPI::BundleId.create(name: "Porthole for Mac", platform: "MAC_OS", identifier: id)
+      Spaceship::ConnectAPI::BundleId.create(name: "Open0 for Mac", platform: "MAC_OS", identifier: id)
       UI.success("Mac bundle ID registered")
     end
   end
@@ -84,7 +85,7 @@ platform :ios do
   desc "Upload to TestFlight"
   lane :beta do
     archive
-    plist = "../.build/ios/Porthole.xcarchive/Products/Applications/Porthole.app/Info.plist"
+    plist = "../.build/ios/Porthole.xcarchive/Products/Applications/Open0.app/Info.plist"
     UI.user_error!("PORTHOLE_PREMIUM isn't YES: this build would give Premium away") unless sh("plutil", "-extract", "PortholePremium", "raw", plist, log: false).strip == "YES"
     upload_to_testflight(api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY], app_identifier: BUNDLE_ID,
                          skip_waiting_for_build_processing: true)
@@ -136,15 +137,23 @@ platform :ios do
     # Developer ID: a certificate on this Mac, or cloud signing with the account signed in to Xcode.
     sh("xcodebuild", "-exportArchive", "-archivePath", "#{out}/Porthole.xcarchive", "-exportPath", out,
        "-exportOptionsPlist", "#{out}/export.plist", "-allowProvisioningUpdates", log: false)
-    app, zip = "#{out}/Porthole.app", "#{out}/Porthole.zip"
+    app, zip = "#{out}/Open0.app", "#{out}/Open0.zip"
     sh("ditto", "-c", "-k", "--keepParent", app, zip)
     sh("xcrun", "notarytool", "submit", zip, "--wait", "--key", p8, "--key-id", key[:key_id], "--issuer", key[:issuer_id], log: false)
     sh("xcrun", "stapler", "staple", app)
     FileUtils.rm(zip)
     sh("ditto", "-c", "-k", "--keepParent", app, zip)
     sh("spctl", "--assess", "--type", "execute", "--verbose", app)
+    version = sh("plutil", "-extract", "CFBundleShortVersionString", "raw", "#{app}/Contents/Info.plist", log: false).strip
+    # Release assets: Open0-<v>-mac.zip for the updater, and Porthole-<v>-mac.zip with the same app named
+    # Porthole.app, which is what 0.3.x copies look for to update themselves. They rename it to Open0.app next time.
+    FileUtils.mv(zip, "#{out}/Open0-#{version}-mac.zip")
+    Dir.mktmpdir do |dir|
+      sh("ditto", app, "#{dir}/Porthole.app")
+      sh("ditto", "-c", "-k", "--keepParent", "#{dir}/Porthole.app", "#{out}/Porthole-#{version}-mac.zip")
+    end
     # The disk image. After uploading it to a release, put its version and checksum in site/install.sh.
-    dmg = "#{out}/Porthole-#{sh("plutil", "-extract", "CFBundleShortVersionString", "raw", "#{app}/Contents/Info.plist", log: false).strip}.dmg"
+    dmg = "#{out}/Open0-#{version}.dmg"
     sh("../scripts/make-dmg.sh", app, dmg)
     sh("xcrun", "notarytool", "submit", dmg, "--wait", "--key", p8, "--key-id", key[:key_id], "--issuer", key[:issuer_id], log: false)
     sh("xcrun", "stapler", "staple", dmg)

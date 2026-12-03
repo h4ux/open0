@@ -215,42 +215,42 @@
         }
       }
     },
-    "%@ isn't on your tailnet, so Porthole didn't connect.": {
+    "%@ isn't on your tailnet, so Open0 didn't connect.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ist nicht in deinem Tailnet, daher hat Porthole keine Verbindung hergestellt."
+            "value": "%@ ist nicht in deinem Tailnet, daher hat Open0 keine Verbindung hergestellt."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ no está en tu tailnet, por lo que Porthole no se ha conectado."
+            "value": "%@ no está en tu tailnet, por lo que Open0 no se ha conectado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ n'est pas sur votre tailnet, Porthole ne s'est donc pas connecté."
+            "value": "%@ n'est pas sur votre tailnet, Open0 ne s'est donc pas connecté."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ non è nella tua tailnet, quindi Porthole non si è connesso."
+            "value": "%@ non è nella tua tailnet, quindi Open0 non si è connesso."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@はあなたのtailnet上にないため、Portholeは接続しませんでした。"
+            "value": "%@はあなたのtailnet上にないため、Open0は接続しませんでした。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ não está na sua tailnet, então o Porthole não conectou."
+            "value": "%@ não está na sua tailnet, então o Open0 não conectou."
           }
         }
       }
@@ -1289,42 +1289,42 @@
         }
       }
     },
-    "A Mac you haven't used for a while will remove this device soon. Open Porthole and connect to keep access.": {
+    "A Mac you haven't used for a while will remove this device soon. Open Open0 and connect to keep access.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Mac, den du länger nicht verwendet hast, wird dieses Gerät bald entfernen. Öffne Porthole und stelle eine Verbindung her, um den Zugriff zu behalten."
+            "value": "Ein Mac, den du länger nicht verwendet hast, wird dieses Gerät bald entfernen. Öffne Open0 und stelle eine Verbindung her, um den Zugriff zu behalten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un Mac que no has usado en un tiempo eliminará este dispositivo pronto. Abre Porthole y conéctate para mantener el acceso."
+            "value": "Un Mac que no has usado en un tiempo eliminará este dispositivo pronto. Abre Open0 y conéctate para mantener el acceso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un Mac que vous n'avez pas utilisé depuis un certain temps supprimera bientôt cet appareil. Ouvrez Porthole et connectez-vous pour conserver l'accès."
+            "value": "Un Mac que vous n'avez pas utilisé depuis un certain temps supprimera bientôt cet appareil. Ouvrez Open0 et connectez-vous pour conserver l'accès."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un Mac che non usi da un po' rimuoverà presto questo dispositivo. Apri Porthole e connettiti per mantenere l'accesso."
+            "value": "Un Mac che non usi da un po' rimuoverà presto questo dispositivo. Apri Open0 e connettiti per mantenere l'accesso."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "しばらく使用していないMacは、まもなくこのデバイスを削除します。アクセスを維持するには、Portholeを開いて接続してください。"
+            "value": "しばらく使用していないMacは、まもなくこのデバイスを削除します。アクセスを維持するには、Open0を開いて接続してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um Mac que você não usa há algum tempo removerá este dispositivo em breve. Abra o Porthole e conecte-se para manter o acesso."
+            "value": "Um Mac que você não usa há algum tempo removerá este dispositivo em breve. Abra o Open0 e conecte-se para manter o acesso."
           }
         }
       }
@@ -2009,42 +2009,42 @@
         }
       }
     },
-    "Add the Your Macs widget or the Control Center button, or ask Siri to open a Mac in Porthole.": {
+    "Add the Your Macs widget or the Control Center button, or ask Siri to open a Mac in Open0.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge das Widget „Deine Macs“ oder die Kontrollzentrum-Taste hinzu, oder bitte Siri, einen Mac in Porthole zu öffnen."
+            "value": "Füge das Widget „Deine Macs“ oder die Kontrollzentrum-Taste hinzu, oder bitte Siri, einen Mac in Open0 zu öffnen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añade el widget Tus Mac o el botón del Centro de control, o pídele a Siri que abra un Mac en Porthole."
+            "value": "Añade el widget Tus Mac o el botón del Centro de control, o pídele a Siri que abra un Mac en Open0."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez le widget Vos Mac ou le bouton du Centre de contrôle, ou demandez à Siri d'ouvrir un Mac dans Porthole."
+            "value": "Ajoutez le widget Vos Mac ou le bouton du Centre de contrôle, ou demandez à Siri d'ouvrir un Mac dans Open0."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi il widget I tuoi Mac o il pulsante nel Centro di Controllo, oppure chiedi a Siri di aprire un Mac in Porthole."
+            "value": "Aggiungi il widget I tuoi Mac o il pulsante nel Centro di Controllo, oppure chiedi a Siri di aprire un Mac in Open0."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「あなたのMac」ウィジェットやコントロールセンターのボタンを追加するか、Siriに頼んでPortholeでMacを開いてください。"
+            "value": "「あなたのMac」ウィジェットやコントロールセンターのボタンを追加するか、Siriに頼んでOpen0でMacを開いてください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicione o widget Seus Macs ou o botão da Central de Controle, ou peça à Siri para abrir um Mac no Porthole."
+            "value": "Adicione o widget Seus Macs ou o botão da Central de Controle, ou peça à Siri para abrir um Mac no Open0."
           }
         }
       }
@@ -2415,42 +2415,42 @@
         }
       }
     },
-    "Allow notifications for Porthole in Settings first.": {
+    "Allow notifications for Open0 in Settings first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erlaube zuerst Mitteilungen für Porthole in den Einstellungen."
+            "value": "Erlaube zuerst Mitteilungen für Open0 in den Einstellungen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Primero permite las notificaciones de Porthole en Ajustes."
+            "value": "Primero permite las notificaciones de Open0 en Ajustes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorisez d'abord les notifications pour Porthole dans les Réglages."
+            "value": "Autorisez d'abord les notifications pour Open0 dans les Réglages."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prima consenti le notifiche per Porthole in Impostazioni."
+            "value": "Prima consenti le notifiche per Open0 in Impostazioni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まず「設定」でPortholeの通知を許可してください。"
+            "value": "まず「設定」でOpen0の通知を許可してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permita as notificações do Porthole nos Ajustes primeiro."
+            "value": "Permita as notificações do Open0 nos Ajustes primeiro."
           }
         }
       }
@@ -3815,42 +3815,42 @@
         }
       }
     },
-    "Checks GitHub once a day and installs when nobody is connected and no terminal is open. Only versions signed by Porthole's developer and checked by Apple are installed.": {
+    "Checks GitHub once a day and installs when nobody is connected and no terminal is open. Only versions signed by Open0's developer and checked by Apple are installed.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sucht einmal täglich auf GitHub nach Updates und installiert diese, wenn niemand verbunden und kein Terminal geöffnet ist. Es werden nur Versionen installiert, die vom Porthole-Entwickler signiert und von Apple geprüft wurden."
+            "value": "Sucht einmal täglich auf GitHub nach Updates und installiert diese, wenn niemand verbunden und kein Terminal geöffnet ist. Es werden nur Versionen installiert, die vom Open0-Entwickler signiert und von Apple geprüft wurden."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprueba GitHub una vez al día e instala cuando no hay nadie conectado y no hay ningún terminal abierto. Solo se instalan las versiones firmadas por el desarrollador de Porthole y verificadas por Apple."
+            "value": "Comprueba GitHub una vez al día e instala cuando no hay nadie conectado y no hay ningún terminal abierto. Solo se instalan las versiones firmadas por el desarrollador de Open0 y verificadas por Apple."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifie GitHub une fois par jour et installe lorsqu'il n'y a aucune connexion ni terminal ouvert. Seules les versions signées par le développeur de Porthole et vérifiées par Apple sont installées."
+            "value": "Vérifie GitHub une fois par jour et installe lorsqu'il n'y a aucune connexion ni terminal ouvert. Seules les versions signées par le développeur de Open0 et vérifiées par Apple sont installées."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controlla GitHub una volta al giorno e installa quando nessuno è connesso e nessun terminale è aperto. Vengono installate solo le versioni firmate dallo sviluppatore di Porthole e verificate da Apple."
+            "value": "Controlla GitHub una volta al giorno e installa quando nessuno è connesso e nessun terminale è aperto. Vengono installate solo le versioni firmate dallo sviluppatore di Open0 e verificate da Apple."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1日1回GitHubを確認し、誰も接続しておらずターミナルも開いていない時にインストールします。Portholeの開発者によって署名され、Appleによって確認されたバージョンのみがインストールされます。"
+            "value": "1日1回GitHubを確認し、誰も接続しておらずターミナルも開いていない時にインストールします。Open0の開発者によって署名され、Appleによって確認されたバージョンのみがインストールされます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verifica o GitHub uma vez por dia e instala quando ninguém está conectado e nenhum terminal está aberto. Apenas versões assinadas pelo desenvolvedor do Porthole e verificadas pela Apple são instaladas."
+            "value": "Verifica o GitHub uma vez por dia e instala quando ninguém está conectado e nenhum terminal está aberto. Apenas versões assinadas pelo desenvolvedor do Open0 e verificadas pela Apple são instaladas."
           }
         }
       }
@@ -4775,42 +4775,42 @@
         }
       }
     },
-    "Connected via %@. Click the Porthole menu to disconnect.": {
+    "Connected via %@. Click the Open0 menu to disconnect.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbunden über %@. Klicke auf das Porthole-Menü, um die Verbindung zu trennen."
+            "value": "Verbunden über %@. Klicke auf das Open0-Menü, um die Verbindung zu trennen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectado mediante %@. Haz clic en el menú Porthole para desconectar."
+            "value": "Conectado mediante %@. Haz clic en el menú Open0 para desconectar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecté via %@. Cliquez sur le menu Porthole pour vous déconnecter."
+            "value": "Connecté via %@. Cliquez sur le menu Open0 pour vous déconnecter."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connesso tramite %@. Fai clic sul menu Porthole per disconnetterti."
+            "value": "Connesso tramite %@. Fai clic sul menu Open0 per disconnetterti."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@経由で接続済み。Portholeメニューをクリックして切断します。"
+            "value": "%@経由で接続済み。Open0メニューをクリックして切断します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectado via %@. Clique no menu do Porthole para desconectar."
+            "value": "Conectado via %@. Clique no menu do Open0 para desconectar."
           }
         }
       }
@@ -6015,42 +6015,42 @@
         }
       }
     },
-    "Couldn't load Porthole's settings: %@": {
+    "Couldn't load Open0's settings: %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porthole-Einstellungen konnten nicht geladen werden: %@"
+            "value": "Open0-Einstellungen konnten nicht geladen werden: %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se han podido cargar los ajustes de Porthole: %@"
+            "value": "No se han podido cargar los ajustes de Open0: %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger les réglages de Porthole : %@"
+            "value": "Impossible de charger les réglages de Open0 : %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare le impostazioni di Porthole: %@"
+            "value": "Impossibile caricare le impostazioni di Open0: %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeの設定を読み込めませんでした: %@"
+            "value": "Open0の設定を読み込めませんでした: %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível carregar os ajustes do Porthole: %@"
+            "value": "Não foi possível carregar os ajustes do Open0: %@"
           }
         }
       }
@@ -7331,6 +7331,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Soltar"
+          }
+        }
+      }
+    },
+    "Email support": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support per E-Mail"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soporte por correo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistance par e-mail"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assistenza via email"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メールでサポート"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suporte por e-mail"
           }
         }
       }
@@ -8821,6 +8861,46 @@
         }
       }
     },
+    "Help": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayuda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aiuto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルプ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuda"
+          }
+        }
+      }
+    },
     "Help Someone": {
       "localizations": {
         "de": {
@@ -9181,82 +9261,82 @@
         }
       }
     },
-    "Install Porthole on the other Mac, then add it here.": {
+    "Install Open0 on the other Mac, then add it here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installiere Porthole auf dem anderen Mac und füge ihn dann hier hinzu."
+            "value": "Installiere Open0 auf dem anderen Mac und füge ihn dann hier hinzu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala Porthole en el otro Mac y añádelo aquí."
+            "value": "Instala Open0 en el otro Mac y añádelo aquí."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installez Porthole sur l'autre Mac, puis ajoutez-le ici."
+            "value": "Installez Open0 sur l'autre Mac, puis ajoutez-le ici."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installa Porthole sull'altro Mac, poi aggiungilo qui."
+            "value": "Installa Open0 sull'altro Mac, poi aggiungilo qui."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "別のMacにPortholeをインストールし、ここに追加してください。"
+            "value": "別のMacにOpen0をインストールし、ここに追加してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instale o Porthole no outro Mac e adicione-o aqui."
+            "value": "Instale o Open0 no outro Mac e adicione-o aqui."
           }
         }
       }
     },
-    "Install Porthole on your Mac, then add it here. With Tailscale there's no pairing. Without it, scan a code once.": {
+    "Install Open0 on your Mac, then add it here. With Tailscale there's no pairing. Without it, scan a code once.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installiere Porthole auf deinem Mac und füge ihn dann hier hinzu. Mit Tailscale ist kein Koppeln nötig. Ohne musst du einmalig einen Code scannen."
+            "value": "Installiere Open0 auf deinem Mac und füge ihn dann hier hinzu. Mit Tailscale ist kein Koppeln nötig. Ohne musst du einmalig einen Code scannen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala Porthole en tu Mac y añádelo aquí. Con Tailscale no hay que enlazar. Sin él, escanea un código una vez."
+            "value": "Instala Open0 en tu Mac y añádelo aquí. Con Tailscale no hay que enlazar. Sin él, escanea un código una vez."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installez Porthole sur votre Mac, puis ajoutez-le ici. Avec Tailscale, aucun jumelage n'est requis. Sinon, scannez un code une fois."
+            "value": "Installez Open0 sur votre Mac, puis ajoutez-le ici. Avec Tailscale, aucun jumelage n'est requis. Sinon, scannez un code une fois."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installa Porthole sul tuo Mac, poi aggiungilo qui. Con Tailscale non c'è abbinamento. Senza, scansiona un codice una volta."
+            "value": "Installa Open0 sul tuo Mac, poi aggiungilo qui. Con Tailscale non c'è abbinamento. Senza, scansiona un codice una volta."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MacにPortholeをインストールし、ここに追加してください。Tailscaleを使用する場合はペアリング不要です。使用しない場合はコードを1回スキャンしてください。"
+            "value": "MacにOpen0をインストールし、ここに追加してください。Tailscaleを使用する場合はペアリング不要です。使用しない場合はコードを1回スキャンしてください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instale o Porthole no seu Mac e adicione-o aqui. Com o Tailscale não há emparelhamento. Sem ele, escaneie um código uma vez."
+            "value": "Instale o Open0 no seu Mac e adicione-o aqui. Com o Tailscale não há emparelhamento. Sem ele, escaneie um código uma vez."
           }
         }
       }
@@ -9741,42 +9821,42 @@
         }
       }
     },
-    "Let Porthole add the rule for you, with a Tailscale key. You see the change before anything is saved.": {
+    "Let Open0 add the rule for you, with a Tailscale key. You see the change before anything is saved.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lass Porthole die Regel mit einem Tailscale-Schlüssel für dich hinzufügen. Du siehst die Änderung, bevor etwas gesichert wird."
+            "value": "Lass Open0 die Regel mit einem Tailscale-Schlüssel für dich hinzufügen. Du siehst die Änderung, bevor etwas gesichert wird."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deja que Porthole añada la regla por ti con una clave de Tailscale. Verás el cambio antes de que se guarde nada."
+            "value": "Deja que Open0 añada la regla por ti con una clave de Tailscale. Verás el cambio antes de que se guarde nada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laissez Porthole ajouter la règle pour vous avec une clé Tailscale. Vous verrez la modification avant l'enregistrement."
+            "value": "Laissez Open0 ajouter la règle pour vous avec une clé Tailscale. Vous verrez la modification avant l'enregistrement."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lascia che Porthole aggiunga la regola per te, con una chiave Tailscale. Vedrai la modifica prima che venga salvato qualcosa."
+            "value": "Lascia che Open0 aggiunga la regola per te, con una chiave Tailscale. Vedrai la modifica prima che venga salvato qualcosa."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tailscaleキーを使用して、Portholeにルールを追加させます。保存前に変更内容を確認できます。"
+            "value": "Tailscaleキーを使用して、Open0にルールを追加させます。保存前に変更内容を確認できます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deixe o Porthole adicionar a regra para você, com uma chave do Tailscale. Você vê a alteração antes que algo seja salvo."
+            "value": "Deixe o Open0 adicionar a regra para você, com uma chave do Tailscale. Você vê a alteração antes que algo seja salvo."
           }
         }
       }
@@ -9821,48 +9901,48 @@
         }
       }
     },
-    "Lets %@ reach Porthole on their own devices, on port %@.": {
+    "Lets %@ reach Open0 on their own devices, on port %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erlaubt %1$@, Porthole auf eigenen Geräten über Port %2$@ zu erreichen."
+            "value": "Erlaubt %1$@, Open0 auf eigenen Geräten über Port %2$@ zu erreichen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Lets %1$@ reach Porthole on their own devices, on port %2$@."
+            "value": "Lets %1$@ reach Open0 on their own devices, on port %2$@."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite a %1$@ acceder a Porthole en sus propios dispositivos, en el puerto %2$@."
+            "value": "Permite a %1$@ acceder a Open0 en sus propios dispositivos, en el puerto %2$@."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permet à %1$@ d'accéder à Porthole sur ses propres appareils, sur le port %2$@."
+            "value": "Permet à %1$@ d'accéder à Open0 sur ses propres appareils, sur le port %2$@."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Consente a %1$@ di raggiungere Porthole sui propri dispositivi, sulla porta %2$@."
+            "value": "Consente a %1$@ di raggiungere Open0 sui propri dispositivi, sulla porta %2$@."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@が自身のデバイスで、ポート%2$@のPortholeにアクセスできるようにします。"
+            "value": "%1$@が自身のデバイスで、ポート%2$@のOpen0にアクセスできるようにします。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite que %1$@ alcance o Porthole em seus próprios dispositivos, na porta %2$@."
+            "value": "Permite que %1$@ alcance o Open0 em seus próprios dispositivos, na porta %2$@."
           }
         }
       }
@@ -10867,42 +10947,42 @@
         }
       }
     },
-    "Move Porthole to the Applications folder first.": {
+    "Move Open0 to the Applications folder first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bewege Porthole zuerst in den Ordner „Programme“."
+            "value": "Bewege Open0 zuerst in den Ordner „Programme“."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mueve Porthole a la carpeta Aplicaciones primero."
+            "value": "Mueve Open0 a la carpeta Aplicaciones primero."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déplacez d'abord Porthole dans le dossier Applications."
+            "value": "Déplacez d'abord Open0 dans le dossier Applications."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sposta prima Porthole nella cartella Applicazioni."
+            "value": "Sposta prima Open0 nella cartella Applicazioni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まずPortholeを「アプリケーション」フォルダに移動してください。"
+            "value": "まずOpen0を「アプリケーション」フォルダに移動してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mova o Porthole para a pasta Aplicativos primeiro."
+            "value": "Mova o Open0 para a pasta Aplicativos primeiro."
           }
         }
       }
@@ -11067,42 +11147,42 @@
         }
       }
     },
-    "Name, Tailscale IP or Porthole link": {
+    "Name, Tailscale IP or Open0 link": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name, Tailscale-IP oder Porthole-Link"
+            "value": "Name, Tailscale-IP oder Open0-Link"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nombre, IP de Tailscale o enlace de Porthole"
+            "value": "Nombre, IP de Tailscale o enlace de Open0"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nom, IP Tailscale ou lien Porthole"
+            "value": "Nom, IP Tailscale ou lien Open0"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nome, IP Tailscale o link Porthole"
+            "value": "Nome, IP Tailscale o link Open0"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "名前、Tailscale IP、またはPortholeリンク"
+            "value": "名前、Tailscale IP、またはOpen0リンク"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nome, IP do Tailscale ou link do Porthole"
+            "value": "Nome, IP do Tailscale ou link do Open0"
           }
         }
       }
@@ -11427,82 +11507,82 @@
         }
       }
     },
-    "No other Macs with Porthole found.": {
+    "No other Macs with Open0 found.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine anderen Macs mit Porthole gefunden."
+            "value": "Keine anderen Macs mit Open0 gefunden."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se han encontrado otros Macs con Porthole."
+            "value": "No se han encontrado otros Macs con Open0."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun autre Mac avec Porthole trouvé."
+            "value": "Aucun autre Mac avec Open0 trouvé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun altro Mac con Porthole trovato."
+            "value": "Nessun altro Mac con Open0 trovato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeがインストールされた他のMacが見つかりません。"
+            "value": "Open0がインストールされた他のMacが見つかりません。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum outro Mac com o Porthole encontrado."
+            "value": "Nenhum outro Mac com o Open0 encontrado."
           }
         }
       }
     },
-    "No other Macs with Porthole found. Macs need Porthole 0.3.3 or later from GitHub to find others.": {
+    "No other Macs with Open0 found. Macs need Open0 0.3.3 or later from GitHub to find others.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine anderen Macs mit Porthole gefunden. Macs benötigen Porthole 0.3.3 oder neuer von GitHub, um andere zu finden."
+            "value": "Keine anderen Macs mit Open0 gefunden. Macs benötigen Open0 0.3.3 oder neuer von GitHub, um andere zu finden."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se han encontrado otros Macs con Porthole. Los Macs necesitan Porthole 0.3.3 o posterior desde GitHub para encontrar otros."
+            "value": "No se han encontrado otros Macs con Open0. Los Macs necesitan Open0 0.3.3 o posterior desde GitHub para encontrar otros."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun autre Mac avec Porthole trouvé. Les Mac nécessitent Porthole 0.3.3 ou ultérieur depuis GitHub pour en trouver d'autres."
+            "value": "Aucun autre Mac avec Open0 trouvé. Les Mac nécessitent Open0 0.3.3 ou ultérieur depuis GitHub pour en trouver d'autres."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun altro Mac con Porthole trovato. I Mac richiedono Porthole 0.3.3 o versioni successive da GitHub per trovarne altri."
+            "value": "Nessun altro Mac con Open0 trovato. I Mac richiedono Open0 0.3.3 o versioni successive da GitHub per trovarne altri."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeがインストールされた他のMacが見つかりません。他のMacを見つけるには、GitHubからPorthole 0.3.3以降をインストールする必要があります。"
+            "value": "Open0がインストールされた他のMacが見つかりません。他のMacを見つけるには、GitHubからOpen0 0.3.3以降をインストールする必要があります。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum outro Mac com o Porthole encontrado. Os Macs precisam do Porthole 0.3.3 ou posterior do GitHub para encontrar outros."
+            "value": "Nenhum outro Mac com o Open0 encontrado. Os Macs precisam do Open0 0.3.3 ou posterior do GitHub para encontrar outros."
           }
         }
       }
@@ -12027,42 +12107,42 @@
         }
       }
     },
-    "Nothing yet? The Mac may be asking for permission. Answer on the Mac, or open its Screen from here. Full Disk Access in Porthole's Terminal settings on the Mac avoids these questions.": {
+    "Nothing yet? The Mac may be asking for permission. Answer on the Mac, or open its Screen from here. Full Disk Access in Open0's Terminal settings on the Mac avoids these questions.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch nichts? Der Mac fragt möglicherweise nach Erlaubnis. Antworte auf dem Mac oder öffne seinen Bildschirm von hier aus. Festplattenvollzugriff in den Terminal-Einstellungen von Porthole auf dem Mac vermeidet diese Fragen."
+            "value": "Noch nichts? Der Mac fragt möglicherweise nach Erlaubnis. Antworte auf dem Mac oder öffne seinen Bildschirm von hier aus. Festplattenvollzugriff in den Terminal-Einstellungen von Open0 auf dem Mac vermeidet diese Fragen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Nada todavía? Puede que el Mac esté pidiendo permiso. Responde en el Mac o abre su pantalla desde aquí. El acceso total al disco en los ajustes del terminal de Porthole en el Mac evita estas preguntas."
+            "value": "¿Nada todavía? Puede que el Mac esté pidiendo permiso. Responde en el Mac o abre su pantalla desde aquí. El acceso total al disco en los ajustes del terminal de Open0 en el Mac evita estas preguntas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toujours rien ? Le Mac demande peut-être une autorisation. Répondez sur le Mac, ou ouvrez son Écran d'ici. L'Accès complet au disque dans les réglages Terminal de Porthole sur le Mac évite ces questions."
+            "value": "Toujours rien ? Le Mac demande peut-être une autorisation. Répondez sur le Mac, ou ouvrez son Écran d'ici. L'Accès complet au disque dans les réglages Terminal de Open0 sur le Mac évite ces questions."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ancora niente? Il Mac potrebbe richiedere l'autorizzazione. Rispondi sul Mac o apri il suo Schermo da qui. L'Accesso completo al disco nelle impostazioni del Terminale di Porthole sul Mac evita queste domande."
+            "value": "Ancora niente? Il Mac potrebbe richiedere l'autorizzazione. Rispondi sul Mac o apri il suo Schermo da qui. L'Accesso completo al disco nelle impostazioni del Terminale di Open0 sul Mac evita queste domande."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "何も表示されませんか？Mac側で許可が求められている可能性があります。Macで応答するか、ここから画面を開いてください。MacのPortholeのターミナル設定で「フルディスクアクセス」を許可すると、この確認を省略できます。"
+            "value": "何も表示されませんか？Mac側で許可が求められている可能性があります。Macで応答するか、ここから画面を開いてください。MacのOpen0のターミナル設定で「フルディスクアクセス」を許可すると、この確認を省略できます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada ainda? O Mac pode estar pedindo permissão. Responda no Mac ou abra a Tela dele por aqui. O Acesso Total ao Disco nos ajustes de Terminal do Porthole no Mac evita essas perguntas."
+            "value": "Nada ainda? O Mac pode estar pedindo permissão. Responda no Mac ou abra a Tela dele por aqui. O Acesso Total ao Disco nos ajustes de Terminal do Open0 no Mac evita essas perguntas."
           }
         }
       }
@@ -12267,42 +12347,42 @@
         }
       }
     },
-    "On their Mac: Porthole menu, then Help Someone.": {
+    "On their Mac: Open0 menu, then Help Someone.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf ihrem Mac: Porthole-Menü, dann „Jemandem helfen“."
+            "value": "Auf ihrem Mac: Open0-Menü, dann „Jemandem helfen“."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En su Mac: menú de Porthole, luego Ayudar a alguien."
+            "value": "En su Mac: menú de Open0, luego Ayudar a alguien."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur leur Mac : menu Porthole, puis Aider quelqu'un."
+            "value": "Sur leur Mac : menu Open0, puis Aider quelqu'un."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sul loro Mac: menu Porthole, poi Aiuta qualcuno."
+            "value": "Sul loro Mac: menu Open0, poi Aiuta qualcuno."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "相手のMac: Portholeメニューから「誰かをサポート」を選択します。"
+            "value": "相手のMac: Open0メニューから「誰かをサポート」を選択します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No Mac deles: menu do Porthole, depois Ajudar Alguém."
+            "value": "No Mac deles: menu do Open0, depois Ajudar Alguém."
           }
         }
       }
@@ -12347,42 +12427,42 @@
         }
       }
     },
-    "On your Mac, open the Porthole menu and choose **Add a Device**.": {
+    "On your Mac, open the Open0 menu and choose **Add a Device**.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne auf deinem Mac das Porthole-Menü und wähle **Gerät hinzufügen**."
+            "value": "Öffne auf deinem Mac das Open0-Menü und wähle **Gerät hinzufügen**."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En tu Mac, abre el menú de Porthole y selecciona **Añadir un dispositivo**."
+            "value": "En tu Mac, abre el menú de Open0 y selecciona **Añadir un dispositivo**."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur votre Mac, ouvrez le menu Porthole et choisissez **Ajouter un appareil**."
+            "value": "Sur votre Mac, ouvrez le menu Open0 et choisissez **Ajouter un appareil**."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sul tuo Mac, apri il menu Porthole e scegli **Aggiungi un dispositivo**."
+            "value": "Sul tuo Mac, apri il menu Open0 e scegli **Aggiungi un dispositivo**."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MacでPortholeメニューを開き、**デバイスを追加**を選択します。"
+            "value": "MacでOpen0メニューを開き、**デバイスを追加**を選択します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No seu Mac, abra o menu do Porthole e escolha **Adicionar um Dispositivo**."
+            "value": "No seu Mac, abra o menu do Open0 e escolha **Adicionar um Dispositivo**."
           }
         }
       }
@@ -12787,42 +12867,42 @@
         }
       }
     },
-    "Open **Porthole** on your iPhone, iPad or other Mac.": {
+    "Open **Open0** on your iPhone, iPad or other Mac.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne **Porthole** auf deinem iPhone, iPad oder einem anderen Mac."
+            "value": "Öffne **Open0** auf deinem iPhone, iPad oder einem anderen Mac."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre **Porthole** en tu iPhone, iPad u otro Mac."
+            "value": "Abre **Open0** en tu iPhone, iPad u otro Mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez **Porthole** sur votre iPhone, iPad ou autre Mac."
+            "value": "Ouvrez **Open0** sur votre iPhone, iPad ou autre Mac."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri **Porthole** sul tuo iPhone, iPad o altro Mac."
+            "value": "Apri **Open0** sul tuo iPhone, iPad o altro Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone、iPad、または別のMacで**Porthole**を開きます。"
+            "value": "iPhone、iPad、または別のMacで**Open0**を開きます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abra o **Porthole** no seu iPhone, iPad ou outro Mac."
+            "value": "Abra o **Open0** no seu iPhone, iPad ou outro Mac."
           }
         }
       }
@@ -12947,122 +13027,122 @@
         }
       }
     },
-    "Open Porthole": {
+    "Open Open0": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porthole öffnen"
+            "value": "Open0 öffnen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir Porthole"
+            "value": "Abrir Open0"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir Porthole"
+            "value": "Ouvrir Open0"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Porthole"
+            "value": "Apri Open0"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeを開く"
+            "value": "Open0を開く"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir Porthole"
+            "value": "Abrir Open0"
           }
         }
       }
     },
-    "Open Porthole again if it crashes": {
+    "Open Open0 again if it crashes": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porthole nach Absturz erneut öffnen"
+            "value": "Open0 nach Absturz erneut öffnen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volver a abrir Porthole si se cierra inesperadamente"
+            "value": "Volver a abrir Open0 si se cierra inesperadamente"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rouvrir Porthole en cas de plantage"
+            "value": "Rouvrir Open0 en cas de plantage"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riapri Porthole se si chiude inaspettatamente"
+            "value": "Riapri Open0 se si chiude inaspettatamente"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "クラッシュした場合はPortholeを再度開く"
+            "value": "クラッシュした場合はOpen0を再度開く"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir o Porthole novamente se ele falhar"
+            "value": "Abrir o Open0 novamente se ele falhar"
           }
         }
       }
     },
-    "Open Porthole at login": {
+    "Open Open0 at login": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porthole bei der Anmeldung öffnen"
+            "value": "Open0 bei der Anmeldung öffnen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir Porthole al iniciar sesión"
+            "value": "Abrir Open0 al iniciar sesión"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir Porthole à l'ouverture de session"
+            "value": "Ouvrir Open0 à l'ouverture de session"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Porthole al login"
+            "value": "Apri Open0 al login"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ログイン時にPortholeを開く"
+            "value": "ログイン時にOpen0を開く"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir o Porthole no início de sessão"
+            "value": "Abrir o Open0 no início de sessão"
           }
         }
       }
@@ -13347,42 +13427,42 @@
         }
       }
     },
-    "Open in Porthole": {
+    "Open in Open0": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Porthole öffnen"
+            "value": "In Open0 öffnen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir en Porthole"
+            "value": "Abrir en Open0"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir dans Porthole"
+            "value": "Ouvrir dans Open0"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri in Porthole"
+            "value": "Apri in Open0"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeで開く"
+            "value": "Open0で開く"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir no Porthole"
+            "value": "Abrir no Open0"
           }
         }
       }
@@ -13627,42 +13707,42 @@
         }
       }
     },
-    "Open this Mac in Porthole": {
+    "Open this Mac in Open0": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diesen Mac in Porthole öffnen"
+            "value": "Diesen Mac in Open0 öffnen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir este Mac en Porthole"
+            "value": "Abrir este Mac en Open0"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir ce Mac dans Porthole"
+            "value": "Ouvrir ce Mac dans Open0"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri questo Mac in Porthole"
+            "value": "Apri questo Mac in Open0"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このMacをPortholeで開く"
+            "value": "このMacをOpen0で開く"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir este Mac no Porthole"
+            "value": "Abrir este Mac no Open0"
           }
         }
       }
@@ -13707,42 +13787,482 @@
         }
       }
     },
-    "Opening Porthole asks for %@, or your passcode. The time counts from when you leave the app. The picture is hidden in the app switcher while this is on.": {
+    "Open0": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beim Öffnen von Porthole wird nach %@ oder deinem Code gefragt. Die Zeit zählt ab dem Verlassen der App. Das Bild wird im App-Umschalter ausgeblendet, solange dies aktiviert ist."
+            "value": "Open0"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al abrir Porthole se pedirá %@ o tu código. El tiempo cuenta desde que sales de la app. La imagen se oculta en el selector de app mientras esto esté activado."
+            "value": "Open0"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'ouverture de Porthole requiert %@, ou votre code. Le délai court à partir du moment où vous quittez l'app. L'image est masquée dans le sélecteur d'app lorsque ceci est activé."
+            "value": "Open0"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'apertura di Porthole richiede %@ o il tuo codice. Il tempo viene calcolato da quando esci dall'app. L'immagine è nascosta nello switcher app mentre è attivo."
+            "value": "Open0"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeを開く際に%@またはパスコードを要求します。時間はアプリを離れた時点からカウントされます。これがオンの場合、Appスイッチャーでは画面が非表示になります。"
+            "value": "Open0"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir o Porthole pede o %@, ou seu código. O tempo conta a partir de quando você sai do app. A imagem fica oculta no seletor de apps enquanto isso estiver ativado."
+            "value": "Open0"
+          }
+        }
+      }
+    },
+    "Open0 Premium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Premium"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Premium"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Premium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Premium"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Premium"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Premium"
+          }
+        }
+      }
+    },
+    "Open0 Waltz": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Waltz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Waltz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Waltz"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Waltz"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Waltz"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 Waltz"
+          }
+        }
+      }
+    },
+    "Open0 can add the rule it needs to your tailnet policy. You see the exact change first, and nothing is saved until you confirm. You need to be an admin of the tailnet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 kann die benötigte Regel zu deiner Tailnet-Richtlinie hinzufügen. Du siehst die genaue Änderung vorab und nichts wird gespeichert, bis du bestätigst. Du musst Administrator des Tailnets sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 puede añadir la regla necesaria a la política de tu tailnet. Primero verás el cambio exacto y no se guardará nada hasta que lo confirmes. Debes ser administrador de la tailnet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 peut ajouter la règle requise à votre politique tailnet. Vous verrez la modification exacte au préalable, et rien ne sera enregistré sans votre confirmation. Vous devez être administrateur du tailnet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 può aggiungere la regola necessaria alla policy della tua tailnet. Vedrai prima la modifica esatta e non verrà salvato nulla finché non confermi. Devi essere un amministratore della tailnet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0は必要なルールをtailnetポリシーに追加できます。変更内容を事前に確認でき、承認するまで保存されません。tailnetの管理者である必要があります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Open0 pode adicionar a regra necessária à sua política da tailnet. Você verá a alteração exata primeiro e nada será salvo até que você confirme. É necessário ser um administrador da tailnet."
+          }
+        }
+      }
+    },
+    "Open0 checks that it is on your tailnet. Add it only if you trust where this link came from.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 überprüft, ob es sich in deinem Tailnet befindet. Füge es nur hinzu, wenn du der Herkunft dieses Links vertraust."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 comprueba que está en tu tailnet. Añádelo solo si confías en la procedencia de este enlace."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 vérifie qu’il est sur votre tailnet. Ne l’ajoutez que si vous faites confiance à la provenance de ce lien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 verifica di essere sulla tua tailnet. Aggiungilo solo se ti fidi della provenienza di questo link."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0はtailnet上にあるか確認します。このリンクの送信元を信頼できる場合のみ追加してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Open0 verifica se está na sua tailnet. Adicione apenas se confiar na origem deste link."
+          }
+        }
+      }
+    },
+    "Open0 download (GitHub)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0-Download (GitHub)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descarga de Open0 (GitHub)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de Open0 (GitHub)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download di Open0 (GitHub)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0のダウンロード (GitHub)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download do Open0 (GitHub)"
+          }
+        }
+      }
+    },
+    "Open0 is locked": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 ist gesperrt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 está bloqueado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 est verrouillé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 è bloccato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0はロックされています"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Open0 está bloqueado"
+          }
+        }
+      }
+    },
+    "Open0 is up to date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 ist auf dem neuesten Stand"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 está actualizado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 est à jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 è aggiornato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0は最新です"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Open0 está atualizado"
+          }
+        }
+      }
+    },
+    "Open0 keeps a record on this Mac of when devices connect, pair or are turned away. It stays on this Mac and is never sent anywhere.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 zeichnet auf diesem Mac auf, wann Geräte sich verbinden, koppeln oder abgewiesen werden. Diese Daten bleiben auf diesem Mac und werden niemals weitergegeben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 mantiene un registro en este Mac de cuándo los dispositivos se conectan, se enlazan o se rechazan. Permanece en este Mac y nunca se envía a ningún sitio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 conserve un historique sur ce Mac des connexions, jumelages et refus d'appareils. Ces données restent sur ce Mac et ne sont jamais transmises."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 conserva un registro su questo Mac di quando i dispositivi si connettono, vengono abbinati o rifiutati. Rimane su questo Mac e non viene mai inviato altrove."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0は、デバイスの接続、ペアリング、または拒否の履歴をこのMacに保存します。このデータはMac内に保持され、外部に送信されることはありません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Open0 mantém um registro neste Mac de quando dispositivos conectam, emparelham ou são rejeitados. Ele permanece neste Mac e nunca é enviado a lugar algum."
+          }
+        }
+      }
+    },
+    "Open0 needs two permissions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 benötigt zwei Berechtigungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 necesita dos permisos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 nécessite deux autorisations"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 richiede due autorizzazioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0には2つのアクセス権が必要です"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Open0 precisa de duas permissões"
+          }
+        }
+      }
+    },
+    "Open0 restarted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 neu gestartet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 se ha reiniciado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 a redémarré"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 è stato riavviato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0が再起動しました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0 reiniciado"
+          }
+        }
+      }
+    },
+    "Opening Open0 asks for %@, or your passcode. The time counts from when you leave the app. The picture is hidden in the app switcher while this is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Öffnen von Open0 wird nach %@ oder deinem Code gefragt. Die Zeit zählt ab dem Verlassen der App. Das Bild wird im App-Umschalter ausgeblendet, solange dies aktiviert ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al abrir Open0 se pedirá %@ o tu código. El tiempo cuenta desde que sales de la app. La imagen se oculta en el selector de app mientras esto esté activado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'ouverture de Open0 requiert %@, ou votre code. Le délai court à partir du moment où vous quittez l'app. L'image est masquée dans le sélecteur d'app lorsque ceci est activé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'apertura di Open0 richiede %@ o il tuo codice. Il tempo viene calcolato da quando esci dall'app. L'immagine è nascosta nello switcher app mentre è attivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open0を開く際に%@またはパスコードを要求します。時間はアプリを離れた時点からカウントされます。これがオンの場合、Appスイッチャーでは画面が非表示になります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o Open0 pede o %@, ou seu código. O tempo conta a partir de quando você sai do app. A imagem fica oculta no seletor de apps enquanto isso estiver ativado."
           }
         }
       }
@@ -13787,122 +14307,122 @@
         }
       }
     },
-    "Opens a Mac's screen in Porthole.": {
+    "Opens a Mac's screen in Open0.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffnet den Bildschirm eines Mac in Porthole."
+            "value": "Öffnet den Bildschirm eines Mac in Open0."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre la pantalla de un Mac en Porthole."
+            "value": "Abre la pantalla de un Mac en Open0."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre l'écran d'un Mac dans Porthole."
+            "value": "Ouvre l'écran d'un Mac dans Open0."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre lo schermo di un Mac in Porthole."
+            "value": "Apre lo schermo di un Mac in Open0."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PortholeでMacの画面を開きます。"
+            "value": "Open0でMacの画面を開きます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre a tela de um Mac no Porthole."
+            "value": "Abre a tela de um Mac no Open0."
           }
         }
       }
     },
-    "Opens a terminal on one of your Macs in Porthole.": {
+    "Opens a terminal on one of your Macs in Open0.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffnet ein Terminal auf einem deiner Macs in Porthole."
+            "value": "Öffnet ein Terminal auf einem deiner Macs in Open0."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre un terminal en uno de tus Mac en Porthole."
+            "value": "Abre un terminal en uno de tus Mac en Open0."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre un terminal sur l'un de vos Mac dans Porthole."
+            "value": "Ouvre un terminal sur l'un de vos Mac dans Open0."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre un terminale su uno dei tuoi Mac in Porthole."
+            "value": "Apre un terminale su uno dei tuoi Mac in Open0."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PortholeでMacのターミナルを開きます。"
+            "value": "Open0でMacのターミナルを開きます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre um terminal em um dos seus Macs no Porthole."
+            "value": "Abre um terminal em um dos seus Macs no Open0."
           }
         }
       }
     },
-    "Opens one of your Macs in Porthole.": {
+    "Opens one of your Macs in Open0.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffnet einen deiner Macs in Porthole."
+            "value": "Öffnet einen deiner Macs in Open0."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre uno de tus Mac en Porthole."
+            "value": "Abre uno de tus Mac en Open0."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre l'un de vos Mac dans Porthole."
+            "value": "Ouvre l'un de vos Mac dans Open0."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apre uno dei tuoi Mac in Porthole."
+            "value": "Apre uno dei tuoi Mac in Open0."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "PortholeでMacを開きます。"
+            "value": "Open0でMacを開きます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre um dos seus Macs no Porthole."
+            "value": "Abre um dos seus Macs no Open0."
           }
         }
       }
@@ -15187,446 +15707,6 @@
         }
       }
     },
-    "Porthole": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole"
-          }
-        }
-      }
-    },
-    "Porthole Premium": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Premium"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Premium"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Premium"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Premium"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Premium"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Premium"
-          }
-        }
-      }
-    },
-    "Porthole Waltz": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Waltz"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Waltz"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Waltz"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Waltz"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Waltz"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole Waltz"
-          }
-        }
-      }
-    },
-    "Porthole can add the rule it needs to your tailnet policy. You see the exact change first, and nothing is saved until you confirm. You need to be an admin of the tailnet.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole kann die benötigte Regel zu deiner Tailnet-Richtlinie hinzufügen. Du siehst die genaue Änderung vorab und nichts wird gespeichert, bis du bestätigst. Du musst Administrator des Tailnets sein."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole puede añadir la regla necesaria a la política de tu tailnet. Primero verás el cambio exacto y no se guardará nada hasta que lo confirmes. Debes ser administrador de la tailnet."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole peut ajouter la règle requise à votre politique tailnet. Vous verrez la modification exacte au préalable, et rien ne sera enregistré sans votre confirmation. Vous devez être administrateur du tailnet."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole può aggiungere la regola necessaria alla policy della tua tailnet. Vedrai prima la modifica esatta e non verrà salvato nulla finché non confermi. Devi essere un amministratore della tailnet."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portholeは必要なルールをtailnetポリシーに追加できます。変更内容を事前に確認でき、承認するまで保存されません。tailnetの管理者である必要があります。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Porthole pode adicionar a regra necessária à sua política da tailnet. Você verá a alteração exata primeiro e nada será salvo até que você confirme. É necessário ser um administrador da tailnet."
-          }
-        }
-      }
-    },
-    "Porthole checks that it is on your tailnet. Add it only if you trust where this link came from.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole überprüft, ob es sich in deinem Tailnet befindet. Füge es nur hinzu, wenn du der Herkunft dieses Links vertraust."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole comprueba que está en tu tailnet. Añádelo solo si confías en la procedencia de este enlace."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole vérifie qu’il est sur votre tailnet. Ne l’ajoutez que si vous faites confiance à la provenance de ce lien."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole verifica di essere sulla tua tailnet. Aggiungilo solo se ti fidi della provenienza di questo link."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portholeはtailnet上にあるか確認します。このリンクの送信元を信頼できる場合のみ追加してください。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Porthole verifica se está na sua tailnet. Adicione apenas se confiar na origem deste link."
-          }
-        }
-      }
-    },
-    "Porthole download (GitHub)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole-Download (GitHub)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Descarga de Porthole (GitHub)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Téléchargement de Porthole (GitHub)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Download di Porthole (GitHub)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portholeのダウンロード (GitHub)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Download do Porthole (GitHub)"
-          }
-        }
-      }
-    },
-    "Porthole is locked": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole ist gesperrt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole está bloqueado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole est verrouillé"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole è bloccato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portholeはロックされています"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Porthole está bloqueado"
-          }
-        }
-      }
-    },
-    "Porthole is up to date": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole ist auf dem neuesten Stand"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole está actualizado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole est à jour"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole è aggiornato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portholeは最新です"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Porthole está atualizado"
-          }
-        }
-      }
-    },
-    "Porthole keeps a record on this Mac of when devices connect, pair or are turned away. It stays on this Mac and is never sent anywhere.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole zeichnet auf diesem Mac auf, wann Geräte sich verbinden, koppeln oder abgewiesen werden. Diese Daten bleiben auf diesem Mac und werden niemals weitergegeben."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole mantiene un registro en este Mac de cuándo los dispositivos se conectan, se enlazan o se rechazan. Permanece en este Mac y nunca se envía a ningún sitio."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole conserve un historique sur ce Mac des connexions, jumelages et refus d'appareils. Ces données restent sur ce Mac et ne sont jamais transmises."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole conserva un registro su questo Mac di quando i dispositivi si connettono, vengono abbinati o rifiutati. Rimane su questo Mac e non viene mai inviato altrove."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portholeは、デバイスの接続、ペアリング、または拒否の履歴をこのMacに保存します。このデータはMac内に保持され、外部に送信されることはありません。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Porthole mantém um registro neste Mac de quando dispositivos conectam, emparelham ou são rejeitados. Ele permanece neste Mac e nunca é enviado a lugar algum."
-          }
-        }
-      }
-    },
-    "Porthole needs two permissions": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole benötigt zwei Berechtigungen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole necesita dos permisos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole nécessite deux autorisations"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole richiede due autorizzazioni"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portholeには2つのアクセス権が必要です"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Porthole precisa de duas permissões"
-          }
-        }
-      }
-    },
-    "Porthole restarted": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole neu gestartet"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole se ha reiniciado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole a redémarré"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole è stato riavviato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portholeが再起動しました"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Porthole reiniciado"
-          }
-        }
-      }
-    },
     "Practice %lld of %lld. Try it here.": {
       "localizations": {
         "de": {
@@ -15993,42 +16073,42 @@
         }
       }
     },
-    "Quit Porthole": {
+    "Quit Open0": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porthole beenden"
+            "value": "Open0 beenden"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir de Porthole"
+            "value": "Salir de Open0"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitter Porthole"
+            "value": "Quitter Open0"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esci da Porthole"
+            "value": "Esci da Open0"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeを終了"
+            "value": "Open0を終了"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encerrar o Porthole"
+            "value": "Encerrar o Open0"
           }
         }
       }
@@ -17713,42 +17793,42 @@
         }
       }
     },
-    "Save what you want to keep. Porthole deletes its copies the next time it opens.": {
+    "Save what you want to keep. Open0 deletes its copies the next time it opens.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sichere, was du behalten möchtest. Porthole löscht seine Kopien beim nächsten Öffnen."
+            "value": "Sichere, was du behalten möchtest. Open0 löscht seine Kopien beim nächsten Öffnen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guarda lo que quieras conservar. Porthole elimina sus copias la próxima vez que se abre."
+            "value": "Guarda lo que quieras conservar. Open0 elimina sus copias la próxima vez que se abre."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enregistrez ce que vous souhaitez conserver. Porthole supprime ses copies à la prochaine ouverture."
+            "value": "Enregistrez ce que vous souhaitez conserver. Open0 supprime ses copies à la prochaine ouverture."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salva ciò che vuoi conservare. Porthole elimina le sue copie alla prossima apertura."
+            "value": "Salva ciò che vuoi conservare. Open0 elimina le sue copie alla prossima apertura."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "残しておきたい項目は保存してください。Porthole内のコピーは次回起動時に削除されます。"
+            "value": "残しておきたい項目は保存してください。Open0内のコピーは次回起動時に削除されます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salve o que deseja manter. O Porthole apaga suas cópias na próxima vez que for aberto."
+            "value": "Salve o que deseja manter. O Open0 apaga suas cópias na próxima vez que for aberto."
           }
         }
       }
@@ -21393,46 +21473,6 @@
         }
       }
     },
-    "That isn't a Porthole link.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ist kein Porthole-Link."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No es un enlace de Porthole."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce n'est pas un lien Porthole."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non è un link di Porthole."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "これはPortholeのリンクではありません。"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Isso não é um link do Porthole."
-          }
-        }
-      }
-    },
     "That isn't a Tailcat pairing code.": {
       "localizations": {
         "de": {
@@ -21509,6 +21549,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Isso não é um link de ajuda."
+          }
+        }
+      }
+    },
+    "That isn't an Open0 link.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist kein Open0-Link."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es un enlace de Open0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n'est pas un lien Open0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è un link di Open0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはOpen0のリンクではありません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso não é um link do Open0."
           }
         }
       }
@@ -22033,128 +22113,128 @@
         }
       }
     },
-    "The key goes only to api.tailscale.com. Porthole doesn't store it, and forgets it when you close this window. Besides the policy, it looks up whether this Mac is in the key's tailnet.": {
+    "The key goes only to api.tailscale.com. Open0 doesn't store it, and forgets it when you close this window. Besides the policy, it looks up whether this Mac is in the key's tailnet.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Schlüssel geht nur an api.tailscale.com. Porthole speichert ihn nicht und vergisst ihn, wenn du dieses Fenster schließt. Neben der Richtlinie wird nachgeschlagen, ob sich dieser Mac im Tailnet des Schlüssels befindet."
+            "value": "Der Schlüssel geht nur an api.tailscale.com. Open0 speichert ihn nicht und vergisst ihn, wenn du dieses Fenster schließt. Neben der Richtlinie wird nachgeschlagen, ob sich dieser Mac im Tailnet des Schlüssels befindet."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clave solo se envía a api.tailscale.com. Porthole no la almacena y la olvida al cerrar esta ventana. Además de la política, comprueba si este Mac está en la tailnet de la clave."
+            "value": "La clave solo se envía a api.tailscale.com. Open0 no la almacena y la olvida al cerrar esta ventana. Además de la política, comprueba si este Mac está en la tailnet de la clave."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé est envoyée uniquement à api.tailscale.com. Porthole ne la stocke pas et l'oublie lorsque vous fermez cette fenêtre. Outre la politique, il vérifie si ce Mac se trouve dans le tailnet de la clé."
+            "value": "La clé est envoyée uniquement à api.tailscale.com. Open0 ne la stocke pas et l'oublie lorsque vous fermez cette fenêtre. Outre la politique, il vérifie si ce Mac se trouve dans le tailnet de la clé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La chiave viene inviata solo ad api.tailscale.com. Porthole non la memorizza e la dimentica quando chiudi questa finestra. Oltre alla policy, verifica se questo Mac si trova nella tailnet della chiave."
+            "value": "La chiave viene inviata solo ad api.tailscale.com. Open0 non la memorizza e la dimentica quando chiudi questa finestra. Oltre alla policy, verifica se questo Mac si trova nella tailnet della chiave."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キーはapi.tailscale.comにのみ送信されます。Portholeはキーを保存せず、このウィンドウを閉じると破棄されます。ポリシーのほか、このMacがキーのTailnet内に存在するかどうかの確認に使用されます。"
+            "value": "キーはapi.tailscale.comにのみ送信されます。Open0はキーを保存せず、このウィンドウを閉じると破棄されます。ポリシーのほか、このMacがキーのTailnet内に存在するかどうかの確認に使用されます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A chave vai apenas para api.tailscale.com. O Porthole não a armazena e a esquece quando você fecha esta janela. Além da política, ele verifica se este Mac está na tailnet da chave."
+            "value": "A chave vai apenas para api.tailscale.com. O Open0 não a armazena e a esquece quando você fecha esta janela. Além da política, ele verifica se este Mac está na tailnet da chave."
           }
         }
       }
     },
-    "The keyboard opens when you click something to type in on the Mac. Needs Porthole for Mac 0.3.2 or later from GitHub; the Mac App Store version can't tell.": {
+    "The keyboard opens when you click something to type in on the Mac. Needs Open0 for Mac 0.3.2 or later from GitHub; the Mac App Store version can't tell.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Tastatur öffnet sich, wenn du auf dem Mac etwas anklickst, um Text einzugeben. Benötigt Porthole für Mac 0.3.2 oder neuer von GitHub; die Mac App Store-Version kann dies nicht erkennen."
+            "value": "Die Tastatur öffnet sich, wenn du auf dem Mac etwas anklickst, um Text einzugeben. Benötigt Open0 für Mac 0.3.2 oder neuer von GitHub; die Mac App Store-Version kann dies nicht erkennen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El teclado se abre al hacer clic en algo para escribir en el Mac. Requiere Porthole para Mac 0.3.2 o posterior desde GitHub; la versión del Mac App Store no puede detectarlo."
+            "value": "El teclado se abre al hacer clic en algo para escribir en el Mac. Requiere Open0 para Mac 0.3.2 o posterior desde GitHub; la versión del Mac App Store no puede detectarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le clavier s'ouvre lorsque vous cliquez sur une zone de texte sur le Mac. Nécessite Porthole pour Mac 0.3.2 ou ultérieur depuis GitHub ; la version du Mac App Store ne peut pas le détecter."
+            "value": "Le clavier s'ouvre lorsque vous cliquez sur une zone de texte sur le Mac. Nécessite Open0 pour Mac 0.3.2 ou ultérieur depuis GitHub ; la version du Mac App Store ne peut pas le détecter."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tastiera si apre quando fai clic su qualcosa per digitare sul Mac. Richiede Porthole per Mac 0.3.2 o versioni successive da GitHub; la versione del Mac App Store non può rilevarlo."
+            "value": "La tastiera si apre quando fai clic su qualcosa per digitare sul Mac. Richiede Open0 per Mac 0.3.2 o versioni successive da GitHub; la versione del Mac App Store non può rilevarlo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macで入力エリアをクリックするとキーボードが開きます。GitHub版のPorthole for Mac 0.3.2以降が必要です（Mac App Store版では認識できません）。"
+            "value": "Macで入力エリアをクリックするとキーボードが開きます。GitHub版のOpen0 for Mac 0.3.2以降が必要です（Mac App Store版では認識できません）。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O teclado abre quando você clica em algo para digitar no Mac. Requer o Porthole para Mac 0.3.2 ou posterior do GitHub; a versão da Mac App Store não consegue identificar."
+            "value": "O teclado abre quando você clica em algo para digitar no Mac. Requer o Open0 para Mac 0.3.2 ou posterior do GitHub; a versão da Mac App Store não consegue identificar."
           }
         }
       }
     },
-    "The password you use to log in to this Mac. It stays on this device, protected by %@, and isn't synced. When you connect and the Mac is locked, Porthole asks for %@ and logs in. Anyone who can pass %@ here can then unlock that Mac. It can't log in after the Mac restarts.": {
+    "The password you use to log in to this Mac. It stays on this device, protected by %@, and isn't synced. When you connect and the Mac is locked, Open0 asks for %@ and logs in. Anyone who can pass %@ here can then unlock that Mac. It can't log in after the Mac restarts.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Passwort, mit dem du dich an diesem Mac anmeldest. Es bleibt auf diesem Gerät, geschützt durch %1$@, und wird nicht synchronisiert. Wenn du dich verbindest und der Mac gesperrt ist, fragt Porthole nach %2$@ und meldet sich an. Jeder, der sich hier mit %3$@ authentifizieren kann, kann diesen Mac dann entsperren. Nach einem Neustart des Macs ist keine Anmeldung möglich."
+            "value": "Das Passwort, mit dem du dich an diesem Mac anmeldest. Es bleibt auf diesem Gerät, geschützt durch %1$@, und wird nicht synchronisiert. Wenn du dich verbindest und der Mac gesperrt ist, fragt Open0 nach %2$@ und meldet sich an. Jeder, der sich hier mit %3$@ authentifizieren kann, kann diesen Mac dann entsperren. Nach einem Neustart des Macs ist keine Anmeldung möglich."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "The password you use to log in to this Mac. It stays on this device, protected by %1$@, and isn't synced. When you connect and the Mac is locked, Porthole asks for %2$@ and logs in. Anyone who can pass %3$@ here can then unlock that Mac. It can't log in after the Mac restarts."
+            "value": "The password you use to log in to this Mac. It stays on this device, protected by %1$@, and isn't synced. When you connect and the Mac is locked, Open0 asks for %2$@ and logs in. Anyone who can pass %3$@ here can then unlock that Mac. It can't log in after the Mac restarts."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La contraseña que usas para iniciar sesión en este Mac. Se queda en este dispositivo, protegida por %1$@, y no se sincroniza. Al conectarte, si el Mac está bloqueado, Porthole pide %2$@ e inicia sesión. Cualquiera que pueda pasar %3$@ aquí podrá desbloquear ese Mac. No puede iniciar sesión tras reiniciar el Mac."
+            "value": "La contraseña que usas para iniciar sesión en este Mac. Se queda en este dispositivo, protegida por %1$@, y no se sincroniza. Al conectarte, si el Mac está bloqueado, Open0 pide %2$@ e inicia sesión. Cualquiera que pueda pasar %3$@ aquí podrá desbloquear ese Mac. No puede iniciar sesión tras reiniciar el Mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le mot de passe que vous utilisez pour ouvrir une session sur ce Mac. Il reste sur cet appareil, protégé par %1$@, et n'est pas synchronisé. Lorsque vous vous connectez et que le Mac est verrouillé, Porthole demande %2$@ et ouvre la session. Toute personne pouvant passer %3$@ ici peut alors déverrouiller ce Mac. Il ne peut pas ouvrir de session après le redémarrage du Mac."
+            "value": "Le mot de passe que vous utilisez pour ouvrir une session sur ce Mac. Il reste sur cet appareil, protégé par %1$@, et n'est pas synchronisé. Lorsque vous vous connectez et que le Mac est verrouillé, Open0 demande %2$@ et ouvre la session. Toute personne pouvant passer %3$@ ici peut alors déverrouiller ce Mac. Il ne peut pas ouvrir de session après le redémarrage du Mac."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La password che usi per accedere a questo Mac. Rimane su questo dispositivo, protetta da %1$@, e non viene sincronizzata. Quando ti connetti e il Mac è bloccato, Porthole richiede %2$@ ed effettua l'accesso. Chiunque riesca a superare %3$@ qui può sbloccare quel Mac. Non può effettuare l'accesso dopo il riavvio del Mac."
+            "value": "La password che usi per accedere a questo Mac. Rimane su questo dispositivo, protetta da %1$@, e non viene sincronizzata. Quando ti connetti e il Mac è bloccato, Open0 richiede %2$@ ed effettua l'accesso. Chiunque riesca a superare %3$@ qui può sbloccare quel Mac. Non può effettuare l'accesso dopo il riavvio del Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このMacへのログインに使用するパスワードです。パスワードはこのデバイス内に留まり、%1$@で保護され、同期はされません。接続時にMacがロックされている場合、Portholeは%2$@を要求してログインします。ここで%3$@を通過できる人は誰でもそのMacのロックを解除できます。Macの再起動後はログインできません。"
+            "value": "このMacへのログインに使用するパスワードです。パスワードはこのデバイス内に留まり、%1$@で保護され、同期はされません。接続時にMacがロックされている場合、Open0は%2$@を要求してログインします。ここで%3$@を通過できる人は誰でもそのMacのロックを解除できます。Macの再起動後はログインできません。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A senha que você usa para iniciar sessão neste Mac. Ela permanece neste dispositivo, protegida pelo %1$@, e não é sincronizada. Quando você conecta e o Mac está bloqueado, o Porthole pede o %2$@ e inicia a sessão. Qualquer pessoa que consiga passar pelo %3$@ aqui poderá desbloquear aquele Mac. Não é possível iniciar sessão após o Mac reiniciar."
+            "value": "A senha que você usa para iniciar sessão neste Mac. Ela permanece neste dispositivo, protegida pelo %1$@, e não é sincronizada. Quando você conecta e o Mac está bloqueado, o Open0 pede o %2$@ e inicia a sessão. Qualquer pessoa que consiga passar pelo %3$@ aqui poderá desbloquear aquele Mac. Não é possível iniciar sessão após o Mac reiniciar."
           }
         }
       }
@@ -22359,42 +22439,42 @@
         }
       }
     },
-    "The update isn't signed by Porthole's developer, so it wasn't installed.": {
+    "The update isn't signed by Open0's developer, so it wasn't installed.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Update ist nicht vom Porthole-Entwickler signiert und wurde daher nicht installiert."
+            "value": "Das Update ist nicht vom Open0-Entwickler signiert und wurde daher nicht installiert."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La actualización no está firmada por el desarrollador de Porthole, por lo que no se ha instalado."
+            "value": "La actualización no está firmada por el desarrollador de Open0, por lo que no se ha instalado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La mise à jour n'est pas signée par le développeur de Porthole et n'a donc pas été installée."
+            "value": "La mise à jour n'est pas signée par le développeur de Open0 et n'a donc pas été installée."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'aggiornamento non è firmato dallo sviluppatore di Porthole, quindi non è stato installato."
+            "value": "L'aggiornamento non è firmato dallo sviluppatore di Open0, quindi non è stato installato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アップデートがPortholeの開発者によって署名されていないため、インストールされませんでした。"
+            "value": "アップデートがOpen0の開発者によって署名されていないため、インストールされませんでした。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A atualização não é assinada pelo desenvolvedor do Porthole, por isso não foi instalada."
+            "value": "A atualização não é assinada pelo desenvolvedor do Open0, por isso não foi instalada."
           }
         }
       }
@@ -22599,82 +22679,82 @@
         }
       }
     },
-    "They open Porthole, choose Get Help and send you a link. You see their screen; you can't touch it.": {
+    "They open Open0, choose Get Help and send you a link. You see their screen; you can't touch it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie öffnen Porthole, wählen „Hilfe erhalten“ und senden dir einen Link. Du siehst ihren Bildschirm, kannst ihn aber nicht steuern."
+            "value": "Sie öffnen Open0, wählen „Hilfe erhalten“ und senden dir einen Link. Du siehst ihren Bildschirm, kannst ihn aber nicht steuern."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abren Porthole, eligen Recibir ayuda y te envían un enlace. Verás su pantalla, pero no podrás tocarla."
+            "value": "Abren Open0, eligen Recibir ayuda y te envían un enlace. Verás su pantalla, pero no podrás tocarla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ils ouvrent Porthole, choisissent Obtenir de l'aide et vous envoient un lien. Vous voyez leur écran ; vous ne pouvez pas interagir avec."
+            "value": "Ils ouvrent Open0, choisissent Obtenir de l'aide et vous envoient un lien. Vous voyez leur écran ; vous ne pouvez pas interagir avec."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprono Porthole, scelgono Ricevi assistenza e ti inviano un link. Vedi il loro schermo, ma non puoi controllarlo."
+            "value": "Aprono Open0, scelgono Ricevi assistenza e ti inviano un link. Vedi il loro schermo, ma non puoi controllarlo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "相手がPortholeを開き、「サポートを依頼」を選択してリンクを送信します。相手の画面を閲覧できますが、操作はできません。"
+            "value": "相手がOpen0を開き、「サポートを依頼」を選択してリンクを送信します。相手の画面を閲覧できますが、操作はできません。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eles abrem o Porthole, escolhem Obter Ajuda e enviam um link para você. Você vê a tela deles; não é possível controlá-la."
+            "value": "Eles abrem o Open0, escolhem Obter Ajuda e enviam um link para você. Você vê a tela deles; não é possível controlá-la."
           }
         }
       }
     },
-    "They see your screen in Porthole on their Mac. They can look, but not touch. Nothing stays connected afterwards.": {
+    "They see your screen in Open0 on their Mac. They can look, but not touch. Nothing stays connected afterwards.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie sehen deinen Bildschirm in Porthole auf ihrem Mac. Sie können zusehen, aber nicht steuern. Danach bleibt nichts verbunden."
+            "value": "Sie sehen deinen Bildschirm in Open0 auf ihrem Mac. Sie können zusehen, aber nicht steuern. Danach bleibt nichts verbunden."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ven tu pantalla en Porthole desde su Mac. Pueden mirar, pero no tocar. Después no se mantiene ninguna conexión."
+            "value": "Ven tu pantalla en Open0 desde su Mac. Pueden mirar, pero no tocar. Después no se mantiene ninguna conexión."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ils voient votre écran dans Porthole sur leur Mac. Ils peuvent regarder, mais pas interagir. Rien ne reste connecté par la suite."
+            "value": "Ils voient votre écran dans Open0 sur leur Mac. Ils peuvent regarder, mais pas interagir. Rien ne reste connecté par la suite."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vedono il tuo schermo in Porthole sul loro Mac. Possono guardare, ma non interagire. Al termine, non rimane alcuna connessione attiva."
+            "value": "Vedono il tuo schermo in Open0 sul loro Mac. Possono guardare, ma non interagire. Al termine, non rimane alcuna connessione attiva."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "相手のMacのPortholeにあなたの画面が表示されます。閲覧のみで操作はできません。終了後に接続が維持されることはありません。"
+            "value": "相手のMacのOpen0にあなたの画面が表示されます。閲覧のみで操作はできません。終了後に接続が維持されることはありません。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eles veem a sua tela no Porthole no Mac deles. Eles podem ver, mas não controlar. Nada permanece conectado depois."
+            "value": "Eles veem a sua tela no Open0 no Mac deles. Eles podem ver, mas não controlar. Nada permanece conectado depois."
           }
         }
       }
@@ -22799,42 +22879,42 @@
         }
       }
     },
-    "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Porthole menu.": {
+    "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Open0 menu.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Mac benötigt einen Kopplungscode für Tailcat. Scanne einen aus dem Porthole-Menü des Mac."
+            "value": "Dieser Mac benötigt einen Kopplungscode für Tailcat. Scanne einen aus dem Open0-Menü des Mac."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este Mac necesita un código de enlace para Tailcat. Escanea uno desde el menú de Porthole del Mac."
+            "value": "Este Mac necesita un código de enlace para Tailcat. Escanea uno desde el menú de Open0 del Mac."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce Mac nécessite un code de jumelage pour Tailcat. Scannez-en un depuis le menu Porthole du Mac."
+            "value": "Ce Mac nécessite un code de jumelage pour Tailcat. Scannez-en un depuis le menu Open0 du Mac."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo Mac richiede un codice di abbinamento per Tailcat. Scansionane uno dal menu di Porthole sul Mac."
+            "value": "Questo Mac richiede un codice di abbinamento per Tailcat. Scansionane uno dal menu di Open0 sul Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このMacにはTailcatのペアリングコードが必要です。MacのPortholeメニューからスキャンしてください。"
+            "value": "このMacにはTailcatのペアリングコードが必要です。MacのOpen0メニューからスキャンしてください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este Mac precisa de um código de emparelhamento para o Tailcat. Escaneie um no menu do Porthole no Mac."
+            "value": "Este Mac precisa de um código de emparelhamento para o Tailcat. Escaneie um no menu do Open0 no Mac."
           }
         }
       }
@@ -23119,70 +23199,70 @@
         }
       }
     },
-    "This isn't the Mac you added: it couldn't prove it's the same Porthole. If Porthole was reinstalled or reset on that Mac, remove it here and add it again.": {
+    "This isn't the Mac you added: it couldn't prove it's the same Open0. If Open0 was reinstalled or reset on that Mac, remove it here and add it again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dies ist nicht der Mac, den du hinzugefügt hast: Er konnte nicht bestätigen, dass es dasselbe Porthole ist. Falls Porthole dort neu installiert oder zurückgesetzt wurde, entferne den Mac hier und füge ihn erneut hinzu."
+            "value": "Dies ist nicht der Mac, den du hinzugefügt hast: Er konnte nicht bestätigen, dass es dasselbe Open0 ist. Falls Open0 dort neu installiert oder zurückgesetzt wurde, entferne den Mac hier und füge ihn erneut hinzu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este no es el Mac que añadiste: no ha podido demostrar que es el mismo Porthole. Si Porthole se ha reinstalado o restablecido en ese Mac, elimínalo aquí y vuelve a añadirlo."
+            "value": "Este no es el Mac que añadiste: no ha podido demostrar que es el mismo Open0. Si Open0 se ha reinstalado o restablecido en ese Mac, elimínalo aquí y vuelve a añadirlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce n'est pas le Mac que vous avez ajouté : impossible de prouver qu'il s'agit du même Porthole. Si Porthole a été réinstallé ou réinitialisé sur ce Mac, supprimez-le ici puis ajoutez-le à nouveau."
+            "value": "Ce n'est pas le Mac que vous avez ajouté : impossible de prouver qu'il s'agit du même Open0. Si Open0 a été réinstallé ou réinitialisé sur ce Mac, supprimez-le ici puis ajoutez-le à nouveau."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo non è il Mac che hai aggiunto: non ha potuto dimostrare di essere lo stesso Porthole. Se Porthole è stato reinstallato o ripristinato su quel Mac, rimuovilo da qui e aggiungilo di nuovo."
+            "value": "Questo non è il Mac che hai aggiunto: non ha potuto dimostrare di essere lo stesso Open0. Se Open0 è stato reinstallato o ripristinato su quel Mac, rimuovilo da qui e aggiungilo di nuovo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "これは追加したMacではありません。同じPortholeであることを証明できませんでした。そのMacでPortholeを再インストールまたはリセットした場合は、ここから削除して再度追加してください。"
+            "value": "これは追加したMacではありません。同じOpen0であることを証明できませんでした。そのMacでOpen0を再インストールまたはリセットした場合は、ここから削除して再度追加してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este não é o Mac que você adicionou: ele não pôde provar que é o mesmo Porthole. Se o Porthole foi reinstalado ou redefinido naquele Mac, remova-o aqui e adicione-o novamente."
+            "value": "Este não é o Mac que você adicionou: ele não pôde provar que é o mesmo Open0. Se o Open0 foi reinstalado ou redefinido naquele Mac, remova-o aqui e adicione-o novamente."
           }
         }
       }
     },
-    "This key can't list devices, so Porthole couldn't confirm it belongs to the tailnet this Mac is on. Check before saving.": {
+    "This key can't list devices, so Open0 couldn't confirm it belongs to the tailnet this Mac is on. Check before saving.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Schlüssel kann keine Geräte auflisten, daher konnte Porthole nicht bestätigen, dass er zum Tailnet dieses Mac gehört. Vor dem Sichern überprüfen."
+            "value": "Dieser Schlüssel kann keine Geräte auflisten, daher konnte Open0 nicht bestätigen, dass er zum Tailnet dieses Mac gehört. Vor dem Sichern überprüfen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta clave no puede listar dispositivos, por lo que Porthole no ha podido confirmar que pertenezca a la tailnet en la que está este Mac. Compruébalo antes de guardar."
+            "value": "Esta clave no puede listar dispositivos, por lo que Open0 no ha podido confirmar que pertenezca a la tailnet en la que está este Mac. Compruébalo antes de guardar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette clé ne peut pas lister les appareils, Porthole n'a donc pas pu confirmer qu'elle appartient au tailnet de ce Mac. Vérifiez avant d'enregistrer."
+            "value": "Cette clé ne peut pas lister les appareils, Open0 n'a donc pas pu confirmer qu'elle appartient au tailnet de ce Mac. Vérifiez avant d'enregistrer."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa chiave non può elencare i dispositivi, quindi Porthole non ha potuto confermare che appartenga alla tailnet di questo Mac. Controlla prima di salvare."
+            "value": "Questa chiave non può elencare i dispositivi, quindi Open0 non ha potuto confermare che appartenga alla tailnet di questo Mac. Controlla prima di salvare."
           }
         },
         "ja": {
@@ -23194,7 +23274,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta chave não pode listar dispositivos, então o Porthole não pôde confirmar se ela pertence à tailnet em que este Mac está. Verifique antes de salvar."
+            "value": "Esta chave não pode listar dispositivos, então o Open0 não pôde confirmar se ela pertence à tailnet em que este Mac está. Verifique antes de salvar."
           }
         }
       }
@@ -24079,42 +24159,42 @@
         }
       }
     },
-    "Update Porthole on the Mac to use the terminal.": {
+    "Update Open0 on the Mac to use the terminal.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktualisiere Porthole auf dem Mac, um das Terminal zu verwenden."
+            "value": "Aktualisiere Open0 auf dem Mac, um das Terminal zu verwenden."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Actualiza Porthole en el Mac para usar el terminal."
+            "value": "Actualiza Open0 en el Mac para usar el terminal."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettez à jour Porthole sur le Mac pour utiliser le terminal."
+            "value": "Mettez à jour Open0 sur le Mac pour utiliser le terminal."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiorna Porthole sul Mac per usare il terminale."
+            "value": "Aggiorna Open0 sul Mac per usare il terminale."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ターミナルを使用するには、MacのPortholeをアップデートしてください。"
+            "value": "ターミナルを使用するには、MacのOpen0をアップデートしてください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atualize o Porthole no Mac para usar o terminal."
+            "value": "Atualize o Open0 no Mac para usar o terminal."
           }
         }
       }
@@ -24485,42 +24565,42 @@
         }
       }
     },
-    "Waiting for approval. Porthole unlocks once it's approved.": {
+    "Waiting for approval. Open0 unlocks once it's approved.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warten auf Genehmigung. Porthole wird entsperrt, sobald es genehmigt wurde."
+            "value": "Warten auf Genehmigung. Open0 wird entsperrt, sobald es genehmigt wurde."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esperando aprobación. Porthole se desbloqueará una vez aprobado."
+            "value": "Esperando aprobación. Open0 se desbloqueará una vez aprobado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En attente d'approbation. Porthole se déverrouille une fois approuvé."
+            "value": "En attente d'approbation. Open0 se déverrouille une fois approuvé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In attesa di approvazione. Porthole si sbloccherà una volta approvato."
+            "value": "In attesa di approvazione. Open0 si sbloccherà una volta approvato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "承認を待機中。承認されるとPortholeのロックが解除されます。"
+            "value": "承認を待機中。承認されるとOpen0のロックが解除されます。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aguardando aprovação. O Porthole será desbloqueado assim que for aprovado."
+            "value": "Aguardando aprovação. O Open0 será desbloqueado assim que for aprovado."
           }
         }
       }
@@ -24605,42 +24685,42 @@
         }
       }
     },
-    "Welcome to Porthole.\nThis Mac lives on your device, so nothing you do here goes anywhere.\n\nClick here and type.": {
+    "Welcome to Open0.\nThis Mac lives on your device, so nothing you do here goes anywhere.\n\nClick here and type.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Willkommen bei Porthole.\nDieser Mac lebt auf deinem Gerät, also verlässt nichts, was du hier tust, dieses Gerät.\n\nKlicke hier und tippe."
+            "value": "Willkommen bei Open0.\nDieser Mac lebt auf deinem Gerät, also verlässt nichts, was du hier tust, dieses Gerät.\n\nKlicke hier und tippe."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Te damos la bienvenida a Porthole.\nEste Mac vive en tu dispositivo, así que nada de lo que hagas aquí saldrá de él.\n\nHaz clic aquí y escribe."
+            "value": "Te damos la bienvenida a Open0.\nEste Mac vive en tu dispositivo, así que nada de lo que hagas aquí saldrá de él.\n\nHaz clic aquí y escribe."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bienvenue dans Porthole.\nCe Mac réside sur votre appareil, donc rien de ce que vous faites ici ne va ailleurs.\n\nCliquez ici et tapez."
+            "value": "Bienvenue dans Open0.\nCe Mac réside sur votre appareil, donc rien de ce que vous faites ici ne va ailleurs.\n\nCliquez ici et tapez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benvenuto in Porthole.\nQuesto Mac vive sul tuo dispositivo, quindi nulla di ciò che fai qui viene trasmesso altrove.\n\nFai clic qui e digita."
+            "value": "Benvenuto in Open0.\nQuesto Mac vive sul tuo dispositivo, quindi nulla di ciò che fai qui viene trasmesso altrove.\n\nFai clic qui e digita."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeへようこそ。\nこのMacはあなたのデバイス上に存在するため、ここでの操作が外部に漏れることはありません。\n\nここをクリックして入力してください。"
+            "value": "Open0へようこそ。\nこのMacはあなたのデバイス上に存在するため、ここでの操作が外部に漏れることはありません。\n\nここをクリックして入力してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bem-vindo ao Porthole.\nEste Mac vive no seu dispositivo, então nada do que você faz aqui vai para outro lugar.\n\nClique aqui e digite."
+            "value": "Bem-vindo ao Open0.\nEste Mac vive no seu dispositivo, então nada do que você faz aqui vai para outro lugar.\n\nClique aqui e digite."
           }
         }
       }
@@ -24765,82 +24845,82 @@
         }
       }
     },
-    "You already have %@, and this Mac couldn't prove it's the same one. If you reset Porthole on it, forget that Mac first.": {
+    "You already have %@, and this Mac couldn't prove it's the same one. If you reset Open0 on it, forget that Mac first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du hast %@ bereits, und dieser Mac konnte nicht bestätigen, dass er derselbe ist. Falls du Porthole darauf zurückgesetzt hast, ignoriere den Mac zuerst."
+            "value": "Du hast %@ bereits, und dieser Mac konnte nicht bestätigen, dass er derselbe ist. Falls du Open0 darauf zurückgesetzt hast, ignoriere den Mac zuerst."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya tienes %@ y este Mac no ha podido demostrar que sea el mismo. Si has restablecido Porthole en él, omite ese Mac primero."
+            "value": "Ya tienes %@ y este Mac no ha podido demostrar que sea el mismo. Si has restablecido Open0 en él, omite ese Mac primero."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez déjà %@, et ce Mac n'a pas pu prouver qu'il s'agit du même. Si vous y avez réinitialisé Porthole, oubliez d'abord ce Mac."
+            "value": "Vous avez déjà %@, et ce Mac n'a pas pu prouver qu'il s'agit du même. Si vous y avez réinitialisé Open0, oubliez d'abord ce Mac."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai già %@ e questo Mac non ha potuto dimostrare di essere lo stesso. Se hai ripristinato Porthole su di esso, prima dissocia quel Mac."
+            "value": "Hai già %@ e questo Mac non ha potuto dimostrare di essere lo stesso. Se hai ripristinato Open0 su di esso, prima dissocia quel Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すでに%@は追加されていますが、このMacが同一であることを証明できませんでした。そのMacでPortholeをリセットした場合は、先にそのMacの登録を解除してください。"
+            "value": "すでに%@は追加されていますが、このMacが同一であることを証明できませんでした。そのMacでOpen0をリセットした場合は、先にそのMacの登録を解除してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Você já tem %@, e este Mac não pôde provar que é o mesmo. Se você redefiniu o Porthole nele, esqueça aquele Mac primeiro."
+            "value": "Você já tem %@, e este Mac não pôde provar que é o mesmo. Se você redefiniu o Open0 nele, esqueça aquele Mac primeiro."
           }
         }
       }
     },
-    "You already have %@, with another address. If you reset Porthole on it, forget that Mac first.": {
+    "You already have %@, with another address. If you reset Open0 on it, forget that Mac first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du hast bereits %@ mit einer anderen Adresse. Wenn du Porthole darauf zurücksetzt, ignoriere diesen Mac zuerst."
+            "value": "Du hast bereits %@ mit einer anderen Adresse. Wenn du Open0 darauf zurücksetzt, ignoriere diesen Mac zuerst."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya tienes %@ con otra dirección. Si restableces Porthole en él, omite ese Mac primero."
+            "value": "Ya tienes %@ con otra dirección. Si restableces Open0 en él, omite ese Mac primero."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez déjà %@, avec une autre adresse. Si vous y réinitialisez Porthole, oubliez d'abord ce Mac."
+            "value": "Vous avez déjà %@, avec une autre adresse. Si vous y réinitialisez Open0, oubliez d'abord ce Mac."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai già %@, con un altro indirizzo. Se ripristini Porthole su di esso, prima dissocia quel Mac."
+            "value": "Hai già %@, con un altro indirizzo. Se ripristini Open0 su di esso, prima dissocia quel Mac."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "別のアドレスを持つ%@がすでに存在します。そのMacでPortholeをリセットした場合は、先にそのMacの登録を解除してください。"
+            "value": "別のアドレスを持つ%@がすでに存在します。そのMacでOpen0をリセットした場合は、先にそのMacの登録を解除してください。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Você já tem %@, com outro endereço. Se você redefiniu o Porthole nele, esqueça esse Mac primeiro."
+            "value": "Você já tem %@, com outro endereço. Se você redefiniu o Open0 nele, esqueça esse Mac primeiro."
           }
         }
       }
@@ -25365,42 +25445,42 @@
         }
       }
     },
-    "Your tailnet ACL decides which devices can reach Porthole on port %@. Tailscale's default policy allows all your own devices.": {
+    "Your tailnet ACL decides which devices can reach Open0 on port %@. Tailscale's default policy allows all your own devices.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Tailnet-ACL entscheidet, welche Geräte Porthole auf Port %@ erreichen können. Die Standardrichtlinie von Tailscale erlaubt alle deine eigenen Geräte."
+            "value": "Deine Tailnet-ACL entscheidet, welche Geräte Open0 auf Port %@ erreichen können. Die Standardrichtlinie von Tailscale erlaubt alle deine eigenen Geräte."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La ACL de tu tailnet decide qué dispositivos pueden acceder a Porthole en el puerto %@. La política por omisión de Tailscale permite todos tus dispositivos."
+            "value": "La ACL de tu tailnet decide qué dispositivos pueden acceder a Open0 en el puerto %@. La política por omisión de Tailscale permite todos tus dispositivos."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'ACL de votre tailnet décide quels appareils peuvent atteindre Porthole sur le port %@. La politique par défaut de Tailscale autorise tous vos propres appareils."
+            "value": "L'ACL de votre tailnet décide quels appareils peuvent atteindre Open0 sur le port %@. La politique par défaut de Tailscale autorise tous vos propres appareils."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'ACL della tua tailnet decide quali dispositivi possono raggiungere Porthole sulla porta %@. La policy di default di Tailscale consente tutti i tuoi dispositivi."
+            "value": "L'ACL della tua tailnet decide quali dispositivi possono raggiungere Open0 sulla porta %@. La policy di default di Tailscale consente tutti i tuoi dispositivi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "tailnetのACLにより、ポート%@でPortholeにアクセスできるデバイスが決定されます。Tailscaleのデフォルトポリシーでは、あなた自身のすべてのデバイスが許可されています。"
+            "value": "tailnetのACLにより、ポート%@でOpen0にアクセスできるデバイスが決定されます。Tailscaleのデフォルトポリシーでは、あなた自身のすべてのデバイスが許可されています。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A ACL da sua tailnet decide quais dispositivos podem acessar o Porthole na porta %@. A política padrão do Tailscale permite todos os seus próprios dispositivos."
+            "value": "A ACL da sua tailnet decide quais dispositivos podem acessar o Open0 na porta %@. A política padrão do Tailscale permite todos os seus próprios dispositivos."
           }
         }
       }
@@ -25685,82 +25765,82 @@
         }
       }
     },
-    "change Porthole's lock": {
+    "change Open0's lock": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porthole-Sperre ändern"
+            "value": "Open0-Sperre ändern"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "cambiar el bloqueo de Porthole"
+            "value": "cambiar el bloqueo de Open0"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "modifier le verrouillage de Porthole"
+            "value": "modifier le verrouillage de Open0"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "modifica il blocco di Porthole"
+            "value": "modifica il blocco di Open0"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeのロックを変更"
+            "value": "Open0のロックを変更"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "alterar o bloqueio do Porthole"
+            "value": "alterar o bloqueio do Open0"
           }
         }
       }
     },
-    "change Porthole's settings": {
+    "change Open0's settings": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porthole-Einstellungen ändern"
+            "value": "Open0-Einstellungen ändern"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "cambiar los ajustes de Porthole"
+            "value": "cambiar los ajustes de Open0"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "modifier les réglages de Porthole"
+            "value": "modifier les réglages de Open0"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "modifica le impostazioni di Porthole"
+            "value": "modifica le impostazioni di Open0"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portholeの設定を変更"
+            "value": "Open0の設定を変更"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "alterar os ajustes do Porthole"
+            "value": "alterar os ajustes do Open0"
           }
         }
       }
@@ -25925,42 +26005,42 @@
         }
       }
     },
-    "macOS asks on this Mac before a terminal opens Documents, Desktop, Downloads and similar places, and the command waits until someone answers. To avoid that, turn on Porthole under Full Disk Access, then quit and reopen Porthole. If it isn't listed, choose Show in Finder and drag Porthole into the list. Every device you let open a terminal can then read those places.": {
+    "macOS asks on this Mac before a terminal opens Documents, Desktop, Downloads and similar places, and the command waits until someone answers. To avoid that, turn on Open0 under Full Disk Access, then quit and reopen Open0. If it isn't listed, choose Show in Finder and drag Open0 into the list. Every device you let open a terminal can then read those places.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS fragt auf diesem Mac nach, bevor ein Terminal Dokumente, Schreibtisch, Downloads und ähnliche Orte öffnet, und der Befehl wartet, bis jemand antwortet. Um dies zu vermeiden, aktiviere Porthole unter „Festplattenvollzugriff“, beende Porthole und öffne es erneut. Wenn es nicht aufgeführt ist, wähle „Im Finder anzeigen“ und ziehe Porthole in die Liste. Jedes Gerät, dem du das Öffnen eines Terminals erlaubst, kann dann diese Orte lesen."
+            "value": "macOS fragt auf diesem Mac nach, bevor ein Terminal Dokumente, Schreibtisch, Downloads und ähnliche Orte öffnet, und der Befehl wartet, bis jemand antwortet. Um dies zu vermeiden, aktiviere Open0 unter „Festplattenvollzugriff“, beende Open0 und öffne es erneut. Wenn es nicht aufgeführt ist, wähle „Im Finder anzeigen“ und ziehe Open0 in die Liste. Jedes Gerät, dem du das Öffnen eines Terminals erlaubst, kann dann diese Orte lesen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS pregunta en este Mac antes de que un terminal abra Documentos, Escritorio, Descargas y lugares similares, y el comando espera hasta que alguien responda. Para evitarlo, activa Porthole en Acceso total al disco, luego sal y vuelve a abrir Porthole. Si no aparece en la lista, elige Mostrar en el Finder y arrastra Porthole a la lista. Cualquier dispositivo al que permitas abrir un terminal podrá leer esos lugares."
+            "value": "macOS pregunta en este Mac antes de que un terminal abra Documentos, Escritorio, Descargas y lugares similares, y el comando espera hasta que alguien responda. Para evitarlo, activa Open0 en Acceso total al disco, luego sal y vuelve a abrir Open0. Si no aparece en la lista, elige Mostrar en el Finder y arrastra Open0 a la lista. Cualquier dispositivo al que permitas abrir un terminal podrá leer esos lugares."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS demande l'autorisation sur ce Mac avant qu'un terminal n'ouvre Documents, Bureau, Téléchargements et d'autres emplacements similaires, et la commande attend que quelqu'un réponde. Pour éviter cela, activez Porthole dans Accès complet au disque, puis quittez et rouvrez Porthole. S'il n'est pas dans la liste, choisissez Afficher dans le Finder et faites glisser Porthole dans la liste. Chaque appareil que vous autorisez à ouvrir un terminal pourra alors lire ces emplacements."
+            "value": "macOS demande l'autorisation sur ce Mac avant qu'un terminal n'ouvre Documents, Bureau, Téléchargements et d'autres emplacements similaires, et la commande attend que quelqu'un réponde. Pour éviter cela, activez Open0 dans Accès complet au disque, puis quittez et rouvrez Open0. S'il n'est pas dans la liste, choisissez Afficher dans le Finder et faites glisser Open0 dans la liste. Chaque appareil que vous autorisez à ouvrir un terminal pourra alors lire ces emplacements."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS chiede conferma su questo Mac prima che un terminale apra Documenti, Scrivania, Download e posizioni simili, e il comando attende una risposta. Per evitarlo, attiva Porthole in Accesso completo al disco, quindi esci e riapri Porthole. Se non è nell'elenco, scegli Mostra nel Finder e trascina Porthole nell'elenco. Ogni dispositivo a cui consenti di aprire un terminale potrà leggere quelle posizioni."
+            "value": "macOS chiede conferma su questo Mac prima che un terminale apra Documenti, Scrivania, Download e posizioni simili, e il comando attende una risposta. Per evitarlo, attiva Open0 in Accesso completo al disco, quindi esci e riapri Open0. Se non è nell'elenco, scegli Mostra nel Finder e trascina Open0 nell'elenco. Ogni dispositivo a cui consenti di aprire un terminale potrà leggere quelle posizioni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ターミナルが「書類」、「デスクトップ」、「ダウンロード」などの場所を開く前に、macOSはこのMac上で確認を求め、応答があるまでコマンドは待機します。これを回避するには、「フルディスクアクセス」でPortholeをオンにし、Portholeを終了して再度開いてください。リストにない場合は、「Finderで表示」を選択し、Portholeをリストにドラッグします。これにより、ターミナルを開くことを許可したすべてのデバイスがこれらの場所を読み取れるようになります。"
+            "value": "ターミナルが「書類」、「デスクトップ」、「ダウンロード」などの場所を開く前に、macOSはこのMac上で確認を求め、応答があるまでコマンドは待機します。これを回避するには、「フルディスクアクセス」でOpen0をオンにし、Open0を終了して再度開いてください。リストにない場合は、「Finderで表示」を選択し、Open0をリストにドラッグします。これにより、ターミナルを開くことを許可したすべてのデバイスがこれらの場所を読み取れるようになります。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O macOS pergunta neste Mac antes que um terminal abra Documentos, Mesa, Downloads e locais semelhantes, e o comando aguarda até que alguém responda. Para evitar isso, ative o Porthole em Acesso Total ao Disco, depois encerre e reabra o Porthole. Se ele não estiver na lista, escolha Mostrar no Finder e arraste o Porthole para a lista. Todos os dispositivos que você permitir abrir um terminal poderão ler esses locais."
+            "value": "O macOS pergunta neste Mac antes que um terminal abra Documentos, Mesa, Downloads e locais semelhantes, e o comando aguarda até que alguém responda. Para evitar isso, ative o Open0 em Acesso Total ao Disco, depois encerre e reabra o Open0. Se ele não estiver na lista, escolha Mostrar no Finder e arraste o Open0 para a lista. Todos os dispositivos que você permitir abrir um terminal poderão ler esses locais."
           }
         }
       }

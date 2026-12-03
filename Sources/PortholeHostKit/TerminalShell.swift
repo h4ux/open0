@@ -53,7 +53,7 @@ public final class TerminalShell: @unchecked Sendable {
         // Nothing from the host's own environment is passed on.
         let env = ["HOME=\(home)", "USER=\(user)", "LOGNAME=\(user)", "SHELL=\(shell)", "TERM=xterm-256color",
                    "COLORTERM=truecolor", "LANG=en_US.UTF-8", "PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
-                   "TERM_PROGRAM=Porthole"]
+                   "TERM_PROGRAM=Open0"]
 
         var actions: posix_spawn_file_actions_t?
         posix_spawn_file_actions_init(&actions)

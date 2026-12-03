@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Opens Porthole again after a crash. Standard input is a pipe from the app, which marks it
+// Opens Open0 again after a crash. Standard input is a pipe from the app, which marks it
 // when it quits. If it closes without the mark, the app crashed or was killed.
 
 import AppKit

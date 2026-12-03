@@ -6,7 +6,7 @@
 
 ```sh
 ./scripts/bootstrap.sh && swift build -c release && swift test
-.build/release/porthole-host --mode both --pair     # or run the PortholeMac app; Settings › General › Both
+.build/release/open0-host --mode both --pair     # or run the PortholeMac app; Settings › General › Both
 ```
 
 Run the iOS app on a real device (the simulator has no hardware HEVC decode).
@@ -23,7 +23,7 @@ Write results into the plan doc. The HUD shows `route · path · latency · fps`
 | 4 | Text readability on iPad (Retina capture, 20 Mbps) | small text legible when zoomed |
 | 5 | Input: trackpad mode (iPhone), touch mode (iPad), Magic Keyboard (⌘-Tab via toolbar ⌘ + Tab) | clicks land where expected, double-click works, no stuck keys after disconnect |
 | 6 | Kill the app mid-drag | Mac releases the mouse button |
-| 7 | Restart `porthole-host` | the phone reconnects without re-pairing (stable Tailcat address) |
+| 7 | Restart `open0-host` | the phone reconnects without re-pairing (stable Tailcat address) |
 | 8 | Unpaired second phone with the same `porthole://` link after it's used | pairing refused |
 | 9 | Tailscale: add the Mac by name on a phone with no pairing | connects; Mac menu shows your Tailscale user + device |
 | 10 | Tailscale ACL denies port 7300 to that phone | can't connect (and nothing to revoke on the Mac) |

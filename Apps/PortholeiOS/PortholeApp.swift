@@ -310,7 +310,7 @@ struct HomeView: View {
         VStack(spacing: 14) {
             AppGlyph(size: 72).padding(.top, 40)
             Text("Control your Macs from anywhere").font(.title3.weight(.semibold))
-            Text("Install Porthole on your Mac, then add it here. With Tailscale there's no pairing. Without it, scan a code once.")
+            Text("Install Open0 on your Mac, then add it here. With Tailscale there's no pairing. Without it, scan a code once.")
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .frame(maxWidth: 460)
             Button { add() } label: {
@@ -508,7 +508,7 @@ struct AddMacView: View {
                 }
             }
             if !finder.searching, finder.found.isEmpty {
-                Text("No other Macs with Porthole found. Macs need Porthole 0.3.3 or later from GitHub to find others.")
+                Text("No other Macs with Open0 found. Macs need Open0 0.3.3 or later from GitHub to find others.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             ScrollView {
@@ -572,7 +572,7 @@ struct AddMacView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(.tint.opacity(0.4), lineWidth: 2))
             }
-            Text("On your Mac, open the Porthole menu and choose **Add a Device**.")
+            Text("On your Mac, open the Open0 menu and choose **Add a Device**.")
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             DisclosureGroup("Paste a link instead", isExpanded: $showPaste) {
                 HStack {
@@ -581,7 +581,7 @@ struct AddMacView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Button("Add") {
-                        if let invite = PairingInvite(string: pasted) { add(invite) } else { fail(String(localized: "That isn't a Porthole link.")) }
+                        if let invite = PairingInvite(string: pasted) { add(invite) } else { fail(String(localized: "That isn't an Open0 link.")) }
                     }
                     .disabled(busy || pasted.isEmpty)
                 }
@@ -596,7 +596,7 @@ struct AddMacView: View {
             AppGlyph(size: 64)
             Text("Add \(invite.hostName)?").font(.title3.weight(.semibold))
             Text(invite.isTailcatPairing ? String(localized: "This pairs over Tailcat. The link works once and expires in a few minutes.")
-                                         : String(localized: "Porthole checks that it is on your tailnet. Add it only if you trust where this link came from."))
+                                         : String(localized: "Open0 checks that it is on your tailnet. Add it only if you trust where this link came from."))
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button { add(invite) } label: { Text(busy ? String(localized: "Connecting…") : String(localized: "Add Mac")).frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent).controlSize(.large).disabled(busy)
