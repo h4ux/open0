@@ -4,8 +4,8 @@
 # Read it first, or set PORTHOLE_APPS to install somewhere other than /Applications.
 set -eu
 
-VERSION=0.3.3
-SHA256=0fd2102f30dcd4e3a095fda34f2fa94708874046e783b06b825c6317430b78d9
+VERSION=0.3.4
+SHA256=6c9df3ffa92988964702e41491eaa7b8a4bebc629a83622f288aa12052ac1bdd
 URL="https://github.com/h4ux/porthole/releases/download/v$VERSION/Porthole-$VERSION.dmg"
 REQUIREMENT='identifier "app.porthole.mac" and anchor apple generic and notarized'
 
