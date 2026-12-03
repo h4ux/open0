@@ -209,7 +209,12 @@ final class Session: @unchecked Sendable {
     private func change(_ r: DisplayRequest) async {
         await turn.take {
             guard !heardLock.withLock({ stopped }) else { return }
-            if let id = r.id, MacDisplays.activeIDs.contains(id) { chosenDisplay = id }
+            if let id = r.id, MacDisplays.activeIDs.contains(id) {
+                let leaving = chosenDisplay ?? CGMainDisplayID()
+                chosenDisplay = id
+                // Don't leave a display we fitted stuck at its reduced size once we stop watching it.
+                if id != leaving { sizes.restore(leaving) }
+            }
             await streamer?.stop()
             let id = chosenDisplay ?? CGMainDisplayID()
             if let w = r.fitWidth, let h = r.fitHeight {
