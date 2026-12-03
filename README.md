@@ -222,4 +222,6 @@ To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Changes are in [CHANGELO
 
 Not affiliated with Tailscale or Apple.
 
-[Apache-2.0](LICENSE).
+[Apache-2.0](LICENSE). The apps also include [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) (MIT)
+and the Symbols Nerd Font for terminal icons (MIT, icon sets under their own licenses:
+[Apps/PortholeShared/Fonts](Apps/PortholeShared/Fonts)).

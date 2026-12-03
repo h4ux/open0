@@ -19,15 +19,11 @@ struct TerminalScreen: TerminalRepresentable {
 
     private func make(_ c: Coordinator) -> TerminalView {
         let view = TerminalView(frame: CGRect(x: 0, y: 0, width: 400, height: 400))
+        TerminalFont.apply(to: view)
+        view.nativeForegroundColor = .white
+        view.nativeBackgroundColor = .black
         #if os(iOS)
-        view.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
-        view.nativeForegroundColor = .white
-        view.nativeBackgroundColor = .black
         view.backgroundColor = .black
-        #else
-        view.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
-        view.nativeForegroundColor = .white
-        view.nativeBackgroundColor = .black
         #endif
         view.terminalDelegate = c
         c.attach(view)
