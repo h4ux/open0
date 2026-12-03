@@ -63,7 +63,11 @@ final class MacSyncTests: XCTestCase {
     }
 
     func testOwnMacAndNewerFormatAreLeftAlone() {
-        XCTAssertEqual(MacSync.merge(local: [], remote: [mac()], skip: "a"), .init())
+        let own = ["studio.example.ts.net:7300", "100.101.102.103:7300"]
+        for e in ["studio.example.ts.net:7300", "Studio.example.ts.net.:7300", "studio:7300", "100.101.102.103:7300"] { XCTAssertTrue(MacSync.isOwn(e, own: own), e) }
+        for e in ["studio.example.net:7300", "studio.example.com:7300", "100:7300", "203.0.113.5:7300", ":7300", ""] { XCTAssertFalse(MacSync.isOwn(e, own: own), e) }
+        XCTAssertFalse(MacSync.isOwn(nil, own: own))
+        XCTAssertFalse(MacSync.isOwn("studio:7300", own: []))
         XCTAssertEqual(MacSync.merge(local: [local(mac())], remote: [], unreadable: ["a"]), .init())
     }
 

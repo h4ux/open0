@@ -29,6 +29,11 @@ struct PortholeMacApp: App {
         Window("Macs", id: "macs") {
             LockGate(reason: String(localized: "show your Macs")) { MacsView().environmentObject(hosts) }.themed()
                 .onAppear { hosts.ownHostID = model.server?.hostID; hosts.sync() }
+                .onReceive(model.$snapshot) { s in
+                    let ts = s?.tailscale
+                    let own = [s?.tailscaleEndpoint, ts?.dnsName, ts?.ipv4].compactMap { $0 }
+                    if own != hosts.ownEndpoints { hosts.ownEndpoints = own }
+                }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in hosts.sync() }
         }
         .defaultSize(width: 560, height: 380)
@@ -37,7 +42,7 @@ struct PortholeMacApp: App {
             .defaultSize(width: 440, height: 420)
 
         WindowGroup(id: "session", for: OpenRequest.self) { $open in
-            if let open, let host = hosts.hosts.first(where: { $0.id == open.hostID }) {
+            if let open, let host = hosts.hosts.first(where: { $0.id == open.hostID }), !hosts.isThisMac(host) {
                 LockGate(reason: "connect", connectingTo: host.name) {
                     ClientSessionView(model: SessionModel(host: host, kind: open.kind, onConnected: { hosts.markConnected(host, device: $0) },
                                                           onHostsTerminal: { hosts.setHostsTerminal($0, for: host) }))

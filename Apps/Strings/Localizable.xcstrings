@@ -428,16 +428,16 @@
     },
     "%@ · %@ · view only": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ · %2$@ · view only"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "%@ · %@ · nur ansehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@ · view only"
           }
         },
         "es": {
@@ -1165,6 +1165,46 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "90 dias"
+          }
+        }
+      }
+    },
+    "A Mac can't control itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ein Mac kann sich nicht selbst steuern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un Mac no puede controlarse a sí mismo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un Mac ne peut pas se contrôler lui-même."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un Mac non può controllare se stesso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Macは自分自身を操作できません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um Mac não pode controlar a si mesmo."
           }
         }
       }
@@ -1971,16 +2011,16 @@
     },
     "Adds the tag and lets %@ reach tagged Macs on port %@. It doesn't tag this Mac: you do that on Tailscale's Machines page. A tagged Mac no longer belongs to you on Tailscale, so finding your other Macs stops working for it, and undoing that means signing in again on that Mac.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Adds the tag and lets %1$@ reach tagged Macs on port %2$@. It doesn't tag this Mac: you do that on Tailscale's Machines page. A tagged Mac no longer belongs to you on Tailscale, so finding your other Macs stops working for it, and undoing that means signing in again on that Mac."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Fügt den Tag hinzu und lässt %@ getaggte Macs über Port %@ erreichen. Dieser Mac wird dadurch nicht getaggt: Das machst du in Tailscale auf der Seite „Machines“. Ein getaggter Mac gehört in Tailscale nicht mehr dir, daher findet er deine anderen Macs nicht mehr. Um das rückgängig zu machen, musst du dich auf diesem Mac neu anmelden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Adds the tag and lets %1$@ reach tagged Macs on port %2$@. It doesn't tag this Mac: you do that on Tailscale's Machines page. A tagged Mac no longer belongs to you on Tailscale, so finding your other Macs stops working for it, and undoing that means signing in again on that Mac."
           }
         },
         "es": {
@@ -7897,16 +7937,16 @@
     },
     "Free for %@, then %@ a year": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Free for %1$@, then %2$@ a year"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "%@ kostenlos, danach %@ im Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Free for %1$@, then %2$@ a year"
           }
         },
         "es": {
@@ -9423,16 +9463,16 @@
     },
     "Lets %@ reach Porthole on their own devices, on port %@.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Lets %1$@ reach Porthole on their own devices, on port %2$@."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Lässt %@ Porthole auf den jeweils eigenen Geräten über Port %@ erreichen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Lets %1$@ reach Porthole on their own devices, on port %2$@."
           }
         },
         "es": {
@@ -15029,16 +15069,16 @@
     },
     "Practice %lld of %lld. Try it here.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Practice %1$lld of %2$lld. Try it here."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Übung %lld von %lld. Probiere es hier aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Practice %1$lld of %2$lld. Try it here."
           }
         },
         "es": {
@@ -21315,16 +21355,16 @@
     },
     "The password you use to log in to this Mac. It stays on this device, protected by %@, and isn't synced. When you connect and the Mac is locked, Porthole asks for %@ and logs in. Anyone who can pass %@ here can then unlock that Mac. It can't log in after the Mac restarts.": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "The password you use to log in to this Mac. It stays on this device, protected by %1$@, and isn't synced. When you connect and the Mac is locked, Porthole asks for %2$@ and logs in. Anyone who can pass %3$@ here can then unlock that Mac. It can't log in after the Mac restarts."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Das Passwort, mit dem du dich bei diesem Mac anmeldest. Es bleibt auf diesem Gerät, geschützt durch %@, und wird nicht synchronisiert. Wenn du dich verbindest und der Mac gesperrt ist, fragt Porthole nach %@ und meldet dich an. Wer hier %@ überwinden kann, kann dann diesen Mac entsperren. Nach einem Neustart des Mac ist die Anmeldung nicht möglich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "The password you use to log in to this Mac. It stays on this device, protected by %1$@, and isn't synced. When you connect and the Mac is locked, Porthole asks for %2$@ and logs in. Anyone who can pass %3$@ here can then unlock that Mac. It can't log in after the Mac restarts."
           }
         },
         "es": {
@@ -21915,6 +21955,46 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "O que experimentar"
+          }
+        }
+      }
+    },
+    "This Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieser Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este Mac"
           }
         }
       }
@@ -23521,16 +23601,16 @@
     },
     "Version %@ (%@)": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Version %1$@ (%2$@)"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "Version %@ (%@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Version %1$@ (%2$@)"
           }
         },
         "es": {

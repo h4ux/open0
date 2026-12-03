@@ -161,7 +161,7 @@ final class HostsModel: ObservableObject {
             let local = hosts.map { h in
                 MacSync.Local(mac: h.synced, paired: h.deviceSecret != nil, fromSync: h.fromSync == true)
             }
-            let result = MacSync.merge(local: local, remote: remote, unreadable: unreadable, skip: ownHostID)
+            let result = MacSync.merge(local: local, remote: remote, unreadable: unreadable)
             let before = hosts
             for id in result.remove { if let h = hosts.first(where: { $0.id == id }) { drop(h) } }
             for m in result.update { if let i = hosts.firstIndex(where: { $0.id == m.id }) { hosts[i].apply(m) } }
@@ -233,14 +233,11 @@ final class HostsModel: ObservableObject {
         sync()
     }
 
-    /// The Mac this app runs on, which can't control itself.
-    var ownHostID: String? {
-        didSet {
-            guard let id = ownHostID, id != oldValue else { return }
-            // Synced before this was known.
-            let others = hosts.filter { $0.id != id || $0.fromSync != true }
-            if others.count != hosts.count { hosts = others; save() }
-        }
+    /// The Mac this app runs on, which can't control itself. Listed when it came from sync, but only to see.
+    @Published var ownHostID: String?
+    @Published var ownEndpoints: [String] = []
+    func isThisMac(_ host: PairedHost) -> Bool {
+        host.id == ownHostID || MacSync.isOwn(host.routes.tailscaleEndpoint, own: ownEndpoints)
     }
 
     private func upsert(_ host: PairedHost) throws {

@@ -72,36 +72,45 @@ struct MacsView: View {
     }
 
     private func row(_ host: PairedHost) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: host.symbol).font(.title2).foregroundStyle(.tint).frame(width: 34)
+        let own = hosts.isThisMac(host)
+        return HStack(spacing: 12) {
+            Image(systemName: own ? DeviceInfo.current.symbol : host.symbol).font(.title2).foregroundStyle(own ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)).frame(width: 34)
             VStack(alignment: .leading, spacing: 2) {
-                Text(host.name).font(.headline)
-                Text(host.needsPairing ? String(localized: "Synced from iCloud. Pair this Mac with it to connect.")
+                HStack(spacing: 6) {
+                    Text(host.name).font(.headline).lineLimit(1).foregroundStyle(own ? .secondary : .primary)
+                    if own {
+                        Text("This Mac").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                            .padding(.horizontal, 7).padding(.vertical, 2).background(.quaternary, in: Capsule())
+                    }
+                }
+                Text(own ? (host.device ?? .current).summary ?? "" : host.needsPairing ? String(localized: "Synced from iCloud. Pair this Mac with it to connect.")
                      : [host.device?.summary, host.usesTailscale ? "Tailscale" : nil, host.usesTailcat ? "Tailcat" : nil,
                       host.lastConnected.map { "used \(relative($0))" }].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if host.needsPairing {
+            if own {
+                Button("Screen") {}.disabled(true).help("A Mac can't control itself.")
+            } else if host.needsPairing {
                 Button("Pair…") { adding = true }
             } else {
                 Button("Screen") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .screen)) }
                     .buttonStyle(.borderedProminent)
             }
-            if host.noTerminal != true, !host.needsPairing {
+            if host.noTerminal != true, !host.needsPairing, !own {
                 Button("Terminal") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .terminal)) }
             }
             Menu {
-                if host.usesTailscale && host.usesTailcat {
+                if !own, host.usesTailscale && host.usesTailcat {
                     Picker("Connect using", selection: Binding(get: { host.preferredRoute }, set: { hosts.setPreferredRoute($0, for: host) })) {
                         Text("Automatic").tag(ConnectionMode?.none)
                         Text("Tailscale").tag(ConnectionMode?.some(.tailscale))
                         Text("Tailcat").tag(ConnectionMode?.some(.tailcat))
                     }
                 }
-                UnlockMenuItems(host: host) { savingPassword = host }
+                if !own { UnlockMenuItems(host: host) { savingPassword = host } }
                 Button("Rename…") { newName = host.name; renaming = host }
-                Button("Forget This Mac…", role: .destructive) { removing = host }
+                if !own || !hosts.syncOn { Button("Forget This Mac…", role: .destructive) { removing = host } }
             } label: { Image(systemName: "ellipsis.circle") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .accessibilityLabel("Options for \(host.name)")
