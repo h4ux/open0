@@ -195,7 +195,6 @@ open Apps/Porthole.xcodeproj
 
 ## Roadmap
 
-- Mutual TLS inside the connection.
 - Video over QUIC datagrams.
 
 ## Layout

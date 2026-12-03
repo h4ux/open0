@@ -74,8 +74,8 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 
 1. Compile + spike tests (above).
 2. Terminal: done (TerminalShell, SwiftTerm client, off by default; Nerd Font icons via TerminalFont). Next: file transfer.
-3. Security gaps from SECURITY.md: pinned mutual TLS in stream,
-   SAS code on pairing, Face ID gate on iOS, audit log.
+3. Security gaps from SECURITY.md: done (Keychain, host key pinning `HostProof`, SAS code,
+   Face ID gate, audit log). Inner stream encryption only if a threat needs it.
 4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP. Adaptive bitrate: done (BitrateController).
 5. iCloud sync of saved connections: done (MacSync, SyncStore; items live in iCloud Keychain). Never sync a device key,
    pairing secret or Tailcat address: each device pairs on its own, so removing one device still works.

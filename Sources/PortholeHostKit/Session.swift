@@ -69,8 +69,12 @@ final class Session: @unchecked Sendable {
     private let clipboardQueue = DispatchQueue(label: "porthole.clipboard")
     private var clipboardAsked = Date.distantPast
 
+    /// The Mac's public key and its signature over the device's nonce, if it sent one.
+    private let proof: HostServer.Proof?
+
     init(channel: MessageChannel, info: SessionInfo, hostID: String, hostName: String, streamConfig: ScreenStreamer.Config,
-         autoRevokeDays: Int? = nil) {
+         autoRevokeDays: Int? = nil, proof: HostServer.Proof? = nil) {
+        self.proof = proof
         self.channel = channel
         self.info = info
         self.hostID = hostID
@@ -113,6 +117,8 @@ final class Session: @unchecked Sendable {
                autoRevokeDays: autoRevokeDays, acceptsPush: PushSender.available, kind: info.kind,
                acceptsQuality: info.kind == .screen, hostsTerminal: TerminalShell.available, acceptsUnlock: info.kind == .screen)
         ok.device = .current
+        ok.hostKey = proof?.key
+        ok.hostProof = proof?.signature
         guard info.kind == .screen else { return ok }
         let p = permissions()
         ok.acceptsClipboard = p.shareClipboard

@@ -120,3 +120,30 @@ extension Data {
         self.init(base64Encoded: b)
     }
 }
+
+/// Proves which Mac answered: a signature by the Mac's own key over the device's nonce and the
+/// Mac's ID. The device pins the key the first time and checks it every time after, so something
+/// else answering at a Mac's address can't pass for it.
+public enum HostProof {
+    static let context = Data("porthole-v1-host".utf8)
+    public static let nonceLength = 32
+
+    static func message(nonce: Data, hostID: String) -> Data { context + nonce + Data(hostID.utf8) }
+
+    public static func newKey() -> Data { Curve25519.Signing.PrivateKey().rawRepresentation }
+
+    /// Nil if `privateKey` isn't a signing key.
+    public static func publicKey(_ privateKey: Data) -> Data? {
+        (try? Curve25519.Signing.PrivateKey(rawRepresentation: privateKey))?.publicKey.rawRepresentation
+    }
+
+    public static func sign(privateKey: Data, nonce: Data, hostID: String) -> Data? {
+        guard nonce.count == nonceLength, let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: privateKey) else { return nil }
+        return try? key.signature(for: message(nonce: nonce, hostID: hostID))
+    }
+
+    public static func verify(publicKey: Data, signature: Data, nonce: Data, hostID: String) -> Bool {
+        guard let key = try? Curve25519.Signing.PublicKey(rawRepresentation: publicKey) else { return false }
+        return key.isValidSignature(signature, for: message(nonce: nonce, hostID: hostID))
+    }
+}

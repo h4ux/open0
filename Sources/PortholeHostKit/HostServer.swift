@@ -608,6 +608,15 @@ public final class HostServer: @unchecked Sendable {
         waiting.answer.resume(returning: allow)
     }
 
+    struct Proof { let key: Data, signature: Data }
+
+    /// Signs the device's nonce, if it sent one.
+    private func proof(for hello: Hello, hostID: String, signingKey: Data?) -> Proof? {
+        guard let nonce = hello.hostNonce, let signingKey, let key = HostProof.publicKey(signingKey),
+              let signature = HostProof.sign(privateKey: signingKey, nonce: nonce, hostID: hostID) else { return nil }
+        return Proof(key: key, signature: signature)
+    }
+
     private func handleHello(_ channel: MessageChannel, _ hello: Hello, via: ConnectionMode, peerIP: String?,
                              admitted: () -> Void) async throws {
         guard hello.protocolVersion == portholeProtocolVersion else {
@@ -673,6 +682,9 @@ public final class HostServer: @unchecked Sendable {
             var ok = AuthOK(hostID: snap.hostID, hostName: hostName, via: via, peerDescription: info.peerName, displays: [],
                             hostsTerminal: TerminalShell.available, macs: macs)
             ok.device = .current
+            let proof = proof(for: hello, hostID: snap.hostID, signingKey: snap.signingKey)
+            ok.hostKey = proof?.key
+            ok.hostProof = proof?.signature
             channel.send(.authOK, json: ok)
             channel.close()
             return
@@ -698,7 +710,8 @@ public final class HostServer: @unchecked Sendable {
 
         let session = Session(channel: channel, info: info, hostID: snap.hostID, hostName: hostName,
                               streamConfig: snap.settings.streamConfig,
-                              autoRevokeDays: via == .tailcat ? snap.settings.autoRevokeDays : nil)
+                              autoRevokeDays: via == .tailcat ? snap.settings.autoRevokeDays : nil,
+                              proof: proof(for: hello, hostID: snap.hostID, signingKey: snap.signingKey))
         session.shell = shell
         session.permissions = { [store] in store.snapshot.settings }
         session.terminalSize = size

@@ -29,7 +29,9 @@ user check on top of the ACL for shared tailnets. Settings › Access › Tailsc
 can add a rule to the policy with a key you paste. It goes only to api.tailscale.com, redirects are refused, and
 it is never stored. Porthole only adds entries, shows them first, and saves only if the policy is still the one it
 read. It won't change a policy that has no rules, is managed elsewhere, or belongs to another tailnet. Tailscale devices need no
-secret, so there is nothing to steal from the phone.
+secret, so there is nothing to steal from the phone. Each Mac has a signing key in its Keychain; a device pins it when it
+adds the Mac and then refuses to go on, before sending any input or password, when whatever answers at that address can't
+sign a fresh challenge with it.
 
 **Tailcat.**
 
@@ -89,7 +91,9 @@ APNs and database keys exist only as environment variables on the server.
 
 - The Mac keeps its secrets (Tailcat private key, device secrets, push send tokens, unlock keys) in the login
   keychain. Where that can't be used, such as a locked keychain over SSH, they stay in its 0600 state file.
-- No pinned mutual TLS inside the stream yet. Traffic is already WireGuard-encrypted end to end.
+- There is no encryption inside the stream beyond WireGuard's. The Mac's pinned key proves who answered, but over
+  Tailscale a peer that is itself allowed to reach the Mac could relay the connection and read it. Over Tailcat both ends
+  are pinned by WireGuard keys, so that doesn't apply.
 - The pairing code is 4 digits and derived from the link's token and the device's key. It stops a photographed
   code from being used unnoticed, not someone who also chooses what your device shows.
 - Tailcat's API can add allowlist keys but not remove them, so revocation restarts

@@ -34,16 +34,22 @@ Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token
 ## Session handshake
 
 ```
-client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?, device?}
+client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?, device?, hostNonce?}
 
 over Tailscale (ACL already passed; host runs `tailscale whois`):
-host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?, device?}
+host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?, device?, hostKey?, hostProof?}
 
 over Tailcat:
 host   → client challenge {protocolVersion, hostName, nonce(32)}
 client → host   auth      {deviceID, mac = HMAC-SHA256(deviceSecret, nonce ‖ "porthole-v1-session")}
 host   → client authOK    {…}
 ```
+
+**Which Mac answered.** `hostNonce` is 32 random bytes. The Mac answers with `hostKey`, its Ed25519 public key (32 bytes), and
+`hostProof` = Ed25519 signature over "porthole-v1-host" ‖ hostNonce ‖ UTF-8 hostID. The device pins `hostKey` when it adds the Mac
+(or, for a Mac saved earlier, the first time a proof checks out for that Mac's ID) and from then on sends nothing after `authOK`
+unless the proof checks out against the pinned key. A Mac that leaves the proof out counts as a different Mac. The private key
+stays in the Mac's Keychain; resetting Porthole there makes a new one, and devices must remove and add that Mac again.
 
 `device` is `{kind, model?, os?}` (also in `pairRequest` and `pairResponse`), such as `{macbook, "MacBook Air", "macOS 27.2"}`.
 It is shown next to the name and decides nothing; receivers keep only plain short text and the kinds they know.
@@ -110,8 +116,7 @@ The helper may send only `ping` and `requestKeyframe`; anything else ends the se
 
 ## Planned for v2
 
-Separate QUIC streams (video as datagrams), mutual TLS pinned to paired keys,
-video of several displays at once.
+Separate QUIC streams (video as datagrams), video of several displays at once.
 
 ## Session kinds
 

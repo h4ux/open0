@@ -60,6 +60,14 @@ final class HostSecretsTests: XCTestCase {
         XCTAssertEqual(again.device(id: "phone")?.secret, d.secret)
     }
 
+    func testTheSigningKeyIsMadeOnceAndKeptSecret() throws {
+        let store = try HostStore(directory: dir, service: service)
+        let key = try XCTUnwrap(store.snapshot.signingKey)
+        XCTAssertNotNil(HostProof.publicKey(key))
+        XCTAssertFalse(try fileText().contains(key.base64EncodedString()))
+        XCTAssertEqual(try reopen().snapshot.signingKey, key)
+    }
+
     func testAnOlderFileMovesIntoTheKeychain() throws {
         var old = HostState()
         old.tailcatIdentityJSON = "{\"private\":\"from before\"}"

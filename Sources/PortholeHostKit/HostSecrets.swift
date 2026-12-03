@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Mac's secrets — Tailcat identity, device secrets, push send tokens, unlock keys —
+// The Mac's secrets — Tailcat identity, signing key, device secrets, push send tokens, unlock keys —
 // live in one login-Keychain item. host.json keeps everything else.
 
 import Foundation
@@ -7,6 +7,7 @@ import Security
 
 struct HostSecrets: Codable, Equatable {
     var identity: String?
+    var signing: Data?
     var devices: [String: Data] = [:]
     var push: [String: String] = [:]
     var unlock: [String: Data] = [:]
@@ -14,7 +15,7 @@ struct HostSecrets: Codable, Equatable {
 
 extension HostState {
     var secrets: HostSecrets {
-        HostSecrets(identity: tailcatIdentityJSON,
+        HostSecrets(identity: tailcatIdentityJSON, signing: signingKey,
                     devices: Dictionary(devices.map { ($0.id, $0.secret) }) { a, _ in a },
                     push: Dictionary(pushGrants.map { ($0.id, $0.token) }) { a, _ in a },
                     unlock: Dictionary(unlockKeys.map { ($0.id, $0.key) }) { a, _ in a })
@@ -23,7 +24,7 @@ extension HostState {
     /// True when a secret is still written in the state itself (an older host.json, or the
     /// Keychain wasn't available).
     var hasInlineSecrets: Bool {
-        tailcatIdentityJSON != nil || devices.contains { !$0.secret.isEmpty }
+        tailcatIdentityJSON != nil || signingKey != nil || devices.contains { !$0.secret.isEmpty }
             || pushGrants.contains { !$0.token.isEmpty } || unlockKeys.contains { !$0.key.isEmpty }
     }
 
@@ -31,6 +32,7 @@ extension HostState {
     var withoutSecrets: HostState {
         var s = self
         s.tailcatIdentityJSON = nil
+        s.signingKey = nil
         for i in s.devices.indices { s.devices[i].secret = Data() }
         for i in s.pushGrants.indices { s.pushGrants[i].token = "" }
         for i in s.unlockKeys.indices { s.unlockKeys[i].key = Data() }
@@ -41,6 +43,7 @@ extension HostState {
     /// without one, and a removal that reached the Keychain but not the file stays a removal.
     mutating func fill(_ s: HostSecrets) {
         if tailcatIdentityJSON == nil { tailcatIdentityJSON = s.identity }
+        if signingKey == nil { signingKey = s.signing }
         devices = devices.compactMap { d in
             if !d.secret.isEmpty { return d }
             guard let secret = s.devices[d.id], !secret.isEmpty else { return nil }

@@ -46,9 +46,12 @@ public struct Hello: Codable, Sendable {
     /// With `probe`, over Tailscale: also name your other Macs on the tailnet.
     public var findMacs: Bool?
     public var device: DeviceInfo?
+    /// 32 random bytes the Mac signs in `AuthOK.hostProof`.
+    public var hostNonce: Data?
     public init(protocolVersion: Int = portholeProtocolVersion, deviceID: String?, deviceName: String, probe: Bool? = nil,
                 kind: SessionKind? = nil, terminalSize: TerminalSize? = nil, findMacs: Bool? = nil,
-                device: DeviceInfo? = nil) {
+                device: DeviceInfo? = nil, hostNonce: Data? = nil) {
+        self.hostNonce = hostNonce
         self.device = device
         self.findMacs = findMacs
         self.kind = kind
@@ -114,6 +117,9 @@ public struct AuthOK: Codable, Sendable {
     public var acceptsFit: Bool?
     /// What the host is.
     public var device: DeviceInfo?
+    /// The Mac's public signing key, and its signature over `Hello.hostNonce` (see `HostProof`).
+    public var hostKey: Data?
+    public var hostProof: Data?
     public init(hostID: String, hostName: String, via: ConnectionMode, peerDescription: String?, displays: [DisplayInfo],
                 autoRevokeDays: Int? = nil, acceptsPush: Bool? = nil, kind: SessionKind? = nil, acceptsQuality: Bool? = nil,
                 hostsTerminal: Bool? = nil, macs: [TailnetMac]? = nil, acceptsUnlock: Bool? = nil) {

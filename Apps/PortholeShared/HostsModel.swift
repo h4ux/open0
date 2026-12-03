@@ -33,6 +33,9 @@ struct PairedHost: Codable, Identifiable, Hashable {
     var offersTailcat: Bool?
     /// What the Mac said it is, when last connected.
     var device: DeviceInfo?
+    /// The Mac's signing key, pinned when it was added or first answered (see `HostProof`).
+    /// Stays on this device.
+    var hostKey: Data?
     var symbol: String { device?.symbol ?? "desktopcomputer" }
 
     /// Synced from a device that pairs with it: this device has no way in yet.
@@ -202,10 +205,12 @@ final class HostsModel: ObservableObject {
         return host
     }
 
-    func markConnected(_ host: PairedHost, device: DeviceInfo? = nil) {
+    /// `hostKey`: the key the Mac proved, pinned if none is yet.
+    func markConnected(_ host: PairedHost, device: DeviceInfo? = nil, hostKey: Data? = nil) {
         guard let i = hosts.firstIndex(where: { $0.id == host.id }) else { return }
         hosts[i].lastConnected = Date()
         if let device { hosts[i].device = device }
+        if hosts[i].hostKey == nil, let hostKey { hosts[i].hostKey = hostKey }
         save()
     }
 
@@ -240,7 +245,7 @@ final class HostsModel: ObservableObject {
         host.id == ownHostID || MacSync.isOwn(host.routes.tailscaleEndpoint, own: ownEndpoints)
     }
 
-    private func upsert(_ host: PairedHost) throws {
+    func upsert(_ host: PairedHost) throws {
         guard host.id != ownHostID else { throw ConnectorError.noRoute(String(localized: "That's this Mac.")) }
         if let i = hosts.firstIndex(where: { $0.id == host.id }) {
             // Merge: a Mac can be reachable both ways.
@@ -254,6 +259,10 @@ final class HostsModel: ObservableObject {
             if host.deviceSecret != nil, let a = old.tailcatAddress, a != host.routes.tailcatAddress {
                 throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), with another address. If you reset Porthole on it, forget that Mac first."))
             }
+            if let a = merged.hostKey, let b = host.hostKey, a != b {
+                throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), and this Mac couldn't prove it's the same one. If you reset Porthole on it, forget that Mac first."))
+            }
+            if merged.hostKey == nil { merged.hostKey = host.hostKey }
             if merged.macName != nil { merged.macName = host.name } else { merged.name = host.name }
             if old.tailscaleEndpoint == nil { merged.routes.tailscaleEndpoint = host.routes.tailscaleEndpoint }
             if host.deviceSecret != nil {
@@ -312,14 +321,19 @@ struct OpenedSession {
     let tailcatClient: TailcatClient?
     let route: String
     let authOK: AuthOK
+    /// The key the Mac proved it holds, if it did.
+    var hostKey: Data? = nil
 }
 
 enum ConnectorError: LocalizedError {
     case noRoute(String)
     case notPaired
     case noTerminal(String)
+    case notThisMac
     var errorDescription: String? {
         switch self {
+        case .notThisMac:
+            return String(localized: "This isn't the Mac you added: it couldn't prove it's the same Porthole. If Porthole was reinstalled or reset on that Mac, remove it here and add it again.")
         case .noRoute(let why), .noTerminal(let why): return why
         case .notPaired: return String(localized: "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Porthole menu.")
         }
@@ -421,7 +435,7 @@ enum Connector {
         return PairedHost(id: session.authOK.hostID, name: session.authOK.hostName, deviceID: nil, deviceSecret: nil,
                           routes: HostRoutes(tailcatAddress: nil, tailscaleEndpoint: endpoint),
                           port: port, pairedAt: Date(), noTerminal: session.authOK.hostsTerminal == false ? true : nil,
-                          device: session.authOK.device?.checked)
+                          device: session.authOK.device?.checked, hostKey: session.hostKey)
     }
 
     /// A Mac's answer to which other Macs you have on the tailnet.
@@ -434,6 +448,13 @@ enum Connector {
         return session.authOK.macs ?? []
     }
 
+    /// The Mac's key, if its signature over our nonce checks out.
+    static func provenKey(_ ok: AuthOK, nonce: Data) -> Data? {
+        guard let key = ok.hostKey, let signature = ok.hostProof,
+              HostProof.verify(publicKey: key, signature: signature, nonce: nonce, hostID: ok.hostID) else { return nil }
+        return key
+    }
+
     static func connect(_ host: PairedHost, kind: SessionKind = .screen, size: TerminalSize? = nil,
                         probeOnly: Bool = false, findMacs: Bool = false) async throws -> OpenedSession {
         let identity = try deviceIdentity()
@@ -443,8 +464,10 @@ enum Connector {
         let channel = MessageChannel(stream)
         do {
             let name = await deviceName()
+            let nonce = SessionAuth.randomBytes(HostProof.nonceLength)
             channel.send(.hello, json: Hello(deviceID: host.deviceID, deviceName: name, probe: probeOnly ? true : nil,
-                                           kind: kind, terminalSize: size, findMacs: findMacs ? true : nil, device: .current))
+                                           kind: kind, terminalSize: size, findMacs: findMacs ? true : nil, device: .current,
+                                           hostNonce: nonce))
             // Over Tailscale the host answers authOK right away (the ACL already
             // let us in). Over Tailcat it challenges for the paired secret.
             var frame = try await withTimeout(.seconds(20)) { try await channel.nextFrame() }
@@ -462,10 +485,15 @@ enum Connector {
             }
             guard frame.type == .authOK else { throw WireError.unexpected("unexpected \(frame.type)") }
             let ok = try frame.decodeJSON(AuthOK.self)
+            let proven = provenKey(ok, nonce: nonce)
+            // Nothing more is sent to a Mac that can't prove the pinned key: no input, no password.
+            if let pinned = host.hostKey, !(proven.map { SessionAuth.constantTimeEqual($0, pinned) } ?? false) {
+                throw ConnectorError.notThisMac
+            }
             if kind == .terminal, !probeOnly, ok.kind != .terminal {
                 throw ConnectorError.noRoute(String(localized: "Update Porthole on the Mac to use the terminal."))
             }
-            return OpenedSession(channel: channel, tailcatClient: client, route: route, authOK: ok)
+            return OpenedSession(channel: channel, tailcatClient: client, route: route, authOK: ok, hostKey: proven)
         } catch {
             channel.close()
             if let client { await client.close() }

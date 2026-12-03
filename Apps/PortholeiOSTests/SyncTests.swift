@@ -11,8 +11,9 @@ final class SyncTests: XCTestCase {
 
     override func setUp() async throws {
         guard let s = SyncStore.shared else { throw XCTSkip("no keychain group") }
+        // An unsigned build (CODE_SIGNING_ALLOWED=NO) can't use the group a Local.xcconfig names.
+        do { try s.removeAll() } catch SyncStore.Failure.keychain(errSecMissingEntitlement) { throw XCTSkip("unsigned build") }
         store = s
-        try store.removeAll()
         Keychain.delete("hosts")
         UserDefaults.standard.removeObject(forKey: SyncStore.enabledKey)
     }

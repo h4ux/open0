@@ -47,7 +47,8 @@ final class SessionModel: ObservableObject {
     private var advisor = QualityAdvisor()
     static let suggestKey = "suggestQuality"
 
-    let host: PairedHost
+    /// Gets the Mac's key once it proves one, so a reconnect checks it too.
+    private(set) var host: PairedHost
     let kind: SessionKind
     /// The terminal view. Output waits here until it is set.
     var onTerminal: ((TerminalEvent) -> Void)? {
@@ -80,11 +81,12 @@ final class SessionModel: ObservableObject {
     /// Only for a Mac found locked when connecting, never one you lock during the session.
     private var autoLogIn = false
 
-    private let onConnected: (DeviceInfo?) -> Void
+    /// What the Mac said it is, and the key it proved if it answered as this Mac.
+    private let onConnected: (DeviceInfo?, Data?) -> Void
     /// The Mac said whether it can open terminals.
     private let onHostsTerminal: (Bool) -> Void
 
-    init(host: PairedHost, kind: SessionKind = .screen, onConnected: @escaping (DeviceInfo?) -> Void = { _ in },
+    init(host: PairedHost, kind: SessionKind = .screen, onConnected: @escaping (DeviceInfo?, Data?) -> Void = { _, _ in },
          onHostsTerminal: @escaping (Bool) -> Void = { _ in }) {
         self.host = host
         self.kind = kind
@@ -124,7 +126,9 @@ final class SessionModel: ObservableObject {
                 canUnlock = kind == .screen && s.authOK.acceptsUnlock == true && s.authOK.hostID == host.id
                 advisor.restart(LockPolicy.now())
                 if canChangeQuality, quality != .high { s.channel.send(.quality, json: QualityRequest(level: quality)) }
-                onConnected(s.authOK.device?.checked)
+                let proven = s.authOK.hostID == host.id ? s.hostKey : nil
+                if host.hostKey == nil, let proven { host.hostKey = proven }
+                onConnected(s.authOK.device?.checked, proven)
                 if let hosts = s.authOK.hostsTerminal { onHostsTerminal(hosts) }
                 #if os(iOS)
                 if s.authOK.via == .tailcat, host.id != DemoMac.id {

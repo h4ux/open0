@@ -92,6 +92,8 @@ struct HostState: Codable {
     var hostID = UUID().uuidString
     var settings = HostSettings()
     var tailcatIdentityJSON: String?
+    /// Signs `HostProof`s, so devices can tell this Mac from anything else at its address.
+    var signingKey: Data?
     /// Pinned after the first start so the Tailcat address stays the same.
     var tailcatRegionID: Int?
     var devices: [PairedDevice] = []
@@ -107,6 +109,7 @@ struct HostState: Codable {
         hostID = try c.decodeIfPresent(String.self, forKey: .hostID) ?? UUID().uuidString
         settings = try c.decodeIfPresent(HostSettings.self, forKey: .settings) ?? HostSettings()
         tailcatIdentityJSON = try c.decodeIfPresent(String.self, forKey: .tailcatIdentityJSON)
+        signingKey = try c.decodeIfPresent(Data.self, forKey: .signingKey)
         tailcatRegionID = try c.decodeIfPresent(Int.self, forKey: .tailcatRegionID)
         devices = try c.decodeIfPresent([PairedDevice].self, forKey: .devices) ?? []
         pushGrants = try c.decodeIfPresent([StoredPushGrant].self, forKey: .pushGrants) ?? []
@@ -152,6 +155,7 @@ final class HostStore: @unchecked Sendable {
             state.fill(saved ?? HostSecrets())
             savedSecrets = saved
         }
+        if state.signingKey.flatMap(HostProof.publicKey) == nil { state.signingKey = HostProof.newKey() }
         // Moves the secrets of an older host.json into the Keychain.
         try write(state)
     }
