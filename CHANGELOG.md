@@ -11,7 +11,13 @@
 - iPhone, iPad and Mac: each Mac, iPhone and iPad shows its own icon (MacBook, Mac mini, Mac Studio, iMac and so on), model and system version, once connected with this version on both ends.
 - Mac: when the synced list includes the Mac you are on, it is marked This Mac and can't be opened.
 - Better VoiceOver, larger text and Reduce Motion support.
-- German, Spanish, French, Italian, Japanese and Brazilian Portuguese (drafts).
+- iPhone, iPad and Mac: an optional clipboard history in the menu and while connected. Picking an item copies it here and on the Mac.
+- Mac: a log of pairings, sessions and refused connections, in Settings › Access › Activity.
+- Mac: its keys move from its state file into the login keychain.
+- iPhone, iPad and Mac: each Mac proves it is the one you added, so something else answering at its address is refused. If you reset Porthole on a Mac, remove it from your devices and add it again.
+- The picture adapts its bitrate to the connection by itself, up to the quality you chose.
+- Terminal: icons from shell prompts such as oh-my-zsh, starship and powerlevel10k (on the Mac, in regular-weight text).
+- German, Spanish, French, Italian, Japanese and Brazilian Portuguese.
 - The sharing features need this version on both ends. Older versions still work together as before.
 
 ## 0.3.6
