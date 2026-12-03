@@ -15,6 +15,7 @@ configFiles:
   Release: Shared.xcconfig
 settings:
   base:
+    SWIFT_EMIT_LOC_STRINGS: YES      # scripts/strings.py keeps Apps/Strings in step
     # Keep the builder's home path out of shipped binaries.
     OTHER_SWIFT_FLAGS: "$(inherited) -file-prefix-map $(SRCROOT)/..=."
 targets:
@@ -26,7 +27,10 @@ targets:
     sources:
       - PortholeiOS
       - PortholeShared
+      - PortholeLinks
+      - Strings
     dependencies:
+      - target: PortholeWidgets
       - package: SwiftTerm
       - package: Porthole
         product: PortholeCore
@@ -53,6 +57,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
         PortholeSyncGroup: "$(PORTHOLE_SYNC_GROUP)"
+        PortholeAppGroup: "$(PORTHOLE_APP_GROUP)"
+        NSSupportsLiveActivities: true
         PortholePremium: "$(PORTHOLE_PREMIUM)"   # YES only in the App Store app; empty unlocks everything
         CFBundleShortVersionString: "0.3.6"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -75,6 +81,35 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
 
+  # Home and Lock Screen widgets, the Control Center button and the Live Activity.
+  PortholeWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - PortholeWidgets
+      - PortholeLinks
+      - Strings/Localizable.xcstrings
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.porthole.ios.widgets
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CURRENT_PROJECT_VERSION: "2"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: "$(PORTHOLE_WIDGET_ENTITLEMENTS)"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SKIP_INSTALL: YES
+    info:
+      path: PortholeWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Porthole
+        PortholeAppGroup: "$(PORTHOLE_APP_GROUP)"
+        CFBundleShortVersionString: "0.3.6"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
   # Mac app (free, open source): menu bar host, and client for other Macs.
   # This one is distributed directly; it can host a terminal and ask the tailscale CLI who connects.
   PortholeMac:
@@ -85,6 +120,7 @@ targets:
       - path: PortholeMac
         excludes: [Store.entitlements, Sync.entitlements, StoreSync.entitlements]
       - PortholeShared
+      - Strings/Localizable.xcstrings
     dependencies:
       - package: SwiftTerm
       - package: Porthole

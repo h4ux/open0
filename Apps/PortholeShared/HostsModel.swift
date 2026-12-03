@@ -109,6 +109,7 @@ final class HostsModel: ObservableObject {
         }
         syncOn = SyncStore.shared != nil && UserDefaults.standard.bool(forKey: SyncStore.enabledKey)
         sync()
+        publish()
     }
 
     // MARK: iCloud sync
@@ -131,7 +132,7 @@ final class HostsModel: ObservableObject {
     func eraseSync() {
         guard let store = SyncStore.shared else { return }
         setSync(false)
-        do { try store.removeAll() } catch { syncProblem = "Couldn't remove the list from iCloud Keychain. Try again." }
+        do { try store.removeAll() } catch { syncProblem = String(localized: "Couldn't remove the list from iCloud Keychain. Try again.") }
     }
 
     /// iCloud Keychain sends no notice of changes, so this runs when the app comes to the front and after edits.
@@ -172,7 +173,7 @@ final class HostsModel: ObservableObject {
             syncProblem = nil
         } catch {
             if case SyncStore.Failure.keychain(let status) = error, status == errSecInteractionNotAllowed { return }   // locked: next time
-            syncProblem = "Couldn't reach iCloud Keychain. Your Macs here are unchanged."
+            syncProblem = String(localized: "Couldn't reach iCloud Keychain. Your Macs here are unchanged.")
         }
     }
 
@@ -239,7 +240,7 @@ final class HostsModel: ObservableObject {
     }
 
     private func upsert(_ host: PairedHost) throws {
-        guard host.id != ownHostID else { throw ConnectorError.noRoute("That's this Mac.") }
+        guard host.id != ownHostID else { throw ConnectorError.noRoute(String(localized: "That's this Mac.")) }
         if let i = hosts.firstIndex(where: { $0.id == host.id }) {
             // Merge: a Mac can be reachable both ways.
             var merged = hosts[i]
@@ -247,10 +248,10 @@ final class HostsModel: ObservableObject {
             // addresses never change by themselves.
             let old = merged.routes
             if host.deviceSecret == nil, let a = old.tailscaleEndpoint, let b = host.routes.tailscaleEndpoint, a != b {
-                throw ConnectorError.noRoute("You already have \(merged.name), with another address. To use the new one, forget that Mac first.")
+                throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), with another address. To use the new one, forget that Mac first."))
             }
             if host.deviceSecret != nil, let a = old.tailcatAddress, a != host.routes.tailcatAddress {
-                throw ConnectorError.noRoute("You already have \(merged.name), with another address. If you reset Porthole on it, forget that Mac first.")
+                throw ConnectorError.noRoute(String(localized: "You already have \(merged.name), with another address. If you reset Porthole on it, forget that Mac first."))
             }
             if merged.macName != nil { merged.macName = host.name } else { merged.name = host.name }
             if old.tailscaleEndpoint == nil { merged.routes.tailscaleEndpoint = host.routes.tailscaleEndpoint }
@@ -290,8 +291,16 @@ final class HostsModel: ObservableObject {
         hosts.removeAll { $0.id == host.id }
     }
 
+    /// Siri, Spotlight and widgets follow the list.
+    func publish() {
+        #if os(iOS)
+        SystemLinks.update(hosts)
+        #endif
+    }
+
     private func save() {
         if let data = try? JSONEncoder().encode(hosts) { Keychain.set(data, for: "hosts") }
+        publish()
     }
 }
 
@@ -310,7 +319,7 @@ enum ConnectorError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noRoute(let why), .noTerminal(let why): return why
-        case .notPaired: return "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Porthole menu."
+        case .notPaired: return String(localized: "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Porthole menu.")
         }
     }
 }
@@ -341,7 +350,7 @@ enum Connector {
                      identity: Identity) async throws -> (ByteStream, TailcatClient?, String) {
         var lastError: Error?
         if tailscaleEndpoint != nil && tailcatAddress == nil && TailscaleInterface.tailnetIPv4() == nil {
-            throw ConnectorError.noRoute("Turn on Tailscale on this device (same tailnet as the Mac), then try again.")
+            throw ConnectorError.noRoute(String(localized: "Turn on Tailscale on this device (same tailnet as the Mac), then try again."))
         }
         if let endpoint = tailscaleEndpoint, TailscaleInterface.tailnetIPv4() != nil,
            let colon = endpoint.lastIndex(of: ":"), let p = UInt16(endpoint[endpoint.index(after: colon)...]) {
@@ -352,7 +361,7 @@ enum Connector {
                 guard let remote = stream.connection.currentPath?.remoteEndpoint,
                       TailscaleInterface.tailnetIP(remote) != nil else {
                     await stream.close()
-                    throw ConnectorError.noRoute("\(host) isn't on your tailnet, so Porthole didn't connect.")
+                    throw ConnectorError.noRoute(String(localized: "\(host) isn't on your tailnet, so Porthole didn't connect."))
                 }
                 return (stream, nil, "Tailscale")
             } catch {
@@ -371,15 +380,15 @@ enum Connector {
         }
         if let lastError { throw lastError }
         throw ConnectorError.noRoute(tailscaleEndpoint != nil
-            ? "This Mac uses Tailscale. Turn on Tailscale on this device (same tailnet) and try again."
-            : "No way to reach this Mac. Pair it again.")
+            ? String(localized: "This Mac uses Tailscale. Turn on Tailscale on this device (same tailnet) and try again.")
+            : String(localized: "No way to reach this Mac. Pair it again."))
     }
 
     /// Tailcat pairing: always over the throwaway pairing address in the QR.
     /// `onCode` gets the code to compare with the one on the Mac.
     static func pair(_ invite: PairingInvite, onCode: @escaping @MainActor (String) -> Void) async throws -> PairedHost {
         guard let token = invite.token, let pairingAddress = invite.pairingTailcatAddress else {
-            throw ConnectorError.noRoute("That isn't a Tailcat pairing code.")
+            throw ConnectorError.noRoute(String(localized: "That isn't a Tailcat pairing code."))
         }
         let identity = try deviceIdentity()
         let (stream, client, _) = try await open(tailscaleEndpoint: nil, tailcatAddress: pairingAddress,
@@ -444,13 +453,13 @@ enum Connector {
             }
             if frame.type == .refused {
                 let refused = try? frame.decodeJSON(Refused.self)
-                let why = refused?.reason ?? "The Mac refused the connection."
+                let why = refused?.reason ?? String(localized: "The Mac refused the connection.")
                 throw refused?.noTerminal == true ? ConnectorError.noTerminal(why) : ConnectorError.noRoute(why)
             }
             guard frame.type == .authOK else { throw WireError.unexpected("unexpected \(frame.type)") }
             let ok = try frame.decodeJSON(AuthOK.self)
             if kind == .terminal, !probeOnly, ok.kind != .terminal {
-                throw ConnectorError.noRoute("Update Porthole on the Mac to use the terminal.")
+                throw ConnectorError.noRoute(String(localized: "Update Porthole on the Mac to use the terminal."))
             }
             return OpenedSession(channel: channel, tailcatClient: client, route: route, authOK: ok)
         } catch {

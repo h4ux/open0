@@ -9,6 +9,12 @@
 //   PORTHOLE_MAC_ENTITLEMENTS = PortholeMac/Sync.entitlements
 //   PORTHOLE_STORE_ENTITLEMENTS = PortholeMac/StoreSync.entitlements
 // Push.entitlements needs PORTHOLE_SYNC_GROUP too.
+// For widgets that list your Macs (register the group for both IDs first):
+//   PORTHOLE_APP_GROUP = group.app.porthole
+//   PORTHOLE_IOS_ENTITLEMENTS = PortholeiOS/Full.entitlements
+//   PORTHOLE_WIDGET_ENTITLEMENTS = PortholeWidgets/Widgets.entitlements
+PORTHOLE_APP_GROUP =
+PORTHOLE_WIDGET_ENTITLEMENTS =
 PORTHOLE_BACKEND_HOST =
 PORTHOLE_PREMIUM =
 PORTHOLE_IOS_ENTITLEMENTS =

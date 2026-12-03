@@ -38,6 +38,9 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 - **Screen:** HEVC video with touch, trackpad, keyboard and Pencil. Quality can be changed while connected.
 - **Nano mode:** half fold an iPhone Duo and it works like a tiny laptop, with your Mac above and a keyboard and trackpad below.
 - **Terminal:** a real shell on your Mac that survives a dropped connection. Off until you allow it.
+- **Clipboard, files, sound and displays:** copy and paste both ways, exchange files, hear the Mac, switch displays or fit the Mac to your screen.
+- **Siri, Shortcuts, Spotlight, widgets and Control Center** open a Mac, and open sessions show on the Lock Screen.
+- **Demo Mac:** try it all without a Mac or a connection.
 - **Mac to Mac:** the Mac app both shares its screen and connects to other Macs.
 - **Get Help:** show your iPhone or iPad screen, view-only, to someone on a Mac (iOS 27).
 - **You stay in charge:** the Mac shows who is connected and how, with a Disconnect button. Unused devices lose access by themselves.
@@ -193,7 +196,6 @@ open Apps/Porthole.xcodeproj
 ## Roadmap
 
 - Mutual TLS inside the connection, and an audit log on the Mac.
-- Clipboard, file transfer, sound and several displays.
 - Adaptive video quality.
 
 ## Layout
@@ -204,6 +206,9 @@ Sources/PortholeHostKit   Mac engine: access rules, pairing, revocation, capture
 Sources/PortholeHost      porthole-host CLI
 Apps/PortholeMac          SwiftUI menu bar app
 Apps/PortholeShared       Client code both apps use
+Apps/PortholeLinks        What Siri, Spotlight and the widgets may know, and opening a Mac from them
+Apps/PortholeWidgets      Widgets, Control Center button, Live Activity
+Apps/Strings              Translations (scripts/strings.py). Drafts until a native speaker has reviewed them
 Apps/PortholeWatcher      Reopens the Mac app after a crash
 Apps/PortholeiOS          SwiftUI/UIKit iPhone + iPad app
 Apps/project.yml          XcodeGen spec for both apps

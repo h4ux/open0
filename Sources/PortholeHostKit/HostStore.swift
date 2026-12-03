@@ -35,6 +35,11 @@ public struct HostSettings: Codable, Equatable, Sendable {
     /// Stop the Mac from going to sleep by itself. Sessions always do, while they last.
     public var keepAwake = KeepAwake.never
 
+    /// What a connected device may do besides seeing and controlling the screen.
+    public var shareClipboard = true
+    public var shareAudio = true
+    public var allowResize = true
+
     public init() {}
 
     public init(from decoder: Decoder) throws {
@@ -51,6 +56,9 @@ public struct HostSettings: Codable, Equatable, Sendable {
         pushToPhones = try c.decodeIfPresent(Bool.self, forKey: .pushToPhones) ?? d.pushToPhones
         keepAwake = (try? c.decodeIfPresent(KeepAwake.self, forKey: .keepAwake)) ?? d.keepAwake
         tailnetTerminal = try c.decodeIfPresent(Bool.self, forKey: .tailnetTerminal) ?? d.tailnetTerminal
+        shareClipboard = try c.decodeIfPresent(Bool.self, forKey: .shareClipboard) ?? d.shareClipboard
+        shareAudio = try c.decodeIfPresent(Bool.self, forKey: .shareAudio) ?? d.shareAudio
+        allowResize = try c.decodeIfPresent(Bool.self, forKey: .allowResize) ?? d.allowResize
     }
 
     var streamConfig: ScreenStreamer.Config {

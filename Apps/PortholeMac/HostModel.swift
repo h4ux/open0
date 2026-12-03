@@ -49,7 +49,7 @@ final class HostModel: ObservableObject {
         } catch {
             server = nil
             if case WireError.unexpected(let why) = error { startError = why } else {
-                startError = "Couldn't load Porthole's settings: \(error.localizedDescription)"
+                startError = String(localized: "Couldn't load Porthole's settings: \(error.localizedDescription)")
             }
         }
         server?.onEvent = { [weak self] event in
@@ -63,7 +63,7 @@ final class HostModel: ObservableObject {
         Task {
             await start()
             if CrashGuard.restarted, startError == nil {
-                notify("Porthole restarted", "It stopped unexpectedly and is running again.")
+                notify(String(localized: "Porthole restarted"), String(localized: "It stopped unexpectedly and is running again."))
                 server?.announceRestart()
             }
         }
@@ -116,7 +116,7 @@ final class HostModel: ObservableObject {
     func setTerminal(_ on: Bool, device: PairedDevice) {
         // Taking access away never asks; giving it does.
         Task {
-            if on, !(await AppLock.shared.require("let \(device.name) open a terminal")) { return }
+            if on, !(await AppLock.shared.require(String(localized: "let \(device.name) open a terminal"))) { return }
             server?.setTerminalAllowed(on, deviceID: device.id)
             refresh()
         }
@@ -128,28 +128,28 @@ final class HostModel: ObservableObject {
             pairing = info
         case .pairingClosed:
             if pairing?.kind == .tailcat { pairing = nil }
-            if pairingResult == nil { pairingResult = "This code can't be used any more." }
+            if pairingResult == nil { pairingResult = String(localized: "This code can't be used any more.") }
             pairingRequest = nil
         case .pairingRequested(let r):
             pairingRequest = r
             NSApp.activate(ignoringOtherApps: true)
         case .paired(let name):
-            pairingResult = "\(name) is paired."
-            notify("Paired \(name)", "It can now connect to this Mac over Tailcat.")
+            pairingResult = String(localized: "\(name) is paired.")
+            notify(String(localized: "Paired \(name)"), String(localized: "It can now connect to this Mac over Tailcat."))
         case .revoked(let name, let reason):
-            notify("Removed \(name)", reason)
+            notify(String(localized: "Removed \(name)"), reason)
         case .sessionStarted(let s):
-            notify(s.kind == .terminal ? "\(s.peerName) opened a terminal on this Mac" : "\(s.peerName) is controlling this Mac",
-                   "Connected via \(s.viaName). Click the Porthole menu to disconnect.")
+            notify(s.kind == .terminal ? String(localized: "\(s.peerName) opened a terminal on this Mac") : String(localized: "\(s.peerName) is controlling this Mac"),
+                   String(localized: "Connected via \(s.viaName). Click the Porthole menu to disconnect."))
         case .error(let message):
             startError = message
         case .sessionEnded(let s):
-            notify("\(s.peerName) disconnected", "It can no longer control this Mac until it connects again.")
+            notify(String(localized: "\(s.peerName) disconnected"), String(localized: "It can no longer control this Mac until it connects again."))
         case .refused(let reason):
             // A peer can retry quickly, so show at most one a minute.
             if Date().timeIntervalSince(lastRefusalNotice) > 60 {
                 lastRefusalNotice = Date()
-                notify("Connection refused", reason)
+                notify(String(localized: "Connection refused"), reason)
             }
         case .stateChanged:
             break
@@ -208,7 +208,7 @@ final class HostModel: ObservableObject {
     /// On: alongside Tailscale. Off: Tailscale only.
     func setTailcat(_ on: Bool) {
         Task {
-            if on, !(await AppLock.shared.require("turn on Tailcat")) { return }
+            if on, !(await AppLock.shared.require(String(localized: "turn on Tailcat"))) { return }
             update { $0.mode = on ? .both : .tailscale }
         }
     }
@@ -217,7 +217,7 @@ final class HostModel: ObservableObject {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch {
-            startError = "Couldn't change the login item: \(error.localizedDescription)"
+            startError = String(localized: "Couldn't change the login item: \(error.localizedDescription)")
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }

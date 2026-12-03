@@ -20,7 +20,7 @@ struct UnlockBanner: View {
                     if model.canLogIn {
                         Button("Log In") { model.logIn() }.buttonStyle(.borderedProminent).controlSize(.small)
                     } else if !model.unlocking, UnlockStore.available {
-                        Button(UnlockStore.isSaved(model.host.id) ? "Change Password…" : "Save Password…") { saving = true }
+                        Button(UnlockStore.isSaved(model.host.id) ? String(localized: "Change Password…") : String(localized: "Save Password…")) { saving = true }
                             .buttonStyle(.bordered).controlSize(.small)
                     }
                     if !model.unlocking {
@@ -44,11 +44,11 @@ struct UnlockBanner: View {
     }
 
     private var text: String? {
-        if model.unlocking { return "Logging in…" }
+        if model.unlocking { return String(localized: "Logging in…") }
         if let m = model.unlockMessage { return m }
         guard model.macLocked, model.canUnlock else { return nil }
         // Without biometrics there is nothing to offer: type the password as before.
-        return model.canLogIn || UnlockStore.available ? "This Mac is locked." : nil
+        return model.canLogIn || UnlockStore.available ? String(localized: "This Mac is locked.") : nil
     }
 }
 
@@ -60,7 +60,7 @@ struct SavePasswordSheet: View {
     @State private var problem: String?
 
     private var explanation: String {
-        "The password you use to log in to this Mac. It stays on this device, protected by \(AppLock.methodName), and isn't synced. When you connect and the Mac is locked, Porthole asks for \(AppLock.methodName) and logs in. Anyone who can pass \(AppLock.methodName) here can then unlock that Mac. It can't log in after the Mac restarts."
+        String(localized: "The password you use to log in to this Mac. It stays on this device, protected by \(AppLock.methodName), and isn't synced. When you connect and the Mac is locked, Porthole asks for \(AppLock.methodName) and logs in. Anyone who can pass \(AppLock.methodName) here can then unlock that Mac. It can't log in after the Mac restarts.")
     }
 
     private func save() {

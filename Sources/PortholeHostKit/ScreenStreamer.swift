@@ -49,12 +49,12 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
     private var retryTimer: DispatchSourceTimer?
 
     /// The main display, woken first if it is off.
-    static func awakeDisplay() async throws -> SCDisplay {
+    static func awakeDisplay(_ id: CGDirectDisplayID? = nil) async throws -> SCDisplay {
         var last: Error?
         for attempt in 0..<3 {
             let awake = await Display.ensureAwake()
             do {
-                let display = try await mainDisplay()
+                let display = try await find(id)
                 if awake || attempt == 2 { return display }
             } catch { last = error }
             try await Task.sleep(for: .milliseconds(700))
@@ -62,9 +62,11 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         throw last ?? WireError.unexpected("no display to capture")
     }
 
-    static func mainDisplay() async throws -> SCDisplay {
+    /// That display, or the main one when it's gone.
+    static func find(_ id: CGDirectDisplayID?) async throws -> SCDisplay {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         let mainID = CGMainDisplayID()
+        if let id, let wanted = content.displays.first(where: { $0.displayID == id }) { return wanted }
         guard let display = content.displays.first(where: { $0.displayID == mainID }) ?? content.displays.first else {
             throw WireError.unexpected("The Mac's display is off and couldn't be turned on. If its lid is closed, open it or connect a display.")
         }
@@ -87,10 +89,6 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         self.width = w & ~1
         self.height = h & ~1
         super.init()
-    }
-
-    var displayInfo: DisplayInfo {
-        DisplayInfo(id: display.displayID, name: "Display \(display.displayID)", pixelWidth: width, pixelHeight: height)
     }
 
     // MARK: Lifecycle

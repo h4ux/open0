@@ -100,6 +100,15 @@ public struct AuthOK: Codable, Sendable {
     public var macs: [TailnetMac]?
     /// The host says when it is locked and can log in with a password the device sealed for it.
     public var acceptsUnlock: Bool?
+    /// The host's clipboard can be read and set, and files can be sent.
+    public var acceptsClipboard: Bool?
+    /// The host can send what it plays.
+    public var acceptsAudio: Bool?
+    /// The host answers `selectDisplay`. `displays` then lists every display and `display` the one shown.
+    public var acceptsDisplays: Bool?
+    public var display: UInt32?
+    /// The host can change a display's size to suit the client.
+    public var acceptsFit: Bool?
     public init(hostID: String, hostName: String, via: ConnectionMode, peerDescription: String?, displays: [DisplayInfo],
                 autoRevokeDays: Int? = nil, acceptsPush: Bool? = nil, kind: SessionKind? = nil, acceptsQuality: Bool? = nil,
                 hostsTerminal: Bool? = nil, macs: [TailnetMac]? = nil, acceptsUnlock: Bool? = nil) {

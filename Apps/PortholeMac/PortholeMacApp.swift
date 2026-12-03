@@ -21,13 +21,13 @@ struct PortholeMacApp: App {
         .menuBarExtraStyle(.window)
 
         Window("Add a Device", id: "pairing") {
-            LockGate(reason: "add a device") { PairingView().environmentObject(model) }.themed()
+            LockGate(reason: String(localized: "add a device")) { PairingView().environmentObject(model) }.themed()
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
 
         Window("Macs", id: "macs") {
-            LockGate(reason: "show your Macs") { MacsView().environmentObject(hosts) }.themed()
+            LockGate(reason: String(localized: "show your Macs")) { MacsView().environmentObject(hosts) }.themed()
                 .onAppear { hosts.ownHostID = model.server?.hostID; hosts.sync() }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in hosts.sync() }
         }
@@ -50,7 +50,7 @@ struct PortholeMacApp: App {
         .commandsRemoved()
 
         Settings {
-            LockGate(reason: "change Porthole's settings") { SettingsView().environmentObject(model).environmentObject(hosts) }.themed()
+            LockGate(reason: String(localized: "change Porthole's settings")) { SettingsView().environmentObject(model).environmentObject(hosts) }.themed()
         }
     }
 

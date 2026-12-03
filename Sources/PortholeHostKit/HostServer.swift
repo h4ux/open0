@@ -691,6 +691,7 @@ public final class HostServer: @unchecked Sendable {
                               streamConfig: snap.settings.streamConfig,
                               autoRevokeDays: via == .tailcat ? snap.settings.autoRevokeDays : nil)
         session.shell = shell
+        session.permissions = { [store] in store.snapshot.settings }
         session.terminalSize = size
         session.onPushGrant = { [push, store] grant in
             // A device revoked mid-session must not leave a grant behind.

@@ -70,6 +70,14 @@ name. The client connects to each on port 7300 to see which run Porthole.
 | `terminalResize` 65 | client→host | `{cols, rows}` |
 | `terminalReplay` 66 | host→client | earlier output, up to 256 KiB. Show it, but don't answer terminal queries in it |
 | `terminalExit` 67 | host→client | `{code}`, then close |
+| `audioFormat` 41, `audioPacket` 42 | host→client | AAC-ELD: `sampleRate u32 · channels u8 · framesPerPacket u16 · cookie`, then packets. Packets may be dropped |
+| `displays` 43 | host→client | `{displays, current, fitted}` after a change |
+| `clipboardRequest` 52 | client→host | empty, if `acceptsClipboard`. Answered by `clipboard` or a file offer |
+| `audio` 53 | client→host | `{on}`, if `acceptsAudio` |
+| `selectDisplay` 54 | client→host | `{id?, fitWidth?, fitHeight?}`, if `acceptsDisplays` (`acceptsFit` for a size; 0×0 gives the display its own size back) |
+| `clipboard` 72 | both | `kind u8 (0 unavailable, 1 text, 2 PNG) · bytes`. Text to 1 MiB, pictures to 8 MiB. From the host only as an answer |
+| `fileOffer` 73, `fileAnswer` 74 | both | `{id, name, size}`, `{id, ok, fromSender, reason?}`. The host offers only as an answer |
+| `fileData` 75, `fileAck` 76 | both | 32 KiB chunks and `{id, written}`; at most 256 KiB unacknowledged, 4 GB per file, one at a time |
 | `input` 48 | client→host | JSON `InputEvent` (see below) |
 
 `InputEvent` (Swift enum, synthesized Codable):
@@ -100,7 +108,7 @@ The helper may send only `ping` and `requestKeyframe`; anything else ends the se
 ## Planned for v2
 
 Separate QUIC streams (video as datagrams), mutual TLS pinned to paired keys,
-clipboard, multiple displays, audio.
+video of several displays at once.
 
 ## Session kinds
 

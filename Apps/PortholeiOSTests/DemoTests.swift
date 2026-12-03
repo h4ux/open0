@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: Apache-2.0
+
+import PortholeCore
+import UIKit
+import XCTest
+@testable import Porthole
+
+/// The whole client, against the demo Mac.
+@MainActor
+final class DemoTests: XCTestCase {
+    private var model: SessionModel!
+
+    override func setUp() async throws {
+        model = SessionModel(host: DemoMac.host)
+        model.start()
+        try await until { self.model.state == .connected }
+    }
+    override func tearDown() async throws { model.stop() }
+
+    private func until(_ what: String = "", _ test: @escaping () -> Bool) async throws {
+        for _ in 0..<100 { if test() { return }; try await Task.sleep(for: .milliseconds(50)) }
+        XCTFail("timed out \(what)")
+    }
+
+    func testPictureArrives() async throws {
+        try await until("picture") { self.model.renderer.videoSize.width == 1920 }
+        XCTAssertNotNil(model.extras.display)
+        XCTAssertFalse(model.canChangeQuality)
+        XCTAssertFalse(model.canUnlock)
+    }
+
+    func testCopyAndPaste() async throws {
+        let e = model.extras
+        XCTAssertTrue(e.hasClipboard)
+        e.got(.text("not asked for"))
+        XCTAssertNotEqual(UIPasteboard.general.string, "not asked for", "the Mac can't set the clipboard by itself")
+        e.copyFromMac()
+        XCTAssertTrue(e.fetching)
+        try await until("copy") { !e.fetching }
+        XCTAssertNotNil(UIPasteboard.general.string)
+        e.paste(.text("from the phone"))
+        try await Task.sleep(for: .milliseconds(300))
+        e.copyFromMac()
+        try await until("copy again") { UIPasteboard.general.string == "from the phone" }
+        e.paste(.text(String(repeating: "x", count: ClipboardContent.maxText + 1)))
+        XCTAssertNotNil(e.notice)
+    }
+
+    func testDisplaysAndFit() async throws {
+        let e = model.extras
+        XCTAssertEqual(e.displays.count, 2)
+        e.choose(2)
+        try await until("display") { e.display == 2 }
+        e.area = CGSize(width: 400, height: 800)
+        e.setFitted(true)
+        try await until("fit") { e.fitted && self.model.renderer.videoSize.height > self.model.renderer.videoSize.width * 0.9 }
+        e.setFitted(false)
+        try await until("unfit") { !e.fitted }
+    }
+
+    func testFilesAreRefusedPolitely() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("a.txt")
+        try Data("hi".utf8).write(to: url)
+        model.extras.send([url])
+        try await until("refusal") { self.model.extras.notice?.contains("a.txt") == true }
+        XCTAssertNil(model.extras.progress)
+    }
+
+    func testSoundStartsAndStops() async throws {
+        let e = model.extras
+        e.setSound(true)
+        XCTAssertTrue(e.soundOn)
+        try await Task.sleep(for: .seconds(1))
+        e.setSound(false)
+        XCTAssertFalse(e.soundOn)
+    }
+
+    func testEverythingResetsAtTheEnd() async throws {
+        model.extras.setSound(true)
+        model.stop()
+        let e = model.extras
+        XCTAssertFalse(e.hasClipboard || e.hasAudio || e.canFit || e.soundOn || e.fetching)
+        XCTAssertTrue(e.displays.isEmpty)
+        model.start()
+        try await until("again") { self.model.state == .connected && e.hasClipboard }
+    }
+
+    func testTerminal() async throws {
+        let t = SessionModel(host: DemoMac.host, kind: .terminal)
+        var text = ""
+        t.onTerminal = { if case .output(let d) = $0 { text += String(decoding: d, as: UTF8.self) } }
+        t.start()
+        try await until("prompt") { text.contains("demo@mac") }
+        t.type(Data("whoami\r".utf8))
+        try await until("answer") { text.contains("demo\r\n") }
+        t.type(Data("exit\r".utf8))
+        try await until("end") { if case .ended = t.state { return true }; return false }
+        t.stop()
+    }
+}

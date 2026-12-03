@@ -6,7 +6,16 @@ import SwiftUI
 enum Theme: String, CaseIterable, Identifiable {
     case green, blue, purple, pink, orange, graphite
     var id: String { rawValue }
-    var name: String { rawValue.capitalized }
+    var name: String {
+        switch self {
+        case .green: String(localized: "Green")
+        case .blue: String(localized: "Blue")
+        case .purple: String(localized: "Purple")
+        case .pink: String(localized: "Pink")
+        case .orange: String(localized: "Orange")
+        case .graphite: String(localized: "Graphite")
+        }
+    }
     static let key = "appearance.theme"
 
     /// Nil is the app's own green. Dark enough for white text on it.
@@ -44,7 +53,13 @@ enum Theme: String, CaseIterable, Identifiable {
 enum Look: String, CaseIterable, Identifiable {
     case system, light, dark
     var id: String { rawValue }
-    var name: String { self == .system ? "Automatic" : rawValue.capitalized }
+    var name: String {
+        switch self {
+        case .system: String(localized: "Automatic")
+        case .light: String(localized: "Light")
+        case .dark: String(localized: "Dark")
+        }
+    }
     var scheme: ColorScheme? { self == .system ? nil : (self == .light ? .light : .dark) }
     static let key = "appearance.look"
 }

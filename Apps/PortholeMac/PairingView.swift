@@ -65,8 +65,8 @@ struct PairingView: View {
 
     private var subtitle: String {
         switch model.pairing?.kind {
-        case .tailscale: return "Your tailnet ACL decides who can connect. No pairing needed."
-        default: return "Scan once. The device stays trusted while you use it."
+        case .tailscale: return String(localized: "Your tailnet ACL decides who can connect. No pairing needed.")
+        default: return String(localized: "Scan once. The device stays trusted while you use it.")
         }
     }
 
@@ -82,7 +82,7 @@ struct PairingView: View {
                 if let expires = info.expires {
                     TimelineView(.periodic(from: .now, by: 1)) { _ in
                         let left = max(0, Int(expires.timeIntervalSinceNow))
-                        Label(left > 0 ? String(format: "Expires in %d:%02d", left / 60, left % 60) : "Expired",
+                        Label(left > 0 ? String(localized: "Expires in \(Duration.seconds(left).formatted(.time(pattern: .minuteSecond)))") : String(localized: "Expired"),
                               systemImage: "timer")
                             .font(.callout.monospacedDigit())
                             .foregroundStyle(left < 60 ? .orange : .secondary)
@@ -93,9 +93,9 @@ struct PairingView: View {
         }
 
         if info.kind == .tailcat {
-            footnote("Single use. Devices you don't use for \(daysText) are removed automatically. You can remove one any time from the menu.")
+            footnote(String(localized: "Single use. Devices you don't use for \(daysText) are removed automatically. You can remove one any time from the menu."))
         } else {
-            footnote("This link holds no secret, so it can't grant access. Only your tailnet policy can.")
+            footnote(String(localized: "This link holds no secret, so it can't grant access. Only your tailnet policy can."))
         }
 
         HStack {
@@ -103,7 +103,7 @@ struct PairingView: View {
                 model.copy(info.url)
                 copied = true
             } label: {
-                Label(copied ? "Copied" : "Copy Link", systemImage: copied ? "checkmark" : "link")
+                Label(copied ? String(localized: "Copied") : String(localized: "Copy Link"), systemImage: copied ? "checkmark" : "link")
             }
             if info.kind == .tailcat {
                 Button {
@@ -120,7 +120,7 @@ struct PairingView: View {
 
     private var daysText: String {
         let d = model.settings.autoRevokeDays
-        return d > 0 ? "\(d) days" : "a long time (never, per your settings)"
+        return d > 0 ? Duration.seconds(d * 86400).formatted(.units(allowed: [.days], width: .wide)) : String(localized: "a long time (never, per your settings)")
     }
 
     private func qr(_ url: String) -> some View {

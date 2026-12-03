@@ -57,6 +57,17 @@ Remove All in the Mac's Settings › Access, makes saved passwords useless. It c
 A person who controls the Mac's own account, or passes biometrics on the device, can of course get in. macOS could in theory end its
 lock screen between the check and one key.
 
+**Clipboard, files, sound and displays.** Screen sessions only, nothing while the Mac is locked, and each has a switch in the
+Mac's Settings › Access. The Mac's clipboard is read only when the person asks, never in the background, and
+not if it is marked concealed or transient, as password managers do. The client refuses clipboard contents and files it didn't ask for.
+File names are reduced to a visible name inside Downloads, existing files are never replaced, received files are quarantined on the Mac, and sizes and unacknowledged data are
+limited. A display resized for a session gets its size back when the session ends or Porthole quits. A person who controls the screen could already
+do all this by hand; the switches limit the shortcuts, not that person.
+
+**Siri, Spotlight, widgets and links.** They know only an ID, a name, whether there is a terminal, and the time of last use. They only ask the app to open a Mac:
+the app lock and Premium are checked as when tapping the Mac. `porthole://open` links need a random key known only to this installation.
+The Lock Screen shows no Mac name while the app lock is on. Settings turns these off.
+
 **Get Help (iPhone and iPad, iOS 27).** Someone with the link can ask once, within 10 minutes, and sees nothing
 until the codes match, Allow is tapped and the screen is chosen in Apple's picker. View-only, up to 60 minutes, and
 nothing is paired. The helper sees everything on the screen, so it relies on sharing only with someone you trust.

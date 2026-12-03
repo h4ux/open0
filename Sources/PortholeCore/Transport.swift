@@ -159,10 +159,12 @@ public final class MessageChannel: @unchecked Sendable {
     private struct Outgoing {
         let data: Data
         let droppable: Bool
+        var sound = false
     }
 
     private let lock = NSLock()
     private var pending = 0
+    private var pendingSound = 0
     private var queuedBytes = 0
     /// A peer that stops reading must not fill this device's memory.
     private static let maxQueuedBytes = 64 * 1024 * 1024
@@ -190,6 +192,7 @@ public final class MessageChannel: @unchecked Sendable {
                     if item.droppable { self.didSendDroppable() }
                     break
                 }
+                if item.sound { self.didSendSound() }
                 if item.droppable { self.didSendDroppable() }
             }
             await self.finalize()
@@ -210,6 +213,24 @@ public final class MessageChannel: @unchecked Sendable {
 
     private func didSendDroppable() {
         lock.lock(); pending -= 1; lock.unlock()
+    }
+
+    private func didSendSound() {
+        lock.lock(); pendingSound -= 1; lock.unlock()
+    }
+
+    /// Sound that would arrive late isn't sent. Counted apart from video, so neither starves the other.
+    @discardableResult
+    public func sendSound(_ payload: Data, maxPending: Int = 12) -> Bool {
+        lock.lock()
+        let data = Wire.encode(.audioPacket, payload)
+        guard !closed, pendingSound < maxPending, queuedBytes + data.count <= Self.maxQueuedBytes else { lock.unlock(); return false }
+        pendingSound += 1
+        queuedBytes += data.count
+        let cont = continuation
+        lock.unlock()
+        cont?.yield(Outgoing(data: data, droppable: false, sound: true))
+        return true
     }
 
     /// Number of droppable (media) frames queued but not yet written. The host

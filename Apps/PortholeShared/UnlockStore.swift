@@ -48,14 +48,14 @@ enum UnlockStore {
     }
 
     static func save(_ password: String, for hostID: String) throws {
-        guard UnlockSeal.isUsable(password) else { throw WireError.unexpected("Enter the Mac's password, up to \(UnlockSeal.maxPassword) bytes.") }
+        guard UnlockSeal.isUsable(password) else { throw WireError.unexpected(String(localized: "Enter the Mac's password, up to \(UnlockSeal.maxPassword) bytes.")) }
         guard available, let access = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleWhenUnlockedThisDeviceOnly, .biometryCurrentSet, nil) else {
-            throw WireError.unexpected("Set up Face ID or Touch ID on this device first.")
+            throw WireError.unexpected(String(localized: "Set up Face ID or Touch ID on this device first."))
         }
         remove(hostID)
         let saved = Saved(key: UnlockKey(), password: password)
         let item = query(hostID).merging([kSecValueData: try JSONEncoder().encode(saved), kSecAttrAccessControl: access]) { $1 }
-        guard SecItemAdd(item as CFDictionary, nil) == errSecSuccess else { throw WireError.unexpected("Couldn't save the password on this device.") }
+        guard SecItemAdd(item as CFDictionary, nil) == errSecSuccess else { throw WireError.unexpected(String(localized: "Couldn't save the password on this device.")) }
         Keychain.set(try JSONEncoder().encode(saved.key), for: pendingAccount(hostID))
         list[hostID] = false
     }
@@ -71,9 +71,9 @@ enum UnlockStore {
         let context = LAContext()
         context.localizedFallbackTitle = ""
         #if os(iOS)
-        let reason = "Log in to \(name)."
+        let reason = String(localized: "Log in to \(name).")
         #else
-        let reason = "log in to \(name)"
+        let reason = String(localized: "log in to \(name)")
         #endif
         // Asked here, then checked by the Keychain itself with the same answer, so there is one prompt.
         do {

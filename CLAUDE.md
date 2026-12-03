@@ -44,6 +44,9 @@ Sources/PortholeHostKit   Mac engine: HostServer (listeners, access rules, pairi
                           InputInjector (CGEvent), TailscaleDetector (+ whois), QRCode
 Sources/PortholeHost      porthole-host CLI (same engine)
 Apps/PortholeShared       client code both apps use (hosts, session, video, terminal)
+Apps/PortholeLinks        App Intents, link + Mac list shared by the iOS app and widgets (names only, never secrets)
+Apps/PortholeWidgets      iOS widget extension: widgets, control, Live Activity
+Apps/Strings              string catalogs; `scripts/strings.py` syncs and checks them
 Apps/PortholeMac          SwiftUI MenuBarExtra app (panel, pairing window, settings)
 Apps/PortholeWatcher      helper inside the Mac app that reopens it after a crash
 Apps/PortholeiOS          SwiftUI + UIKit app (home cards, add flow, session view,
@@ -76,4 +79,4 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP; adaptive bitrate.
 5. iCloud sync of saved connections: done (MacSync, SyncStore; items live in iCloud Keychain). Never sync a device key,
    pairing secret or Tailcat address: each device pairs on its own, so removing one device still works.
-6. Clipboard sync, multi-display, audio, Pencil hover polish, CI.
+6. CI. Clipboard, files, audio, displays, demo, intents/widgets, languages: done.

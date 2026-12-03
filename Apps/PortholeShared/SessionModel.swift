@@ -63,8 +63,12 @@ final class SessionModel: ObservableObject {
     private var lastPong = Date()
     private var terminalSize = TerminalSize(cols: 80, rows: 24)
     let renderer = VideoRenderer()
+    let extras = SessionExtras()
     private var session: OpenedSession?
     private var tasks: [Task<Void, Never>] = []
+
+    /// The Mac keeps this device's shell when it disconnects.
+    private(set) var shellStays = false
 
     // Logging in with a saved password.
     @Published private(set) var macLocked = false
@@ -99,7 +103,11 @@ final class SessionModel: ObservableObject {
         state = .connecting
         tasks.append(Task {
             do {
+                #if os(iOS)
+                let s = host.id == DemoMac.id ? DemoMac.open(kind) : try await Connector.connect(host, kind: kind, size: terminalSize)
+                #else
                 let s = try await Connector.connect(host, kind: kind, size: terminalSize)
+                #endif
                 if Task.isCancelled {
                     s.channel.close()
                     if let c = s.tailcatClient { await c.close() }
@@ -107,8 +115,10 @@ final class SessionModel: ObservableObject {
                 }
                 session = s
                 route = s.route
+                shellStays = s.authOK.via == .tailcat
                 state = .connected
                 if kind == .terminal { watchForOutput() }
+                if kind == .screen { extras.begin(s.channel, s.authOK) }
                 canChangeQuality = kind == .screen && s.authOK.acceptsQuality == true
                 // The answer must come from the Mac the password was saved for.
                 canUnlock = kind == .screen && s.authOK.acceptsUnlock == true && s.authOK.hostID == host.id
@@ -117,7 +127,7 @@ final class SessionModel: ObservableObject {
                 onConnected()
                 if let hosts = s.authOK.hostsTerminal { onHostsTerminal(hosts) }
                 #if os(iOS)
-                if s.authOK.via == .tailcat {
+                if s.authOK.via == .tailcat, host.id != DemoMac.id {
                     let host = host
                     Task { await AccessReminder.reschedule(for: host, autoRevokeDays: s.authOK.autoRevokeDays) }
                 }
@@ -148,6 +158,7 @@ final class SessionModel: ObservableObject {
         if kind == .screen { send(.releaseAll) }
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
+        extras.end()
         if let s = session {
             s.channel.close()
             if let client = s.tailcatClient { Task { await client.close() } }
@@ -172,7 +183,7 @@ final class SessionModel: ObservableObject {
         objectWillChange.send()
         guard canUnlock else { return }
         autoLogIn = macLocked && !unlockSent
-        if macLocked, unlockSent { unlockMessage = "Saved. It's used the next time you connect." }
+        if macLocked, unlockSent { unlockMessage = String(localized: "Saved. It's used the next time you connect.") }
         deliverUnlockKey()
     }
 
@@ -216,15 +227,15 @@ final class SessionModel: ObservableObject {
                 unlockSent = true
                 channel.send(.unlock, json: r)
                 try? await Task.sleep(for: .seconds(20))
-                if session?.channel === channel, unlocking { unlocking = false; unlockMessage = "The Mac didn't answer. Type the password instead." }
+                if session?.channel === channel, unlocking { unlocking = false; unlockMessage = String(localized: "The Mac didn't answer. Type the password instead.") }
             } catch {
                 unlocking = false
                 switch error as? UnlockStore.Problem {
                 case .cancelled: break
                 case .gone:
                     UnlockStore.remove(host.id)
-                    unlockMessage = "The saved password is gone, because \(AppLock.methodName) changed on this device. Save it again."
-                default: unlockMessage = "Couldn't read the saved password."
+                    unlockMessage = String(localized: "The saved password is gone, because \(AppLock.methodName) changed on this device. Save it again.")
+                default: unlockMessage = String(localized: "Couldn't read the saved password.")
                 }
             }
         }
@@ -237,14 +248,14 @@ final class SessionModel: ObservableObject {
         case .unlocked, .notLocked: unlockMessage = nil
         case .wrongPassword:
             UnlockStore.pause(host.id)
-            unlockMessage = "The saved password didn't work."
+            unlockMessage = String(localized: "The saved password didn't work.")
         case .unknownKey:
             UnlockStore.pause(host.id)
-            unlockMessage = "The Mac no longer accepts the saved password. Save it again."
+            unlockMessage = String(localized: "The Mac no longer accepts the saved password. Save it again.")
         case .cantType:
             UnlockStore.pause(host.id)
-            unlockMessage = "The Mac's keyboard layout can't type the saved password."
-        case .refused: unlockMessage = "Couldn't log in. Type the password instead."
+            unlockMessage = String(localized: "The Mac's keyboard layout can't type the saved password.")
+        case .refused: unlockMessage = String(localized: "Couldn't log in. Type the password instead.")
         }
     }
 
@@ -301,6 +312,8 @@ final class SessionModel: ObservableObject {
     private func run(_ s: OpenedSession) {
         let channel = s.channel
         let renderer = self.renderer
+        let extras = self.extras
+        let files = extras.files, player = extras.player
         renderer.onNeedKeyframe = { channel.send(.requestKeyframe) }
 
         // Reader (off the main actor): video + pongs.
@@ -313,12 +326,24 @@ final class SessionModel: ObservableObject {
                         if let f = try? VideoFrame(decoding: frame.payload) { renderer.enqueue(f) }
                     case .videoFormat:
                         if let f = try? VideoFormat(decoding: frame.payload) { renderer.setFormat(f) }
+                    case .audioPacket:
+                        player.play(frame.payload)
+                    case .audioFormat:
+                        if let f = try? AudioFormat(decoding: frame.payload) {
+                            await MainActor.run { if !Task.isCancelled, extras.soundOn { player.start(f) } }
+                        }
+                    case .fileOffer, .fileAnswer, .fileAck, .fileData:
+                        files.current?.handle(frame)
+                    case .clipboard:
+                        if let c = try? ClipboardContent(decoding: frame.payload) { await MainActor.run { if !Task.isCancelled { extras.got(c) } } }
+                    case .displays:
+                        if let d = try? frame.decodeJSON(DisplayList.self) { await MainActor.run { if !Task.isCancelled { extras.got(d) } } }
                     case .terminalData:
                         await MainActor.run { self?.emit(.output(frame.payload)) }
                     case .terminalReplay:
                         await MainActor.run { self?.emit(.replay(frame.payload)) }
                     case .terminalExit:
-                        await MainActor.run { self?.state = .ended("The shell ended.") }
+                        await MainActor.run { self?.state = .ended(String(localized: "The shell ended.")) }
                         return
                     case .textFocus:
                         if let t = try? frame.decodeJSON(TextFocusState.self) {
@@ -338,7 +363,7 @@ final class SessionModel: ObservableObject {
                     case .ping:
                         channel.pong(frame)
                     case .refused:
-                        let reason = (try? frame.decodeJSON(Refused.self).reason) ?? "Refused"
+                        let reason = (try? frame.decodeJSON(Refused.self).reason) ?? String(localized: "Refused")
                         await MainActor.run { self?.state = .ended(reason) }
                         return
                     default:
@@ -348,7 +373,7 @@ final class SessionModel: ObservableObject {
             } catch {
                 await MainActor.run {
                     // A cancelled reader belongs to an earlier connection.
-                    if !Task.isCancelled, self?.state == .connected { self?.state = .ended("Disconnected") }
+                    if !Task.isCancelled, self?.state == .connected { self?.state = .ended(String(localized: "Disconnected")) }
                 }
             }
         })
@@ -362,7 +387,7 @@ final class SessionModel: ObservableObject {
                 guard let self, !Task.isCancelled else { return }
                 if Date().timeIntervalSince(self.lastPong) > 10, self.state == .connected {
                     self.stop()
-                    self.state = .ended("The connection was lost.")
+                    self.state = .ended(String(localized: "The connection was lost."))
                     return
                 }
                 self.fps = renderer.takeFrameCount()
@@ -381,7 +406,7 @@ final class SessionModel: ObservableObject {
                     try? await Task.sleep(for: .seconds(5))
                 }
             })
-        } else {
+        } else if host.usesTailscale {
             path = "tailnet"
         }
     }

@@ -70,7 +70,7 @@ final class TailscaleRulesModel: ObservableObject {
         Task {
             do { try await work() } catch {
                 problem = (error as? LocalizedError)?.errorDescription
-                    ?? "Couldn't reach Tailscale. Check this Mac's connection and try again."
+                    ?? String(localized: "Couldn't reach Tailscale. Check this Mac's connection and try again.")
                 if let e = error as? TailscaleAPIError, [.changed, .unsure].contains(e) { (version, canUndo) = (nil, false) }
             }
             busy = false
@@ -129,8 +129,8 @@ struct TailscaleRulesSheet: View {
                 if status.loginName != nil { Text("Macs tagged \(PolicyChange.tag)").tag(PolicyChange.Rule.tag) }
             }
             Text(model.rule == .ownDevices
-                 ? "Lets \(status.loginName ?? "each person") reach Porthole on their own devices, on port \(String(port))."
-                 : "Adds the tag and lets \(status.loginName ?? "you") reach tagged Macs on port \(String(port)). It doesn't tag this Mac: you do that on Tailscale's Machines page. A tagged Mac no longer belongs to you on Tailscale, so finding your other Macs stops working for it, and undoing that means signing in again on that Mac.")
+                 ? String(localized: "Lets \(status.loginName ?? "each person") reach Porthole on their own devices, on port \(String(port)).")
+                 : String(localized: "Adds the tag and lets \(status.loginName ?? "you") reach tagged Macs on port \(String(port)). It doesn't tag this Mac: you do that on Tailscale's Machines page. A tagged Mac no longer belongs to you on Tailscale, so finding your other Macs stops working for it, and undoing that means signing in again on that Mac."))
                 .font(.caption).foregroundStyle(.secondary)
             Divider()
             Text("1. Open Tailscale's Keys page and generate an API access token with a short expiry, such as 1 day. Or, for less power, make an OAuth client with only the Policy File write permission and use its secret.")
@@ -163,10 +163,10 @@ struct TailscaleRulesSheet: View {
                 .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
             }
             if change.wideOpen {
-                note("Your policy already lets devices reach everything, so this rule doesn't limit anything. To limit access you would also have to remove that broad rule yourself, which can cut off other things you use.")
+                note(String(localized: "Your policy already lets devices reach everything, so this rule doesn't limit anything. To limit access you would also have to remove that broad rule yourself, which can cut off other things you use."))
             }
             if !model.networkChecked {
-                note("This key can't list devices, so Porthole couldn't confirm it belongs to the tailnet this Mac is on. Check before saving.")
+                note(String(localized: "This key can't list devices, so Porthole couldn't confirm it belongs to the tailnet this Mac is on. Check before saving."))
             }
         }
     }

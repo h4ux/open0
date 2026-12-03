@@ -91,8 +91,8 @@ final class Premium: ObservableObject {
         await run {
             switch try await product.purchase() {
             case .success(.verified(let t)): await t.finish()
-            case .success(.unverified): self.message = "Apple couldn't verify this purchase. You can try Restore Purchases."
-            case .pending: self.message = "Waiting for approval. Porthole unlocks once it's approved."
+            case .success(.unverified): self.message = String(localized: "Apple couldn't verify this purchase. You can try Restore Purchases.")
+            case .pending: self.message = String(localized: "Waiting for approval. Porthole unlocks once it's approved.")
             case .userCancelled: break
             @unknown default: break
             }
@@ -103,7 +103,7 @@ final class Premium: ObservableObject {
         await run {
             try await AppStore.sync()
             await self.refresh()
-            if self.plan == .none { self.message = "No purchase was found for this Apple Account." }
+            if self.plan == .none { self.message = String(localized: "No purchase was found for this Apple Account.") }
         }
     }
 
@@ -114,7 +114,7 @@ final class Premium: ObservableObject {
         defer { busy = false }
         do { try await work() }
         catch StoreKitError.userCancelled {}
-        catch { message = "The App Store couldn't complete this. Try again in a moment." }
+        catch { message = String(localized: "The App Store couldn't complete this. Try again in a moment.") }
         await refresh()
     }
 }
@@ -132,10 +132,10 @@ struct PaywallView: View {
                     AppGlyph(size: 76)
                     Text(heading).font(.title.bold()).multilineTextAlignment(.center)
                     VStack(alignment: .leading, spacing: 12) {
-                        row("display", "See and control your Macs' screens")
-                        row("terminal", "Use a terminal on Macs that allow it")
-                        row("plus.circle", "Add as many Macs as you like")
-                        row("person.2", "Get Help stays free")
+                        row("display", String(localized: "See and control your Macs' screens"))
+                        row("terminal", String(localized: "Use a terminal on Macs that allow it"))
+                        row("plus.circle", String(localized: "Add as many Macs as you like"))
+                        row("person.2", String(localized: "Get Help stays free"))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
@@ -161,19 +161,19 @@ struct PaywallView: View {
 
     private var heading: String {
         switch premium.plan {
-        case .none: "Your Macs, from anywhere"
-        case .yearly: "You have Premium"
-        case .lifetime: "You have Premium for life"
+        case .none: String(localized: "Your Macs, from anywhere")
+        case .yearly: String(localized: "You have Premium")
+        case .lifetime: String(localized: "You have Premium for life")
         }
     }
 
     @ViewBuilder private var plans: some View {
         if let p = premium.yearly {
-            option(p, title: premium.trial.map { "Free for \($0), then \(p.displayPrice) a year" } ?? "\(p.displayPrice) a year",
-                   detail: "Renews yearly until you cancel.", prominent: true)
+            option(p, title: premium.trial.map { String(localized: "Free for \($0), then \(p.displayPrice) a year") } ?? String(localized: "\(p.displayPrice) a year"),
+                   detail: String(localized: "Renews yearly until you cancel."), prominent: true)
         }
         if let p = premium.lifetime {
-            option(p, title: "Buy once for \(p.displayPrice)", detail: "Yours for life. No subscription.", prominent: false)
+            option(p, title: String(localized: "Buy once for \(p.displayPrice)"), detail: String(localized: "Yours for life. No subscription."), prominent: false)
         }
         if premium.yearly == nil, premium.lifetime == nil {
             if premium.loadFailed {
@@ -189,7 +189,7 @@ struct PaywallView: View {
         if premium.plan == .yearly {
             Button("Manage Subscription") { managing = true }.buttonStyle(.borderedProminent).controlSize(.large)
             if let p = premium.lifetime {
-                option(p, title: "Switch to lifetime for \(p.displayPrice)", detail: "Then cancel the subscription in Manage Subscription. It isn't cancelled for you.", prominent: false)
+                option(p, title: String(localized: "Switch to lifetime for \(p.displayPrice)"), detail: String(localized: "Then cancel the subscription in Manage Subscription. It isn't cancelled for you."), prominent: false)
             }
         } else {
             Button("Manage Subscriptions") { managing = true }

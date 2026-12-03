@@ -5,6 +5,8 @@ receive your screen, input, keys, Mac names or the addresses of your Macs.
 
 - **Screen and input** travel between your device and your Mac, encrypted in transit.
   After a click, the Mac tells the device whether it landed in something to type in: yes or no, nothing else.
+- **Clipboard, files and sound** go encrypted between your device and your Mac, only when you ask.
+- **Siri, Spotlight and widgets:** the names of your Macs and when you used them are given to iOS on this device so it can show them. Settings turns this off.
 - **Tailscale rules (Mac, only if you use it):** Settings › Access › Tailscale › Advanced sends the key you paste to
   api.tailscale.com, reads your tailnet's policy and device list, and saves a rule if you confirm. The key, policy and
   list stay in memory, are never stored, and never go to Porthole's developers.

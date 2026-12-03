@@ -5,9 +5,12 @@
 import GameController
 import PortholeCore
 import SwiftUI
+import TipKit
 
 struct SessionView: View {
     @StateObject var model: SessionModel
+    @State private var pickingFile = false
+    @State private var pickingPhoto = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -28,6 +31,9 @@ struct SessionView: View {
     @AppStorage(laptopKey) private var laptopAllowed = true
     @AppStorage(TrackpadLayout.key) private var showTrackpad = false
     @AppStorage(hingeKey) private var hasHinge = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var noColor
+    private let tip = ExtrasTip()
 
     /// Folded like a small laptop: the hinge runs across the screen.
     private var laptop: Bool { halfFolded && upright && laptopAllowed }
@@ -45,6 +51,11 @@ struct SessionView: View {
             Color.black.ignoresSafeArea()
             SurfaceRepresentable(model: model, mode: pointerMode, laptop: laptop, trackpad: padRect, onZoom: { zoom = $0 }) { surface = $0 }
                 .ignoresSafeArea()
+                .onDrop(of: [.item], isTargeted: nil) { providers in
+                    guard model.state == .connected, model.extras.hasClipboard else { return false }
+                    Incoming.take(providers, for: model.extras, paste: false)
+                    return true
+                }
 
             overlayState
             if laptop {
@@ -52,7 +63,7 @@ struct SessionView: View {
             } else {
                 controls.padding(.top, 8)
                 if keyboardShown {
-                    VStack { Spacer(); keyRow.padding(6).background(.ultraThinMaterial) }
+                    VStack { Spacer(); keyRow.padding(6).panelGlass(RoundedRectangle(cornerRadius: 14, style: .continuous)) }
                 } else if trackpadOpen {
                     trackpadPanel
                 } else if pointerMode == .trackpad, model.state == .connected {
@@ -69,6 +80,13 @@ struct SessionView: View {
         }
         .onChange(of: model.state) { _, state in
             if state == .connected, !TutorialStep.seen(pointerMode) { showTutorial = true }
+            switch state {
+            case .connected:
+                announce(String(localized: "Connected to \(model.host.name)"))
+                Task { await ExtrasTip.connected.donate() }
+            case .ended(let reason): announce(reason)
+            case .connecting: break
+            }
         }
         .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { upright = $0 }
         .background {
@@ -78,6 +96,7 @@ struct SessionView: View {
                     .onChange(of: g.safeAreaInsets) { measure(g) }
             }
         }
+        .modifier(ExtrasHooks(extras: model.extras, pickingFile: $pickingFile, pickingPhoto: $pickingPhoto) { _ = surface?.becomeFirstResponder() })
         .onHalfFold { half in
             halfFolded = half == true
             if half != nil { hasHinge = true }
@@ -87,12 +106,15 @@ struct SessionView: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .preferredColorScheme(.dark)
+        .liveActivity(model)
         .onAppear { model.start() }
         .onDisappear { model.stop() }
         .task {
             // Collapse the controls a few seconds after connecting.
             try? await Task.sleep(for: .seconds(4))
-            withAnimation(.snappy) { expanded = false }
+            // Controls that vanish are hard to use with these.
+            guard !UIAccessibility.isVoiceOverRunning, !UIAccessibility.isSwitchControlRunning else { return }
+            expanded = false
         }
     }
 
@@ -170,23 +192,24 @@ struct SessionView: View {
 
     private var clickBar: some View {
         HStack(spacing: 8) {
-            clickButton("Click") { surface?.buttonClick(.left) }
-            clickButton("Double") { surface?.buttonClick(.left, count: 2) }
-            clickButton("Right") { surface?.buttonClick(.right) }
+            clickButton("Click", "Click") { surface?.buttonClick(.left) }
+            clickButton("Double", "Double-click") { surface?.buttonClick(.left, count: 2) }
+            clickButton("Right", "Right-click") { surface?.buttonClick(.right) }
         }
         .padding(6)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .panelGlass(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .foregroundStyle(.white)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private func clickButton(_ label: String, action: @escaping () -> Void) -> some View {
+    private func clickButton(_ label: LocalizedStringKey, _ name: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label).font(.callout.weight(.semibold))
                 .frame(minWidth: 84, minHeight: 44)
                 .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label == "Click" ? "Click" : "\(label)-click")
+        .accessibilityLabel(name)
     }
 
     // MARK: Connecting / ended
@@ -202,7 +225,7 @@ struct SessionView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ended(let reason):
             VStack(spacing: 14) {
-                Image(systemName: "bolt.horizontal.circle").font(.system(size: 44)).foregroundStyle(.white.opacity(0.7))
+                Image(systemName: "bolt.horizontal.circle").font(.system(size: 44)).accessibilityHidden(true).foregroundStyle(.white.opacity(0.7))
                 Text(reason).foregroundStyle(.white).multilineTextAlignment(.center).frame(maxWidth: 320)
                 HStack(spacing: 12) {
                     if model.canRetry { Button("Reconnect") { model.start() }.buttonStyle(.borderedProminent) }
@@ -223,34 +246,43 @@ struct SessionView: View {
         VStack(spacing: 8) {
             if expanded {
                 expandedBar
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             } else {
                 HStack(spacing: 8) {
                     collapsedPill
                     if zoom > 1 { zoomButton }
                 }
-                    .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .scale(scale: 0.8).combined(with: .opacity))
             }
             UnlockBanner(model: model) { _ = surface?.becomeFirstResponder() }
             QualitySuggestion(model: model)
+            ExtrasBanner(extras: model.extras)
+            if model.state == .connected, !showTutorial, !keyboardShown {
+                TipView(tip).frame(maxWidth: 420).padding(.horizontal, 12)
+            }
         }
-        .animation(.snappy, value: model.suggestion)
-        .animation(.snappy, value: expanded)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .calmAnimation(model.suggestion)
+        .calmAnimation(expanded)
     }
 
     private var collapsedPill: some View {
         Button { expanded = true } label: {
             HStack(spacing: 6) {
-                Circle().fill(statusColor).frame(width: 7, height: 7)
+                statusMark
                 if let ms = model.latencyMs { Text("\(ms) ms").monospacedDigit() }
                 Image(systemName: "chevron.down").font(.caption2.weight(.bold))
             }
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(.ultraThinMaterial, in: Capsule())
+            .panelGlass(Capsule(), interactive: true)
+            .padding(.vertical, 6).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .hoverEffect()
         .foregroundStyle(.white)
+        .accessibilityLabel("Show controls")
+        .accessibilityValue(statusName)
     }
 
     /// Zooms in, or back out to the whole screen.
@@ -258,64 +290,82 @@ struct SessionView: View {
         Button { surface?.setZoom(zoom > 1 ? 1 : 2.5) } label: {
             HStack(spacing: 5) {
                 Image(systemName: zoom > 1 ? "minus.magnifyingglass" : "plus.magnifyingglass")
-                Text(zoom > 1 ? "\(Double(zoom).formatted(.number.precision(.fractionLength(1))))×" : "Zoom").monospacedDigit()
+                Text(zoom > 1 ? "\(Double(zoom).formatted(.number.precision(.fractionLength(1))))×" : String(localized: "Zoom")).monospacedDigit().lineLimit(1).fixedSize()
             }
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(.ultraThinMaterial, in: Capsule())
+            .panelGlass(Capsule(), interactive: true)
+            .padding(.vertical, 6).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .hoverEffect()
         .foregroundStyle(.white)
         .disabled(model.state != .connected)
-        .accessibilityLabel(zoom > 1 ? "Show whole screen" : "Zoom in")
+        .accessibilityLabel(zoom > 1 ? String(localized: "Show whole screen") : String(localized: "Zoom in"))
     }
 
     private var expandedBar: some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 Text(model.host.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                Circle().fill(statusColor).frame(width: 6, height: 6)
+                statusMark
                 Text(hudText).font(.caption2.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 Spacer(minLength: 0)
                 zoomButton
             }
-            HStack(spacing: 10) {
-                if model.canChangeQuality {
-                    Menu { QualityMenuItems(model: model) } label: {
-                        Image(systemName: "gauge.with.dots.needle.50percent")
-                            .font(.callout.weight(.semibold))
-                            .frame(width: 34, height: 34)
-                            .background(Color.white.opacity(0.12), in: Circle())
-                    }
-                    .accessibilityLabel("Quality")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { pointerButtons; Spacer(minLength: 0); endButtons }
+                HStack(spacing: 6) { pointerButtons; Spacer(minLength: 0); endButtons }
+                VStack(spacing: 4) {        // small phones
+                    HStack(spacing: 10) { pointerButtons; Spacer(minLength: 0) }
+                    HStack(spacing: 10) { Spacer(minLength: 0); endButtons }
                 }
-                if !laptop { Picker("Pointer", selection: Binding(get: { pointerMode }, set: { model.chosenPointerMode = $0 })) {
-                    Image(systemName: "rectangle.and.hand.point.up.left").tag(PointerMode.trackpad)
-                    Image(systemName: "hand.tap").tag(PointerMode.direct)
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 96) }
-                round("keyboard", active: keyboardShown) { toggleKeyboard() }
-                if !laptop {
-                    round("computermouse", active: showTrackpad) {
-                        if keyboardShown { keyboardWasAutomatic = false; setKeyboard(false); showTrackpad = true } else { showTrackpad.toggle() }
-                    }
-                    .accessibilityLabel(showTrackpad ? "Hide trackpad" : "Show trackpad")
-                }
-                round("questionmark") { surface?.releaseModifiers(); held.removeAll(); showTutorial = true }
-                Spacer(minLength: 0)
-                round("chevron.up") { expanded = false }
-                round("xmark", tint: .red) { close() }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)         // the large content viewer has their names
             if !keyboardShown, !laptop, !held.isEmpty {
                 keyRow.transition(.opacity)
             }
         }
         .padding(10)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .panelGlass(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .frame(maxWidth: 560)
         .padding(.horizontal, 12)
         .foregroundStyle(.white)
+    }
+
+    @ViewBuilder private var pointerButtons: some View {
+        if model.canChangeQuality {
+            Menu { QualityMenuItems(model: model) } label: {
+                Image(systemName: "gauge.with.dots.needle.50percent")
+                    .font(.callout.weight(.semibold))
+                    .frame(width: 34, height: 34)
+                    .background(Color.white.opacity(0.12), in: Circle())
+                    .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .hoverEffect()
+            .accessibilityLabel("Quality")
+        }
+        if !laptop {
+            Picker("Pointer", selection: Binding(get: { pointerMode }, set: { model.chosenPointerMode = $0 })) {
+                Image(systemName: "rectangle.and.hand.point.up.left").accessibilityLabel("Trackpad").tag(PointerMode.trackpad)
+                Image(systemName: "hand.tap").accessibilityLabel("Touch").tag(PointerMode.direct)
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 84)
+        }
+        round("keyboard", keyboardShown ? "Hide keyboard" : "Show keyboard", active: keyboardShown) { toggleKeyboard() }
+        if !laptop {
+            round("computermouse", showTrackpad ? "Hide trackpad" : "Show trackpad", active: showTrackpad) {
+                if keyboardShown { keyboardWasAutomatic = false; setKeyboard(false); showTrackpad = true } else { showTrackpad.toggle() }
+            }
+        }
+        ExtrasButton(extras: model.extras, pickingFile: $pickingFile, pickingPhoto: $pickingPhoto) { _ = surface?.becomeFirstResponder() }
+        round("questionmark", "Practice gestures") { surface?.releaseModifiers(); held.removeAll(); showTutorial = true }
+    }
+
+    @ViewBuilder private var endButtons: some View {
+        round("chevron.up", "Hide controls") { expanded = false }
+        round("xmark", "Disconnect", tint: .red) { close() }
     }
 
     private var keyRow: some View {
@@ -335,6 +385,23 @@ struct SessionView: View {
         }
     }
 
+    @ViewBuilder private var statusMark: some View {
+        if noColor {
+            Image(systemName: model.state == .connected ? "checkmark" : model.state == .connecting ? "ellipsis" : "xmark")
+                .font(.caption2.weight(.bold)).foregroundStyle(statusColor).accessibilityLabel(statusName)
+        } else {
+            Circle().fill(statusColor).frame(width: 7, height: 7).accessibilityElement().accessibilityLabel(statusName)
+        }
+    }
+
+    private var statusName: Text {
+        switch model.state {
+        case .connected: return model.latencyMs.map { Text("Connected, \($0) ms") } ?? Text("Connected")
+        case .connecting: return Text("Connecting")
+        case .ended: return Text("Disconnected")
+        }
+    }
+
     private var statusColor: Color {
         switch model.state {
         case .connected:
@@ -351,15 +418,19 @@ struct SessionView: View {
 
     // MARK: Buttons
 
-    private func round(_ symbol: String, active: Bool = false, tint: Color = .white, action: @escaping () -> Void) -> some View {
+    private func round(_ symbol: String, _ name: LocalizedStringKey, active: Bool = false, tint: Color = .white, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.callout.weight(.semibold))
                 .frame(width: 34, height: 34)
                 .background(active ? Color.accentColor : Color.white.opacity(0.12), in: Circle())
                 .foregroundStyle(active ? .white : tint)
+                .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .hoverEffect()
+        .accessibilityLabel(name)
+        .accessibilityShowsLargeContentViewer { Label(name, systemImage: symbol) }
     }
 
     private func modifier(_ label: String, _ usage: UInt16) -> some View {
@@ -372,6 +443,8 @@ struct SessionView: View {
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(DeckKey.name(of: label))
+        .accessibilityAddTraits(held.contains(usage) ? .isSelected : [])
     }
 
     private func key(_ label: String, action: @escaping () -> Void) -> some View {
@@ -381,12 +454,14 @@ struct SessionView: View {
                 .background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(DeckKey.name(of: label))
     }
 
     private func measure(_ g: GeometryProxy) {
         let s = g.safeAreaInsets
         spaceInsets = s
         spaceSize = CGSize(width: g.size.width + s.leading + s.trailing, height: g.size.height + s.top + s.bottom)
+        model.extras.area = laptop ? CGSize(width: spaceSize.width, height: spaceSize.height / 2) : spaceSize
     }
 
     private func toggleHeld(_ usage: UInt16) {
@@ -425,7 +500,7 @@ struct SessionView: View {
 
 /// Held down while touched, so another finger can drag with it.
 private struct PadButton: View {
-    let name: String
+    let name: LocalizedStringKey
     let press: (Bool) -> Void
     let tap: () -> Void
     @GestureState private var touching = false
@@ -465,6 +540,7 @@ struct SurfaceRepresentable: UIViewRepresentable {
         view.onEvent = { event in m.send(event) }
         view.mode = mode
         view.onZoom = onZoom
+        view.accessibilityLabel = String(localized: "Screen of \(model.host.name)")
         DispatchQueue.main.async {
             onCreate(view)
             // Stay first responder for hardware keys; the soft keyboard stays

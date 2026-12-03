@@ -13,7 +13,7 @@ struct TerminalSessionView: View {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(model.host.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    Text(model.state == .connected ? model.summary : "Terminal")
+                    Text(model.state == .connected ? model.summary : String(localized: "Terminal"))
                         .font(.caption2.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
@@ -47,6 +47,7 @@ struct TerminalSessionView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .liveActivity(model)
         .onAppear { model.start() }
         .onDisappear { model.stop() }
     }

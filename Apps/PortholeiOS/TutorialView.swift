@@ -29,13 +29,13 @@ enum TutorialStep: CaseIterable {
 
     func title(_ mode: PointerMode) -> String {
         switch self {
-        case .move: return "Drag one finger to move the pointer"
-        case .click: return mode == .trackpad ? "Tap anywhere to click" : "Tap something to click it"
-        case .doubleClick: return "Tap twice quickly to double-click"
-        case .rightClick: return mode == .trackpad ? "Tap with two fingers to right-click" : "Press and hold to right-click"
-        case .scroll: return "Drag two fingers to scroll"
-        case .drag: return mode == .trackpad ? "Tap, then quickly drag to move things" : "Drag one finger to move things"
-        case .zoom: return mode == .trackpad ? "Pinch to zoom. The view follows the pointer" : "Pinch to zoom, then drag three fingers to look around"
+        case .move: return String(localized: "Drag one finger to move the pointer")
+        case .click: return mode == .trackpad ? String(localized: "Tap anywhere to click") : String(localized: "Tap something to click it")
+        case .doubleClick: return String(localized: "Tap twice quickly to double-click")
+        case .rightClick: return mode == .trackpad ? String(localized: "Tap with two fingers to right-click") : String(localized: "Press and hold to right-click")
+        case .scroll: return String(localized: "Drag two fingers to scroll")
+        case .drag: return mode == .trackpad ? String(localized: "Tap, then quickly drag to move things") : String(localized: "Drag one finger to move things")
+        case .zoom: return mode == .trackpad ? String(localized: "Pinch to zoom. The view follows the pointer") : String(localized: "Pinch to zoom, then drag three fingers to look around")
         }
     }
 }
@@ -46,6 +46,9 @@ struct TutorialView: View {
     @State private var index = 0
     @State private var buttonHeld = false
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var motion: Animation? { reduceMotion ? nil : .snappy }
+
     private var steps: [TutorialStep] { TutorialStep.steps(for: mode) }
 
     var body: some View {
@@ -54,10 +57,10 @@ struct TutorialView: View {
             VStack(spacing: 18) {
                 Spacer()
                 Image(systemName: index < steps.count ? steps[index].symbol : "checkmark.circle.fill")
-                    .font(.system(size: 56)).foregroundStyle(.mint)
-                Text(index < steps.count ? steps[index].title(mode) : "You're ready")
+                    .font(.system(size: 56)).foregroundStyle(.mint).accessibilityHidden(true)
+                Text(index < steps.count ? steps[index].title(mode) : String(localized: "You're ready"))
                     .font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-                Text(index < steps.count ? "Practice \(index + 1) of \(steps.count). Try it here." : "Open this again from the ? button.")
+                Text(index < steps.count ? String(localized: "Practice \(index + 1) of \(steps.count). Try it here.") : String(localized: "Open this again from the ? button."))
                     .font(.footnote).foregroundStyle(.white.opacity(0.75))
                 Spacer()
             }
@@ -65,13 +68,14 @@ struct TutorialView: View {
             .allowsHitTesting(false)
             VStack {
                 Spacer()
-                Button(index < steps.count ? "Skip" : "Start") { finish() }
+                Button(index < steps.count ? String(localized: "Skip") : String(localized: "Start")) { finish() }
                     .buttonStyle(.borderedProminent).controlSize(.large)
                     .padding(.bottom, 28)
             }
         }
         .foregroundStyle(.white)
         .background(Color.black.ignoresSafeArea())
+        .onChange(of: index) { announce(index < steps.count ? steps[index].title(mode) : String(localized: "You're ready")) }
         .accessibilityAction(named: "Skip") { finish() }
     }
 
@@ -82,7 +86,7 @@ struct TutorialView: View {
 
     private func zoomed(_ scale: CGFloat) {
         guard index < steps.count, steps[index] == .zoom, scale > 1.2 else { return }
-        withAnimation(.snappy) { index += 1 }
+        withAnimation(motion) { index += 1 }
     }
 
     private func handle(_ event: InputEvent) {
@@ -98,7 +102,7 @@ struct TutorialView: View {
         case (.drag, .pointerDelta), (.drag, .pointerMove): done = buttonHeld
         default: done = false
         }
-        if done { withAnimation(.snappy) { index += 1 } }
+        if done { withAnimation(motion) { index += 1 } }
     }
 }
 
