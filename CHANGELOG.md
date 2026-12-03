@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Porthole is now Open0. The website moved to https://open0.dev, and the old address and install command forward there.
+- iPhone, iPad and Mac: the apps are called Open0, with a new icon and menu bar symbol. Pairings, saved Macs and settings carry over.
+- Mac: the download installs Open0.app and replaces Porthole.app. Updating from 0.3.x renames it the same way.
+- Help: email support@open0.dev, linked from Settings › About on every device and from https://open0.dev/support.
+- Command line: `porthole-host` is now `open0-host`.
 - iPhone, iPad and Mac: copy and paste between your device and the Mac, and send files both ways. Nothing moves until you ask.
 - iPhone, iPad and Mac: hear the Mac's sound, switch displays, and fit the Mac's display to your screen while connected.
 - Mac: Settings › Access has a switch for each: clipboard and files, sound, and resizing a display.

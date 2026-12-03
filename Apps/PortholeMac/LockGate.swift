@@ -19,7 +19,7 @@ struct LockGate<Content: View>: View {
             } else {
                 VStack(spacing: 14) {
                     AppGlyph(size: 72)
-                    Text("Porthole is locked").font(.title3.weight(.semibold))
+                    Text("Open0 is locked").font(.title3.weight(.semibold))
                     Button("Unlock") { Task { await unlock() } }.buttonStyle(.borderedProminent)
                     if let m = lock.message { Text(m).foregroundStyle(.secondary) }
                 }

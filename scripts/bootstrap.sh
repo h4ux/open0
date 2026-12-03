@@ -31,7 +31,7 @@ echo "==> Building CTailcat.xcframework (takes a few minutes the first time)"
 make -C vendor/tailcat/swift xcframework
 
 if command -v xcodegen >/dev/null; then
-  echo "==> Generating Apps/Porthole.xcodeproj (Mac menu bar app + iPhone/iPad app)"
+  echo "==> Generating Apps/Porthole.xcodeproj (Open0: Mac menu bar app + iPhone/iPad app)"
   (cd Apps && xcodegen generate)
 else
   echo "!! XcodeGen not found: brew install xcodegen && (cd Apps && xcodegen generate)"
@@ -40,5 +40,5 @@ fi
 echo
 echo "Done. Next:"
 echo "  open Apps/Porthole.xcodeproj"
-echo "    • scheme PortholeMac → run: the menu bar app (or: swift run -c release porthole-host)"
+echo "    • scheme PortholeMac → run: the menu bar app (or: swift run -c release open0-host)"
 echo "    • scheme PortholeiOS → run on your iPhone/iPad (set your Team first)"

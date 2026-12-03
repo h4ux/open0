@@ -59,7 +59,7 @@ enum MacClipboard {
         var u = url
         var v = URLResourceValues()
         v.quarantineProperties = [kLSQuarantineTypeKey as String: kLSQuarantineTypeOtherDownload as String,
-                                  kLSQuarantineAgentNameKey as String: "Porthole"]
+                                  kLSQuarantineAgentNameKey as String: "Open0"]
         try? u.setResourceValues(v)
     }
 }

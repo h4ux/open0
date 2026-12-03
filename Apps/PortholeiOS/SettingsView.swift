@@ -36,7 +36,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Screen")
                 } footer: {
-                    Text("The keyboard opens when you click something to type in on the Mac. Needs Porthole for Mac 0.3.2 or later from GitHub; the Mac App Store version can't tell.")
+                    Text("The keyboard opens when you click something to type in on the Mac. Needs Open0 for Mac 0.3.2 or later from GitHub; the Mac App Store version can't tell.")
                 }
                 Section {
                     Toggle("Keep a clipboard history", isOn: $clipboard.enabled)
@@ -48,7 +48,7 @@ struct SettingsView: View {
                 Section {
                     LockSettings()
                 } footer: {
-                    Text("Opening Porthole asks for \(AppLock.methodName), or your passcode. The time counts from when you leave the app. The picture is hidden in the app switcher while this is on.")
+                    Text("Opening Open0 asks for \(AppLock.methodName), or your passcode. The time counts from when you leave the app. The picture is hidden in the app switcher while this is on.")
                 }
                 Section {
                     Toggle("Show my Macs in Siri, Spotlight and widgets", isOn: $systemLinks)
@@ -61,7 +61,7 @@ struct SettingsView: View {
                 }
                 SyncSettings(hosts: hosts)
                 if Premium.shared.required {
-                    Section { Button(premium.plan == .none ? String(localized: "Porthole Premium") : String(localized: "Manage Premium")) { showPaywall = true } }
+                    Section { Button(premium.plan == .none ? String(localized: "Open0 Premium") : String(localized: "Manage Premium")) { showPaywall = true } }
                 }
                 if Backend.current != nil { backendSections }
                 aboutSection
@@ -79,8 +79,9 @@ struct SettingsView: View {
                 .textSelection(.enabled)
             LabeledContent("Installed from", value: AppInfo.source.rawValue)
             Link("Website", destination: URL(string: "https://open0.dev/")!)
-            Link("Privacy policy", destination: URL(string: "https://github.com/h4ux/porthole/blob/main/PRIVACY.md")!)
-            Link("Source code", destination: URL(string: "https://github.com/h4ux/porthole")!)
+            Link("Email support", destination: URL(string: "mailto:support@open0.dev")!)
+            Link("Privacy policy", destination: URL(string: "https://github.com/h4ux/open0/blob/main/PRIVACY.md")!)
+            Link("Source code", destination: URL(string: "https://github.com/h4ux/open0")!)
         }
     }
 

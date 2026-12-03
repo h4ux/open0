@@ -45,7 +45,7 @@ struct ExtrasTip: Tip {
 
 struct FasterTip: Tip {
     var title: Text { Text("Open a Mac faster") }
-    var message: Text? { Text("Add the Your Macs widget or the Control Center button, or ask Siri to open a Mac in Porthole.") }
+    var message: Text? { Text("Add the Your Macs widget or the Control Center button, or ask Siri to open a Mac in Open0.") }
     var image: Image? { Image(systemName: "bolt") }
     var rules: [Rule] { #Rule(ExtrasTip.connected) { $0.donations.count >= 3 } }
     var options: [TipOption] { MaxDisplayCount(3) }

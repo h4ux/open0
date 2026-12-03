@@ -39,7 +39,7 @@ private struct GeneralSettings: View {
 
             AppearanceSettings()
 
-            Toggle("Open Porthole at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
+            Toggle("Open Open0 at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
 
             Picker("Keep this Mac awake", selection: binding(\.keepAwake)) {
                 Text("Only while a device is connected").tag(HostSettings.KeepAwake.never)
@@ -150,7 +150,7 @@ private struct AccessSettings: View {
                     LabeledContent("Connection log") {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
                     }
-                    Text("Porthole keeps a record on this Mac of when devices connect, pair or are turned away. It stays on this Mac and is never sent anywhere.")
+                    Text("Open0 keeps a record on this Mac of when devices connect, pair or are turned away. It stays on this Mac and is never sent anywhere.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -170,13 +170,13 @@ private struct AccessSettings: View {
                             Button("Open System Settings…") { FullDiskAccess.openSettings() }
                         }
                     }
-                    Text("macOS asks on this Mac before a terminal opens Documents, Desktop, Downloads and similar places, and the command waits until someone answers. To avoid that, turn on Porthole under Full Disk Access, then quit and reopen Porthole. If it isn't listed, choose Show in Finder and drag Porthole into the list. Every device you let open a terminal can then read those places.")
+                    Text("macOS asks on this Mac before a terminal opens Documents, Desktop, Downloads and similar places, and the command waits until someone answers. To avoid that, turn on Open0 under Full Disk Access, then quit and reopen Open0. If it isn't listed, choose Show in Finder and drag Open0 into the list. Every device you let open a terminal can then read those places.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
 
             Section("Tailscale") {
-                Text("Your tailnet ACL decides which devices can reach Porthole on port \(String(model.settings.port)). Tailscale's default policy allows all your own devices.")
+                Text("Your tailnet ACL decides which devices can reach Open0 on port \(String(model.settings.port)). Tailscale's default policy allows all your own devices.")
                     .font(.callout)
                 Toggle("Also require my own Tailscale user", isOn: binding(\.onlyMyTailnetUser))
                     .disabled(Sandbox.active && !model.settings.onlyMyTailnetUser)
@@ -203,7 +203,7 @@ private struct AccessSettings: View {
                 if let ts = model.snapshot?.tailscale, ts.running {
                     DisclosureGroup("Advanced") {
                         HStack {
-                            Text("Let Porthole add the rule for you, with a Tailscale key. You see the change before anything is saved.")
+                            Text("Let Open0 add the rule for you, with a Tailscale key. You see the change before anything is saved.")
                                 .font(.caption).foregroundStyle(.secondary)
                             Spacer()
                             Button("Set Up Rules…") { settingRules = true }
@@ -272,10 +272,16 @@ private struct AboutSettings: View {
             HStack(spacing: 14) {
                 AppGlyph(size: 56)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Porthole").font(.title2.weight(.semibold))
+                    Text("Open0").font(.title2.weight(.semibold))
                     Text("Version \(Updater.version) (\(Updater.build))").textSelection(.enabled)
                     Text(updater.source.label).foregroundStyle(.secondary)
                 }
+            }
+            Section("Help") {
+                Link("Website", destination: URL(string: "https://open0.dev/")!)
+                Link("Email support", destination: URL(string: "mailto:support@open0.dev")!)
+                Link("Privacy policy", destination: URL(string: "https://github.com/h4ux/open0/blob/main/PRIVACY.md")!)
+                Link("Source code", destination: URL(string: "https://github.com/h4ux/open0")!)
             }
             Section("Updates") {
                 HStack {
@@ -292,7 +298,7 @@ private struct AboutSettings: View {
                 switch updater.source {
                 case .direct:
                     Toggle("Update automatically", isOn: $updater.automatic)
-                    Text("Checks GitHub once a day and installs when nobody is connected and no terminal is open. Only versions signed by Porthole's developer and checked by Apple are installed.")
+                    Text("Checks GitHub once a day and installs when nobody is connected and no terminal is open. Only versions signed by Open0's developer and checked by Apple are installed.")
                         .font(.caption).foregroundStyle(.secondary)
                 case .built:
                     Text("This copy wasn't signed for download, so it can't replace itself. Update Now opens the releases on GitHub.")
@@ -304,7 +310,7 @@ private struct AboutSettings: View {
                 }
             }
             Section("Reliability") {
-                Toggle("Open Porthole again if it crashes", isOn: $restart)
+                Toggle("Open Open0 again if it crashes", isOn: $restart)
                     .onChange(of: restart) { _, on in CrashGuard.enabled = on }
                 Text("Quitting keeps it closed; Force Quit counts as a crash. After three crashes in ten minutes it stays closed.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -326,7 +332,7 @@ private struct AboutSettings: View {
         case .idle:
             Text(updater.lastCheck.map { String(localized: "Last checked \(relative($0))") } ?? String(localized: "Not checked yet")).foregroundStyle(.secondary)
         case .checking: ProgressView().controlSize(.small); Text("Checking…")
-        case .upToDate: Label("Porthole is up to date", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+        case .upToDate: Label("Open0 is up to date", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
         case .available(let v): Text("Version \(v) is available").fontWeight(.semibold)
         case .working(let what): ProgressView().controlSize(.small); Text(what)
         case .failed(let why): Text(why).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)

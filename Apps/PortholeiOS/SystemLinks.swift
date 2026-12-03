@@ -38,7 +38,7 @@ enum SystemLinks {
             let a = CSSearchableItemAttributeSet(contentType: .item)
             a.displayName = m.name
             a.title = m.name
-            a.contentDescription = String(localized: "Open this Mac in Porthole")
+            a.contentDescription = String(localized: "Open this Mac in Open0")
             return CSSearchableItem(uniqueIdentifier: m.id, domainIdentifier: domain, attributeSet: a)
         }
         let index = CSSearchableIndex.default()

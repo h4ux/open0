@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="docs/brand/logo.png" width="140" alt="Porthole logo: a glass disc over a green horizon">
+<img src="docs/brand/logo.png" width="140" alt="Open0 logo: a glass ring with a mint bead">
 
-# Porthole
+# Open0
 
 **Your Macs' screens and terminals, on your iPhone, iPad and other Macs.**<br>
 Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exposed to the internet.
 
-[![License](https://img.shields.io/github/license/h4ux/porthole?color=006B47)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/h4ux/porthole?include_prereleases&color=006B47)](https://github.com/h4ux/porthole/releases)
-[![CI](https://github.com/h4ux/porthole/actions/workflows/ci.yml/badge.svg)](https://github.com/h4ux/porthole/actions/workflows/ci.yml)
-[![Downloads](https://img.shields.io/github/downloads/h4ux/porthole/total?color=006B47)](https://github.com/h4ux/porthole/releases)
-[![Stars](https://img.shields.io/github/stars/h4ux/porthole?style=flat&color=006B47)](https://github.com/h4ux/porthole/stargazers)
+[![License](https://img.shields.io/github/license/h4ux/open0?color=006B47)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/h4ux/open0?include_prereleases&color=006B47)](https://github.com/h4ux/open0/releases)
+[![CI](https://github.com/h4ux/open0/actions/workflows/ci.yml/badge.svg)](https://github.com/h4ux/open0/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/h4ux/open0/total?color=006B47)](https://github.com/h4ux/open0/releases)
+[![Stars](https://img.shields.io/github/stars/h4ux/open0?style=flat&color=006B47)](https://github.com/h4ux/open0/stargazers)
 <br>
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![iOS and iPadOS 17+](https://img.shields.io/badge/iOS%20%26%20iPadOS-17%2B-111?logo=apple)
@@ -20,13 +20,13 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 ![Tailscale](https://img.shields.io/badge/works%20with-Tailscale-242424?logo=tailscale)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-006B47)](CONTRIBUTING.md)
 
-[**Website**](https://open0.dev/) · [**Download for Mac**](https://github.com/h4ux/porthole/releases) · [**iPhone and iPad**](https://apps.apple.com/app/id6841967633) · [**How to use it**](#use-it) · [**Security**](SECURITY.md)
+[**Website**](https://open0.dev/) · [**Download for Mac**](https://github.com/h4ux/open0/releases) · [**iPhone and iPad**](https://apps.apple.com/app/id6841967633) · [**How to use it**](#use-it) · [**Security**](SECURITY.md) · [**Support**](mailto:support@open0.dev)
 
 <sub>Mac App Store: coming soon.</sub>
 
 <br>
 
-<img src="docs/screenshots/ipad-screen.webp" width="780" alt="An iPad showing a Mac's desktop in Porthole">
+<img src="docs/screenshots/ipad-screen.webp" width="780" alt="An iPad showing a Mac's desktop in Open0">
 
 </div>
 
@@ -59,7 +59,7 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 <img src="docs/screenshots/mac-screen.webp" width="660" alt="A Mac controlling another Mac"><br>
 <sub>From another Mac</sub>
 <br><br>
-<img src="docs/screenshots/iphone-duo.webp" width="560" alt="Porthole on an open iPhone Duo"><br>
+<img src="docs/screenshots/iphone-duo.webp" width="560" alt="Open0 on an open iPhone Duo"><br>
 <sub>iPhone Duo</sub>
 <br><br>
 <sub>All names and content in the screenshots are made up.</sub>
@@ -69,7 +69,7 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 
 ```mermaid
 flowchart LR
-  D["iPhone / iPad"] -->|"Tailscale: your tailnet ACL decides"| M["Porthole on your Mac"]
+  D["iPhone / iPad"] -->|"Tailscale: your tailnet ACL decides"| M["Open0 on your Mac"]
   D -->|"Tailcat: paired once by QR code"| M
   M -->|encoded video| D
 ```
@@ -99,14 +99,14 @@ To restrict access in your tailnet policy, add a grant like this (the Mac app ge
 
 | App | Price | License | Where |
 | --- | --- | --- | --- |
-| **Porthole for Mac**: menu bar app, needed on every Mac you want to reach | Free | Apache-2.0 | `Apps/PortholeMac` + `Sources/PortholeHostKit` |
-| `porthole-host`: headless CLI with the same engine | Free | Apache-2.0 | `Sources/PortholeHost` |
-| **Porthole for iPhone & iPad** | Free to get help. Everything else is Premium: yearly with 7 days free, or a one-time purchase. It funds the project | Apache-2.0 (build it yourself if you like) | `Apps/PortholeiOS` |
+| **Open0 for Mac**: menu bar app, needed on every Mac you want to reach | Free | Apache-2.0 | `Apps/PortholeMac` + `Sources/PortholeHostKit` |
+| `open0-host`: headless CLI with the same engine | Free | Apache-2.0 | `Sources/PortholeHost` |
+| **Open0 for iPhone & iPad** | Free to get help. Everything else is Premium: yearly with 7 days free, or a one-time purchase. It funds the project | Apache-2.0 (build it yourself if you like) | `Apps/PortholeiOS` |
 | Protocol + core library | Free | Apache-2.0 | `Sources/PortholeCore`, `docs/PROTOCOL.md` |
 
 ## Install
 
-Put Porthole on every Mac you want to reach. The Mac app is free and comes in two versions. Pick one per Mac:
+Put Open0 on every Mac you want to reach. The Mac app is free and comes in two versions. Pick one per Mac:
 
 | | Mac App Store | GitHub download |
 | --- | --- | --- |
@@ -116,20 +116,20 @@ Put Porthole on every Mac you want to reach. The Mac app is free and comes in tw
 | Check which Tailscale user is connecting | No | Yes |
 
 **Want a terminal? Use the GitHub version.** Apple's sandbox doesn't let the App Store version open one,
-so Porthole doesn't show the Terminal option for Macs that run it.
+so Open0 doesn't show the Terminal option for Macs that run it.
 
 - **Mac App Store:** coming soon.
 - **GitHub download:** get the latest notarized build from the
-  [Releases](https://github.com/h4ux/porthole/releases) page. Open the DMG and drag Porthole to Applications.
+  [Releases](https://github.com/h4ux/open0/releases) page. Open the DMG and drag Open0 to Applications.
   Or install it from Terminal. The script checks the checksum, signature and notarization, and never uses sudo:
 
   ```sh
-  curl -fsSL https://open0.dev/install.sh -o install-porthole.sh
-  less install-porthole.sh      # read it first
-  sh install-porthole.sh
+  curl -fsSL https://open0.dev/install.sh -o install-open0.sh
+  less install-open0.sh      # read it first
+  sh install-open0.sh
   ```
 
-Porthole lives in the menu bar and has no Dock icon.
+Open0 lives in the menu bar and has no Dock icon.
 
 Switching versions? Quit and delete the old one first, and allow the permissions again: macOS treats them as
 different apps. Paired (Tailcat) devices must pair again. Macs added
@@ -139,10 +139,10 @@ On **iPhone or iPad**, get it from the [App Store](https://apps.apple.com/app/id
 
 ## Use it
 
-**1. Set up the Mac you want to reach.** Open Porthole from the menu bar and allow Screen Recording and Accessibility.
+**1. Set up the Mac you want to reach.** Open Open0 from the menu bar and allow Screen Recording and Accessibility.
 
 <div align="center">
-<img src="docs/screenshots/mac-panel.webp" width="300" alt="The Porthole menu on a Mac">
+<img src="docs/screenshots/mac-panel.webp" width="300" alt="The Open0 menu on a Mac">
 </div>
 
 **2. Connect.** Pick one:
@@ -159,7 +159,7 @@ On **iPhone or iPad**, get it from the [App Store](https://apps.apple.com/app/id
 **3. Choose Screen or Terminal.** To allow terminals, use Settings › Terminal for your tailnet, or the terminal button
 next to a paired device. Terminals need the GitHub version on that Mac.
 
-**Getting help:** tap **Get help** on the iPhone or iPad and share the link with someone who has Porthole on a Mac.
+**Getting help:** tap **Get help** on the iPhone or iPad and share the link with someone who has Open0 on a Mac.
 Compare the code with them, then allow it. They can see the screen but can't touch it.
 
 **Updates:** Settings › About shows your version and where it came from, checks for updates, and can install them.
@@ -184,10 +184,10 @@ open Apps/Porthole.xcodeproj
 
 ## Privacy
 
-- No Porthole account. Your screen, input and keys never go to a Porthole server.
+- No Open0 account. Your screen, input and keys never go to an Open0 server.
 - The official apps use a small backend for optional push, feature flags and
   an anonymous daily usage count you can turn off. Builds from source have no backend address
-  and contact no Porthole service. No key or account detail is in this repo.
+  and contact no Open0 service. No key or account detail is in this repo.
 - Tailscale and Tailcat use their own coordination or relay servers, as each describes.
 - The Mac's keys stay in its login keychain, and its settings and paired devices in
   `~/Library/Application Support/Porthole/host.json`. Never share either. A pairing QR code or link is a credential while it is valid.
@@ -202,7 +202,7 @@ open Apps/Porthole.xcodeproj
 ```
 Sources/PortholeCore      framing, messages, transports (Tailcat + Tailscale/TCP), pairing links, keymap
 Sources/PortholeHostKit   Mac engine: access rules, pairing, revocation, capture/encode, input injection
-Sources/PortholeHost      porthole-host CLI
+Sources/PortholeHost      open0-host CLI
 Apps/PortholeMac          SwiftUI menu bar app
 Apps/PortholeShared       Client code both apps use
 Apps/PortholeLinks        What Siri, Spotlight and the widgets may know, and opening a Mac from them
@@ -216,6 +216,11 @@ Apps/project.yml          XcodeGen spec for both apps
 See [SECURITY.md](SECURITY.md), [docs/PROTOCOL.md](docs/PROTOCOL.md), and
 [docs/SPIKE.md](docs/SPIKE.md) for the performance tests.
 To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md). Changes are in [CHANGELOG.md](CHANGELOG.md).
+
+## Support
+
+Email support@open0.dev, or open an issue on GitHub without personal details.
+The website is https://open0.dev.
 
 ## License
 

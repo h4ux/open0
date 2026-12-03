@@ -1,17 +1,19 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Installs Porthole for Mac: downloads the disk image, checks it, copies the app. Never uses sudo.
-# Read it first, or set PORTHOLE_APPS to install somewhere other than /Applications.
+# Installs Open0 for Mac (formerly Porthole): downloads the disk image, checks it, copies the app. Never uses sudo.
+# Read it first, or set OPEN0_APPS to install somewhere other than /Applications.
 set -eu
 
 VERSION=0.3.7
 SHA256=8641c1724f230a266dc642e256d705f071e98e26f1f290f7f63092368b2c247e
-URL="https://github.com/h4ux/porthole/releases/download/v$VERSION/Porthole-$VERSION.dmg"
+# Releases before 0.4.0 ship as Porthole-<v>.dmg with Porthole.app inside.
+NAME=Porthole
+URL="https://github.com/h4ux/open0/releases/download/v$VERSION/$NAME-$VERSION.dmg"
 REQUIREMENT='identifier "app.porthole.mac" and anchor apple generic and notarized'
 
-tmp='' mounted='' staged='' old=''
+tmp='' mounted='' staged='' old='' legacy=''
 say() { printf '%s\n' "$*"; }
-fail() { printf 'Porthole was not installed: %s\n' "$*" >&2; exit 1; }
+fail() { printf 'Open0 was not installed: %s\n' "$*" >&2; exit 1; }
 
 cleanup() {
   # A half-finished swap puts the previous version back.
@@ -28,35 +30,40 @@ main() {
   [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 14 ] || fail "it needs macOS 14 or later."
   [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = 1 ] || fail "it needs a Mac with Apple silicon."
 
-  apps=${PORTHOLE_APPS:-/Applications}
+  custom=${OPEN0_APPS:-${PORTHOLE_APPS:-}}
+  apps=${custom:-/Applications}
   if [ ! -w "$apps" ]; then
-    [ -z "${PORTHOLE_APPS:-}" ] || fail "can't write to $apps."
+    [ -z "$custom" ] || fail "can't write to $apps."
     apps="$HOME/Applications"
     mkdir -p "$apps"
   fi
-  dest="$apps/Porthole.app"
+  dest="$apps/Open0.app"
 
   if [ -e "$dest" ] || [ -L "$dest" ]; then
     id=$(plutil -extract CFBundleIdentifier raw -o - "$dest/Contents/Info.plist" 2>/dev/null || true)
     [ "$id" = app.porthole.mac ] || fail "$dest is a different app, such as the App Store version. Quit it, move it to the Trash, then run this again."
   fi
-  if pgrep -xq Porthole; then fail "Porthole is running. Quit it from its menu, then run this again."; fi
+  # A copy from before the rename: replaced too, so there's only one.
+  if [ -d "$apps/Porthole.app" ] && [ "$(plutil -extract CFBundleIdentifier raw -o - "$apps/Porthole.app/Contents/Info.plist" 2>/dev/null || true)" = app.porthole.mac ]; then
+    legacy="$apps/Porthole.app"
+  fi
+  if pgrep -xq Open0 || pgrep -xq Porthole; then fail "Open0 is running. Quit it from its menu, then run this again."; fi
 
   tmp=$(mktemp -d)
   trap cleanup EXIT
   trap 'exit 1' HUP INT TERM
 
-  say "Downloading Porthole $VERSION..."
-  curl -fL --proto '=https' --proto-redir '=https' --progress-bar -o "$tmp/Porthole.dmg" "$URL" || fail "the download failed."
-  [ "$(shasum -a 256 "$tmp/Porthole.dmg" | cut -d' ' -f1)" = "$SHA256" ] || fail "the download doesn't match its checksum."
+  say "Downloading Open0 $VERSION..."
+  curl -fL --proto '=https' --proto-redir '=https' --progress-bar -o "$tmp/Open0.dmg" "$URL" || fail "the download failed."
+  [ "$(shasum -a 256 "$tmp/Open0.dmg" | cut -d' ' -f1)" = "$SHA256" ] || fail "the download doesn't match its checksum."
 
   mkdir "$tmp/mnt"
-  hdiutil attach -quiet -nobrowse -readonly -mountpoint "$tmp/mnt" "$tmp/Porthole.dmg" </dev/null || fail "the disk image didn't open."
+  hdiutil attach -quiet -nobrowse -readonly -mountpoint "$tmp/mnt" "$tmp/Open0.dmg" </dev/null || fail "the disk image didn't open."
   mounted=1
-  app="$tmp/mnt/Porthole.app"
+  app="$tmp/mnt/$NAME.app"
   [ -d "$app" ] || fail "the app is missing from the disk image."
 
-  staged="$apps/.Porthole-install-$$.app"
+  staged="$apps/.Open0-install-$$.app"
   ditto "$app" "$staged" || fail "couldn't copy it to $apps."
   # Check the copy that will run, not just the image.
   codesign --verify --deep --strict -R="$REQUIREMENT" "$staged" 2>/dev/null || fail "its signature or notarization isn't valid."
@@ -68,8 +75,9 @@ main() {
   fi
   mv "$staged" "$dest" || fail "couldn't move it into $apps."
   staged=''
+  [ -z "$legacy" ] || rm -rf "$legacy" || say "Couldn't remove the old $legacy. Move it to the Trash yourself."
 
-  say "Installed Porthole $VERSION in $apps."
+  say "Installed Open0 $VERSION in $apps."
   say "Open it with:  open \"$dest\""
   say "It lives in the menu bar and will ask for two permissions."
 }

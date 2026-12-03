@@ -56,7 +56,7 @@ final class PushModel: ObservableObject {
         guard available else { return }
         let ok = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
         guard ok else {
-            message = String(localized: "Allow notifications for Porthole in Settings first.")
+            message = String(localized: "Allow notifications for Open0 in Settings first.")
             return
         }
         saved.on = true

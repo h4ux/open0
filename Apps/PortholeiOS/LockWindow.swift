@@ -41,7 +41,7 @@ private struct LockView: View {
         VStack(spacing: 18) {
             AppGlyph(size: 88)
             if lock.locked {
-                Text("Porthole is locked").font(.title3.weight(.semibold))
+                Text("Open0 is locked").font(.title3.weight(.semibold))
                 Button("Unlock") { Task { await lock.unlockApp() } }
                     .buttonStyle(.borderedProminent).controlSize(.large)
                 if let m = lock.message {

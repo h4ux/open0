@@ -10,6 +10,9 @@ terminal over Tailscale/Tailcat: plan".
 The package, tests and both apps build (Xcode 27.2). Both apps launch on a Mac and
 the iPhone Duo simulator. A full session and the `docs/SPIKE.md` matrix are still untested.
 
+Repo: github.com/h4ux/open0 (renamed from h4ux/porthole; GitHub redirects the old URLs, which 0.3.x updaters use,
+so never create a repo named `porthole` again).
+
 Public repo: never commit real hostnames, tailnet names, IPs, emails, home paths,
 team IDs or pairing links. Run `./scripts/check-leaks.sh --all`.
 
@@ -48,7 +51,7 @@ Sources/PortholeHostKit   Mac engine: HostServer (listeners, access rules, pairi
                           revocation, idle sweep, events + snapshots), Session,
                           ScreenStreamer (ScreenCaptureKit → VideoToolbox HEVC),
                           InputInjector (CGEvent), TailscaleDetector (+ whois), QRCode
-Sources/PortholeHost      porthole-host CLI (same engine)
+Sources/PortholeHost      open0-host CLI (same engine)
 Apps/PortholeShared       client code both apps use (hosts, session, video, terminal)
 Apps/PortholeLinks        App Intents, link + Mac list shared by the iOS app and widgets (names and kinds only, never secrets)
 Apps/PortholeWidgets      iOS widget extension: widgets, control, Live Activity
@@ -61,7 +64,6 @@ Apps/project.yml          XcodeGen spec for both apps → Apps/Porthole.xcodepro
 vendor/tailcat            (gitignored) pinned github.com/tailscale/tailcat; TailcatKit
                           Swift package at vendor/tailcat/swift
 site/                     open0.dev (Vercel project open0-site, root site/, builds on site/ changes)
-pages/                    GitHub Pages: redirects every old h4ux.github.io/porthole address to open0.dev
 docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/fail gate
 ```
 

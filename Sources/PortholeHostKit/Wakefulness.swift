@@ -25,11 +25,11 @@ enum Display {
     /// Turns the display on, as a key press would. It doesn't unlock anything.
     static func wake() {
         var id = IOPMAssertionID(0)
-        if IOPMAssertionDeclareUserActivity("Porthole connection" as CFString, kIOPMUserActiveRemote, &id) == kIOReturnSuccess {
+        if IOPMAssertionDeclareUserActivity("Open0 connection" as CFString, kIOPMUserActiveRemote, &id) == kIOReturnSuccess {
             IOPMAssertionRelease(id)
         }
         var local = IOPMAssertionID(0)      // some displays only answer to this one
-        if IOPMAssertionDeclareUserActivity("Porthole connection" as CFString, kIOPMUserActiveLocal, &local) == kIOReturnSuccess {
+        if IOPMAssertionDeclareUserActivity("Open0 connection" as CFString, kIOPMUserActiveLocal, &local) == kIOReturnSuccess {
             IOPMAssertionRelease(local)
         }
     }
@@ -98,7 +98,7 @@ final class KeepAwake: @unchecked Sendable {
         let on = Self.onPower
         lock.withLock {
             let wanted = Self.wanted(mode, onPower: on)
-            if wanted, hold == nil { hold = AwakeHold(display: false, reason: "Porthole: keep this Mac reachable") }
+            if wanted, hold == nil { hold = AwakeHold(display: false, reason: "Open0: keep this Mac reachable") }
             if !wanted { hold = nil }
         }
     }

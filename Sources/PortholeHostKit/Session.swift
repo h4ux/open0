@@ -133,7 +133,7 @@ final class Session: @unchecked Sendable {
 
     /// Nothing comes from or goes to a locked Mac.
     private var sharing: Bool { permissions().shareClipboard && !LockScreen.isLocked }
-    private static let notShared = "Turn on Clipboard and files in Porthole's settings on the Mac, and unlock it."
+    private static let notShared = "Turn on Clipboard and files in Open0's settings on the Mac, and unlock it."
 
     private func makeFiles() -> FileTransfers {
         let files = FileTransfers(channel: channel)
@@ -255,7 +255,7 @@ final class Session: @unchecked Sendable {
     /// No screen capture and no input injection here, so neither permission is needed.
     private func runTerminal() async {
         guard let shell else { return }
-        let awake = AwakeHold(display: false, reason: "Porthole: a device has a terminal open")
+        let awake = AwakeHold(display: false, reason: "Open0: a device has a terminal open")
         defer { withExtendedLifetime(awake) {} }
         channel.send(.authOK, json: authOK(displays: []))
         shell.attach(channel, size: terminalSize)
@@ -322,7 +322,7 @@ final class Session: @unchecked Sendable {
 
     private func runScreen() async {
         // A display that is off gives a black picture, and the lock screen turns it off quickly.
-        let awake = AwakeHold(display: true, reason: "Porthole: a device is viewing this Mac")
+        let awake = AwakeHold(display: true, reason: "Open0: a device is viewing this Mac")
         defer { withExtendedLifetime(awake) {} }
         var restarter: Task<Void, Never>?
         var lockWatch: Task<Void, Never>?

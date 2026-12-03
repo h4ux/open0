@@ -1,6 +1,6 @@
 Symbols Nerd Font Mono, from the Nerd Fonts release v3.5.1
 https://github.com/ryanoasis/nerd-fonts — MIT (see NerdFonts-LICENSE.txt).
-Porthole uses it only as a fallback for terminal icons. The icon sets keep their own licenses:
+Open0 uses it only as a fallback for terminal icons. The icon sets keep their own licenses:
 
 | Icon set name          | upstream                                              | version         | license     |
 |------------------------|-------------------------------------------------------|-----------------|-------------|

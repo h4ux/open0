@@ -32,7 +32,7 @@ struct MacQuery: EntityStringQuery {
 
 struct OpenMacIntent: OpenIntent {
     static let title: LocalizedStringResource = "Open Mac"
-    static let description = IntentDescription("Opens one of your Macs in Porthole.")
+    static let description = IntentDescription("Opens one of your Macs in Open0.")
 
     @Parameter(title: "Mac") var target: MacEntity
     static var parameterSummary: some ParameterSummary { Summary("Open \(\.$target)") }
@@ -48,7 +48,7 @@ struct OpenMacIntent: OpenIntent {
 struct OpenTerminalIntent: AppIntent {
     static let openAppWhenRun = true
     static let title: LocalizedStringResource = "Open Terminal"
-    static let description = IntentDescription("Opens a terminal on one of your Macs in Porthole.")
+    static let description = IntentDescription("Opens a terminal on one of your Macs in Open0.")
 
     @Parameter(title: "Mac") var target: MacEntity
     static var parameterSummary: some ParameterSummary { Summary("Open a terminal on \(\.$target)") }
@@ -62,7 +62,7 @@ struct OpenTerminalIntent: AppIntent {
 
 /// For the control: opens the Mac, or just Porthole when there is none yet.
 struct OpenFromControl: AppIntent {
-    static let title: LocalizedStringResource = "Open in Porthole"
+    static let title: LocalizedStringResource = "Open in Open0"
     static let isDiscoverable = false
     static let openAppWhenRun = true
 

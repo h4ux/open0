@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// porthole-host — headless Mac host (the menu bar app in Apps/PortholeMac uses the same engine).
+// open0-host — headless Mac host (the menu bar app in Apps/PortholeMac uses the same engine).
 
 import CoreGraphics
 import Foundation
@@ -9,7 +9,7 @@ import PortholeHostKit
 setvbuf(stdout, nil, _IOLBF, 0)
 
 let usage = """
-usage: porthole-host [--pair] [--mode auto|tailscale|tailcat|both] [--port N]
+usage: open0-host [--pair] [--mode auto|tailscale|tailcat|both] [--port N]
                      [--auto-revoke-days N] [--only-my-user on|off]
                      [--bitrate MBPS] [--fps N] [--max-width PX]
 
@@ -60,7 +60,7 @@ while let arg = it.next() {
     }
 }
 
-print("Porthole host\n")
+print("Open0 host\n")
 if !CGPreflightScreenCaptureAccess() {
     print("! Screen Recording permission is needed. Approve the prompt, then re-run.")
     _ = CGRequestScreenCaptureAccess()
@@ -81,7 +81,7 @@ server.onEvent = { event in
     switch event {
     case .pairingOpened(let info):
         if info.kind == .tailcat {
-            print("\nScan with Porthole on your iPhone/iPad (valid 5 minutes, one device):\n")
+            print("\nScan with Open0 on your iPhone/iPad (valid 5 minutes, one device):\n")
         } else {
             print("\nTailscale: any device your tailnet ACL allows can connect. Optional quick-add link:\n")
         }

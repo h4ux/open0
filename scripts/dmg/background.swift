@@ -25,9 +25,9 @@ func draw() {
 
     let centered = NSMutableParagraphStyle()
     centered.alignment = .center
-    ("Drag Porthole to Applications" as NSString).draw(in: NSRect(x: 0, y: 334, width: 660, height: 40), withAttributes: [
+    ("Drag Open0 to Applications" as NSString).draw(in: NSRect(x: 0, y: 334, width: 660, height: 40), withAttributes: [
         .font: NSFont.systemFont(ofSize: 26, weight: .bold), .foregroundColor: color(0x08261A), .paragraphStyle: centered, .kern: -0.5])
-    ("Then open it. Porthole lives in the menu bar." as NSString).draw(in: NSRect(x: 0, y: 308, width: 660, height: 24), withAttributes: [
+    ("Then open it. Open0 lives in the menu bar." as NSString).draw(in: NSRect(x: 0, y: 308, width: 660, height: 24), withAttributes: [
         .font: NSFont.systemFont(ofSize: 14), .foregroundColor: color(0x26503D), .paragraphStyle: centered])
 
     let arrow = NSBezierPath()

@@ -123,13 +123,13 @@ struct TailscaleRulesSheet: View {
 
     private var keyStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Porthole can add the rule it needs to your tailnet policy. You see the exact change first, and nothing is saved until you confirm. You need to be an admin of the tailnet.")
+            Text("Open0 can add the rule it needs to your tailnet policy. You see the exact change first, and nothing is saved until you confirm. You need to be an admin of the tailnet.")
             Picker("Rule", selection: $model.rule) {
                 Text("My devices only (recommended)").tag(PolicyChange.Rule.ownDevices)
                 if status.loginName != nil { Text("Macs tagged \(PolicyChange.tag)").tag(PolicyChange.Rule.tag) }
             }
             Text(model.rule == .ownDevices
-                 ? String(localized: "Lets \(status.loginName ?? "each person") reach Porthole on their own devices, on port \(String(port)).")
+                 ? String(localized: "Lets \(status.loginName ?? "each person") reach Open0 on their own devices, on port \(String(port)).")
                  : String(localized: "Adds the tag and lets \(status.loginName ?? "you") reach tagged Macs on port \(String(port)). It doesn't tag this Mac: you do that on Tailscale's Machines page. A tagged Mac no longer belongs to you on Tailscale, so finding your other Macs stops working for it, and undoing that means signing in again on that Mac."))
                 .font(.caption).foregroundStyle(.secondary)
             Divider()
@@ -139,7 +139,7 @@ struct TailscaleRulesSheet: View {
             SecureField("API access token or client secret", text: $model.key)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit { if !model.key.isEmpty { model.preview(status, port: port) } }
-            Text("The key goes only to api.tailscale.com. Porthole doesn't store it, and forgets it when you close this window. Besides the policy, it looks up whether this Mac is in the key's tailnet.")
+            Text("The key goes only to api.tailscale.com. Open0 doesn't store it, and forgets it when you close this window. Besides the policy, it looks up whether this Mac is in the key's tailnet.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -166,7 +166,7 @@ struct TailscaleRulesSheet: View {
                 note(String(localized: "Your policy already lets devices reach everything, so this rule doesn't limit anything. To limit access you would also have to remove that broad rule yourself, which can cut off other things you use."))
             }
             if !model.networkChecked {
-                note(String(localized: "This key can't list devices, so Porthole couldn't confirm it belongs to the tailnet this Mac is on. Check before saving."))
+                note(String(localized: "This key can't list devices, so Open0 couldn't confirm it belongs to the tailnet this Mac is on. Check before saving."))
             }
         }
     }

@@ -49,7 +49,7 @@ final class HostModel: ObservableObject {
         } catch {
             server = nil
             if case WireError.unexpected(let why) = error { startError = why } else {
-                startError = String(localized: "Couldn't load Porthole's settings: \(error.localizedDescription)")
+                startError = String(localized: "Couldn't load Open0's settings: \(error.localizedDescription)")
             }
         }
         server?.onEvent = { [weak self] event in
@@ -63,7 +63,7 @@ final class HostModel: ObservableObject {
         Task {
             await start()
             if CrashGuard.restarted, startError == nil {
-                notify(String(localized: "Porthole restarted"), String(localized: "It stopped unexpectedly and is running again."))
+                notify(String(localized: "Open0 restarted"), String(localized: "It stopped unexpectedly and is running again."))
                 server?.announceRestart()
             }
         }
@@ -140,7 +140,7 @@ final class HostModel: ObservableObject {
             notify(String(localized: "Removed \(name)"), reason)
         case .sessionStarted(let s):
             notify(s.kind == .terminal ? String(localized: "\(s.peerName) opened a terminal on this Mac") : String(localized: "\(s.peerName) is controlling this Mac"),
-                   String(localized: "Connected via \(s.viaName). Click the Porthole menu to disconnect."))
+                   String(localized: "Connected via \(s.viaName). Click the Open0 menu to disconnect."))
         case .error(let message):
             startError = message
         case .sessionEnded(let s):

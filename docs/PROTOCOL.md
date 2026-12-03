@@ -1,4 +1,4 @@
-# Porthole protocol v1 (draft)
+# Open0 protocol v1 (draft)
 
 One reliable byte stream per session (TCP over Tailscale, or a Tailcat TCP
 stream). Every message is framed:
@@ -49,7 +49,7 @@ host   → client authOK    {…}
 `hostProof` = Ed25519 signature over "porthole-v1-host" ‖ hostNonce ‖ UTF-8 hostID. The device pins `hostKey` when it adds the Mac
 (or, for a Mac saved earlier, the first time a proof checks out for that Mac's ID) and from then on sends nothing after `authOK`
 unless the proof checks out against the pinned key. A Mac that leaves the proof out counts as a different Mac. The private key
-stays in the Mac's Keychain; resetting Porthole there makes a new one, and devices must remove and add that Mac again.
+stays in the Mac's Keychain; resetting Open0 there makes a new one, and devices must remove and add that Mac again.
 
 `device` is `{kind, model?, os?}` (also in `pairRequest` and `pairResponse`), such as `{macbook, "MacBook Air", "macOS 27.2"}`.
 It is shown next to the name and decides nothing; receivers keep only plain short text and the kinds they know.
@@ -58,7 +58,7 @@ Either path may end in `refused {reason}`. `hostsTerminal` (in `authOK` and `pai
 `noTerminal` say whether this build of the host can open terminals at all; clients hide Terminal when it can't. With `probe: true` the host sends
 `authOK` with no displays and closes without starting a session. With `findMacs: true` too, over Tailscale and only for a peer
 `whois` shows is signed in as the host's own Tailscale user, it adds `macs: [{name}]`: that user's other online Macs, by tailnet
-name. The client connects to each on port 7300 to see which run Porthole.
+name. The client connects to each on port 7300 to see which run Open0.
 
 ## Session messages
 

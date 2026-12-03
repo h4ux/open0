@@ -54,43 +54,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock Porthole."
+            "value": "Unlock Open0."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Entsperre Porthole."
+            "value": "Entsperre Open0."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Desbloquea Porthole."
+            "value": "Desbloquea Open0."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Déverrouillez Porthole."
+            "value": "Déverrouillez Open0."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Sblocca Porthole."
+            "value": "Sblocca Open0."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Portholeのロックを解除します。"
+            "value": "Open0のロックを解除します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Desbloquear o Porthole."
+            "value": "Desbloquear o Open0."
           }
         }
       }
@@ -101,43 +101,43 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porthole connects directly to your Macs, or the person helping you, for the lowest latency."
+            "value": "Open0 connects directly to your Macs, or the person helping you, for the lowest latency."
           }
         },
         "de": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Porthole verbindet sich für die geringste Latenz direkt mit deinen Macs oder mit der Person, die dir hilft."
+            "value": "Open0 verbindet sich für die geringste Latenz direkt mit deinen Macs oder mit der Person, die dir hilft."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Porthole se conecta directamente a tus Mac, o a la persona que te ayuda, para lograr la menor latencia."
+            "value": "Open0 se conecta directamente a tus Mac, o a la persona que te ayuda, para lograr la menor latencia."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Porthole se connecte directement à vos Mac, ou à la personne qui vous aide, pour une latence minimale."
+            "value": "Open0 se connecte directement à vos Mac, ou à la personne qui vous aide, pour une latence minimale."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Porthole si connette direttamente ai tuoi Mac, o alla persona che ti aiuta, per la latenza più bassa."
+            "value": "Open0 si connette direttamente ai tuoi Mac, o alla persona che ti aiuta, per la latenza più bassa."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Portholeは、遅延を最小限に抑えるため、あなたのMacや、あなたをサポートする人に直接接続します。"
+            "value": "Open0は、遅延を最小限に抑えるため、あなたのMacや、あなたをサポートする人に直接接続します。"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "O Porthole se conecta diretamente aos seus Macs, ou à pessoa que está ajudando você, para obter a menor latência."
+            "value": "O Open0 se conecta diretamente aos seus Macs, ou à pessoa que está ajudando você, para obter a menor latência."
           }
         }
       }

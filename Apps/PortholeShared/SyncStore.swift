@@ -49,7 +49,7 @@ struct SyncStore {
         let value: [CFString: Any] = [kSecValueData: try JSONEncoder().encode(mac), kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlock]
         var status = SecItemUpdate(query(mac.id) as CFDictionary, value as CFDictionary)
         if status == errSecItemNotFound {
-            status = SecItemAdd(query(mac.id).merging(value) { $1 }.merging([kSecAttrLabel: "Porthole Mac"]) { $1 } as CFDictionary, nil)
+            status = SecItemAdd(query(mac.id).merging(value) { $1 }.merging([kSecAttrLabel: "Open0 Mac"]) { $1 } as CFDictionary, nil)
         }
         guard status == errSecSuccess else { throw Failure.keychain(status) }
     }

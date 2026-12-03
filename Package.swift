@@ -10,7 +10,7 @@ let package = Package(
     products: [
         .library(name: "PortholeCore", targets: ["PortholeCore"]),
         .library(name: "PortholeHostKit", targets: ["PortholeHostKit"]),
-        .executable(name: "porthole-host", targets: ["PortholeHost"]),
+        .executable(name: "open0-host", targets: ["PortholeHost"]),
     ],
     dependencies: [
         // Built by scripts/bootstrap.sh (pinned commit; see that script).
