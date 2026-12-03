@@ -84,7 +84,7 @@ final class HardeningTests: XCTestCase {
         XCTAssertLessThan(AppVersion("0.2.9")!, AppVersion("v0.10")!)
         XCTAssertEqual(AppVersion("1.0")!, AppVersion("1")!)
         for bad in ["", "v", "1..2", "1.2-beta", "../1", "1.2.3.4.5"] { XCTAssertNil(AppVersion(bad), bad) }
-        func release(_ tag: String, draft: Bool = false, host: String = "github.com/h4ux/porthole") -> String {
+        func release(_ tag: String, draft: Bool = false, host: String = "github.com/h4ux/open0") -> String {
             let v = tag.dropFirst()
             return "{\"tag_name\":\"\(tag)\",\"draft\":\(draft),\"assets\":[{\"name\":\"x\",\"browser_download_url\":\"https://\(host)/releases/download/\(tag)/Open0-\(v)-mac.zip\"}]}"
         }

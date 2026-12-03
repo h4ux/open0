@@ -7,11 +7,11 @@
 **Your Macs' screens and terminals, on your iPhone, iPad and other Macs.**<br>
 Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exposed to the internet.
 
-[![License](https://img.shields.io/github/license/h4ux/porthole?color=006B47)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/h4ux/porthole?include_prereleases&color=006B47)](https://github.com/h4ux/porthole/releases)
-[![CI](https://github.com/h4ux/porthole/actions/workflows/ci.yml/badge.svg)](https://github.com/h4ux/porthole/actions/workflows/ci.yml)
-[![Downloads](https://img.shields.io/github/downloads/h4ux/porthole/total?color=006B47)](https://github.com/h4ux/porthole/releases)
-[![Stars](https://img.shields.io/github/stars/h4ux/porthole?style=flat&color=006B47)](https://github.com/h4ux/porthole/stargazers)
+[![License](https://img.shields.io/github/license/h4ux/open0?color=006B47)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/h4ux/open0?include_prereleases&color=006B47)](https://github.com/h4ux/open0/releases)
+[![CI](https://github.com/h4ux/open0/actions/workflows/ci.yml/badge.svg)](https://github.com/h4ux/open0/actions/workflows/ci.yml)
+[![Downloads](https://img.shields.io/github/downloads/h4ux/open0/total?color=006B47)](https://github.com/h4ux/open0/releases)
+[![Stars](https://img.shields.io/github/stars/h4ux/open0?style=flat&color=006B47)](https://github.com/h4ux/open0/stargazers)
 <br>
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111?logo=apple)
 ![iOS and iPadOS 17+](https://img.shields.io/badge/iOS%20%26%20iPadOS-17%2B-111?logo=apple)
@@ -20,7 +20,7 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 ![Tailscale](https://img.shields.io/badge/works%20with-Tailscale-242424?logo=tailscale)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-006B47)](CONTRIBUTING.md)
 
-[**Website**](https://open0.dev/) · [**Download for Mac**](https://github.com/h4ux/porthole/releases) · [**iPhone and iPad**](https://apps.apple.com/app/id6841967633) · [**How to use it**](#use-it) · [**Security**](SECURITY.md) · [**Support**](mailto:support@open0.dev)
+[**Website**](https://open0.dev/) · [**Download for Mac**](https://github.com/h4ux/open0/releases) · [**iPhone and iPad**](https://apps.apple.com/app/id6841967633) · [**How to use it**](#use-it) · [**Security**](SECURITY.md) · [**Support**](mailto:support@open0.dev)
 
 <sub>Mac App Store: coming soon.</sub>
 
@@ -120,7 +120,7 @@ so Open0 doesn't show the Terminal option for Macs that run it.
 
 - **Mac App Store:** coming soon.
 - **GitHub download:** get the latest notarized build from the
-  [Releases](https://github.com/h4ux/porthole/releases) page. Open the DMG and drag Open0 to Applications.
+  [Releases](https://github.com/h4ux/open0/releases) page. Open the DMG and drag Open0 to Applications.
   Or install it from Terminal. The script checks the checksum, signature and notarization, and never uses sudo:
 
   ```sh

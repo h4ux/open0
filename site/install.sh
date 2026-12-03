@@ -8,7 +8,7 @@ VERSION=0.3.7
 SHA256=8641c1724f230a266dc642e256d705f071e98e26f1f290f7f63092368b2c247e
 # Releases before 0.4.0 ship as Porthole-<v>.dmg with Porthole.app inside.
 NAME=Porthole
-URL="https://github.com/h4ux/porthole/releases/download/v$VERSION/$NAME-$VERSION.dmg"
+URL="https://github.com/h4ux/open0/releases/download/v$VERSION/$NAME-$VERSION.dmg"
 REQUIREMENT='identifier "app.porthole.mac" and anchor apple generic and notarized'
 
 tmp='' mounted='' staged='' old='' legacy=''

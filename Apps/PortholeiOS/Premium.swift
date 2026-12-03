@@ -224,7 +224,7 @@ struct PaywallView: View {
             }
             HStack(spacing: 20) {
                 Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                Link("Privacy Policy", destination: URL(string: "https://github.com/h4ux/porthole/blob/main/PRIVACY.md")!)
+                Link("Privacy Policy", destination: URL(string: "https://github.com/h4ux/open0/blob/main/PRIVACY.md")!)
             }
             if premium.plan == .none {
                 Text("Payment is charged to your Apple Account. A subscription renews unless cancelled at least 24 hours before the period ends; a free trial not cancelled by then becomes a paid year. Manage or cancel in your App Store account settings.")

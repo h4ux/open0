@@ -35,7 +35,7 @@ public struct GitHubRelease: Decodable, Sendable {
     public var draft: Bool
     public var assets: [Asset]
 
-    public static let repository = "h4ux/porthole"
+    public static let repository = "h4ux/open0"
     public static let list = URL(string: "https://api.github.com/repos/\(repository)/releases?per_page=20")!
     public static let page = URL(string: "https://github.com/\(repository)/releases")!
 

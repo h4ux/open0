@@ -280,8 +280,8 @@ private struct AboutSettings: View {
             Section("Help") {
                 Link("Website", destination: URL(string: "https://open0.dev/")!)
                 Link("Email support", destination: URL(string: "mailto:support@open0.dev")!)
-                Link("Privacy policy", destination: URL(string: "https://github.com/h4ux/porthole/blob/main/PRIVACY.md")!)
-                Link("Source code", destination: URL(string: "https://github.com/h4ux/porthole")!)
+                Link("Privacy policy", destination: URL(string: "https://github.com/h4ux/open0/blob/main/PRIVACY.md")!)
+                Link("Source code", destination: URL(string: "https://github.com/h4ux/open0")!)
             }
             Section("Updates") {
                 HStack {
