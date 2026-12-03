@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/brand/logo.png" width="140" alt="Open0 logo: a glass disc over a green horizon">
+<img src="docs/brand/logo.png" width="140" alt="Open0 logo: a glass ring with a mint bead">
 
 # Open0
 
