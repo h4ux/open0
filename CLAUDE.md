@@ -13,6 +13,12 @@ the iPhone Duo simulator. A full session and the `docs/SPIKE.md` matrix are stil
 Public repo: never commit real hostnames, tailnet names, IPs, emails, home paths,
 team IDs or pairing links. Run `./scripts/check-leaks.sh --all`.
 
+## Renaming to Open0 (open0.dev)
+
+Porthole is becoming **Open0** ("Open access. Zero exposure."). Rename only names people read. Keep `app.porthole.*`
+bundle and purchase IDs, the keychain service, iCloud container, app group, `porthole://`, the `porthole-v1` protocol labels
+and the Swift module names: installed apps depend on them.
+
 ## Product decisions (don't change without asking)
 
 - **Tailscale mode:** the tailnet ACL is the *only* gate. No pairing, no secret on
@@ -54,6 +60,8 @@ Apps/PortholeiOS          SwiftUI + UIKit app (home cards, add flow, session vie
 Apps/project.yml          XcodeGen spec for both apps → Apps/Porthole.xcodeproj
 vendor/tailcat            (gitignored) pinned github.com/tailscale/tailcat; TailcatKit
                           Swift package at vendor/tailcat/swift
+site/                     open0.dev (Vercel project open0-site, root site/, builds on site/ changes)
+pages/                    GitHub Pages: redirects every old h4ux.github.io/porthole address to open0.dev
 docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/fail gate
 ```
 

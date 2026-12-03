@@ -78,7 +78,7 @@ struct SettingsView: View {
             LabeledContent("Version", value: AppInfo.version)
                 .textSelection(.enabled)
             LabeledContent("Installed from", value: AppInfo.source.rawValue)
-            Link("Website", destination: URL(string: "https://h4ux.github.io/porthole/")!)
+            Link("Website", destination: URL(string: "https://open0.dev/")!)
             Link("Privacy policy", destination: URL(string: "https://github.com/h4ux/porthole/blob/main/PRIVACY.md")!)
             Link("Source code", destination: URL(string: "https://github.com/h4ux/porthole")!)
         }
