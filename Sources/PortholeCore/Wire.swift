@@ -33,7 +33,12 @@ public enum MessageType: UInt8, Sendable {
     case quality = 35       // client -> host, JSON QualityRequest, if acceptsQuality
     case videoLayout = 36   // phone -> helper, JSON VideoLayout (help sessions)
     case textFocus = 37     // host -> client, JSON TextFocusState
+    case lockState = 38     // host -> client, JSON LockState
+    case unlockReady = 39   // host -> client, JSON UnlockReady
+    case unlockResult = 40  // host -> client, JSON UnlockResult
     case pushGrant = 49     // client -> host, JSON PushGrant
+    case unlockKey = 50     // client -> host, JSON UnlockKey, if acceptsUnlock
+    case unlock = 51        // client -> host, JSON UnlockRequest, once per session
 
     // Terminal sessions (never mixed with video or input)
     case terminalData = 64   // either way, raw bytes

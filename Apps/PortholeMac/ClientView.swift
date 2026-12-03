@@ -35,6 +35,7 @@ struct MacsView: View {
     @State private var removing: PairedHost?
     @State private var renaming: PairedHost?
     @State private var newName = ""
+    @State private var savingPassword: PairedHost?
 
     var body: some View {
         Group {
@@ -57,8 +58,9 @@ struct MacsView: View {
             Button { adding = true } label: { Label("Add a Mac", systemImage: "plus") }
         }
         .sheet(isPresented: $adding) { AddMacSheet() }
+        .sheet(item: $savingPassword) { SavePasswordSheet(host: $0) }
         .confirmationDialog("Forget \(removing?.name ?? "this Mac")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
-            Button("Forget", role: .destructive) { if let r = removing { hosts.remove(r) }; removing = nil }
+            Button(hosts.syncOn ? "Forget on All Devices" : "Forget", role: .destructive) { if let r = removing { hosts.remove(r) }; removing = nil }
         }
         .alert("Rename this Mac", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { host in
             TextField(host.macName ?? host.name, text: $newName)
@@ -74,14 +76,19 @@ struct MacsView: View {
             Image(systemName: "desktopcomputer").font(.title2).foregroundStyle(.tint).frame(width: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(host.name).font(.headline)
-                Text([host.usesTailscale ? "Tailscale" : nil, host.usesTailcat ? "Tailcat" : nil,
+                Text(host.needsPairing ? "Synced from iCloud. Pair this Mac with it to connect."
+                     : [host.usesTailscale ? "Tailscale" : nil, host.usesTailcat ? "Tailcat" : nil,
                       host.lastConnected.map { "used \(relative($0))" }].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            Button("Screen") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .screen)) }
-                .buttonStyle(.borderedProminent)
-            if host.noTerminal != true {
+            if host.needsPairing {
+                Button("Pair…") { adding = true }
+            } else {
+                Button("Screen") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .screen)) }
+                    .buttonStyle(.borderedProminent)
+            }
+            if host.noTerminal != true, !host.needsPairing {
                 Button("Terminal") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .terminal)) }
             }
             Menu {
@@ -92,6 +99,7 @@ struct MacsView: View {
                         Text("Tailcat").tag(ConnectionMode?.some(.tailcat))
                     }
                 }
+                UnlockMenuItems(host: host) { savingPassword = host }
                 Button("Rename…") { newName = host.name; renaming = host }
                 Button("Forget This Mac…", role: .destructive) { removing = host }
             } label: { Image(systemName: "ellipsis.circle") }
@@ -190,7 +198,7 @@ struct ClientSessionView: View {
             }
             if model.kind == .screen, showTrackpad, model.state == .connected { trackpad }
             overlay
-            VStack { QualitySuggestion(model: model).padding(.top, 10); Spacer() }
+            VStack { UnlockBanner(model: model); QualitySuggestion(model: model); Spacer() }.padding(.top, 10)
         }
         .animation(.snappy, value: model.suggestion)
         .frame(minWidth: 480, minHeight: 300)

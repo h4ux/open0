@@ -87,6 +87,7 @@ struct HomeView: View {
     @State private var active: OpenRequest?
     @State private var renaming: PairedHost?
     @State private var newName = ""
+    @State private var savingPassword: PairedHost?
     static let listKey = "macs.list"
     @AppStorage(HomeView.listKey) private var asList = false
     @State private var onTailnet = TailscaleInterface.tailnetIPv4() != nil
@@ -107,6 +108,7 @@ struct HomeView: View {
                         LazyVGrid(columns: asList ? [GridItem(.flexible())] : columns, spacing: 14) {
                             ForEach(hosts.hosts) { host in
                                 MacCard(host: host, asList: asList) { kind in
+                                    if host.needsPairing { add(); return }
                                     Task {
                                         guard await Premium.shared.check() else { showPaywall = true; return }
                                         if await AppLock.shared.allowConnection(to: host.name) {
@@ -150,12 +152,13 @@ struct HomeView: View {
                 TutorialView(mode: hSize == .regular && vSize == .regular ? .direct : .trackpad) { showTutorial = false }
                     .preferredColorScheme(.dark)
             }
-            .sheet(isPresented: $showPrivacy) { SettingsView().themed() }
+            .sheet(isPresented: $showPrivacy) { SettingsView().themed().environmentObject(hosts) }
             .alert("Rename this Mac", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { host in
                 TextField(host.macName ?? host.name, text: $newName)
                 Button("Rename") { hosts.rename(host, to: newName) }
                 Button("Cancel", role: .cancel) {}
             } message: { _ in Text("Only changes the name in your list. Leave it empty to use the Mac's own name.") }
+            .sheet(item: $savingPassword) { SavePasswordSheet(host: $0).themed() }
             .sheet(isPresented: $showAdd) { AddMacView(initial: nil) }
             .sheet(item: $checkedLink) { AddMacView(initial: $0) }
             .sheet(isPresented: $showPaywall, onDismiss: {
@@ -177,7 +180,7 @@ struct HomeView: View {
                 await PushModel.shared.start()
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { onTailnet = TailscaleInterface.tailnetIPv4() != nil }
+                if phase == .active { onTailnet = TailscaleInterface.tailnetIPv4() != nil; hosts.sync() }
             }
         }
     }
@@ -204,9 +207,10 @@ struct HomeView: View {
                 Text("Tailcat").tag(ConnectionMode?.some(.tailcat))
             }
         }
+        UnlockMenuItems(host: host) { savingPassword = host }
         Button { newName = host.name; renaming = host } label: { Label("Rename", systemImage: "pencil") }
         Button(role: .destructive) { hosts.remove(host) } label: {
-            Label("Forget This Mac", systemImage: "trash")
+            Label(hosts.syncOn ? "Forget on All Devices" : "Forget This Mac", systemImage: "trash")
         }
     }
 
@@ -289,15 +293,15 @@ struct MacCard: View {
                 chips
                 chips.labelStyle(.iconOnly)         // narrow cards and large text
             }
-            Text(host.lastConnected.map { "Used \($0.formatted(.relative(presentation: .named)))" } ?? "Not used yet")
+            Text(host.lastConnected.map { "Used \($0.formatted(.relative(presentation: .named)))" } ?? (host.needsPairing ? "From iCloud. Pair to connect" : "Not used yet"))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private var buttons: some View {
         HStack(spacing: 8) {
-            openButton("Screen", "display", .screen)
-            if host.noTerminal != true { openButton("Terminal", "terminal", .terminal) }
+            if host.needsPairing { openButton("Pair", "qrcode", .screen) } else { openButton("Screen", "display", .screen) }
+            if !host.needsPairing, host.noTerminal != true { openButton("Terminal", "terminal", .terminal) }
         }
     }
 

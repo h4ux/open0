@@ -50,6 +50,12 @@ enum Display {
 }
 
 enum LockScreen {
+    /// Locked, and this user's session is the one on the screen.
+    static var isShowing: Bool {
+        guard let d = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
+        return d["CGSSessionScreenIsLocked"] as? Bool ?? false && d["kCGSSessionOnConsoleKey"] as? Bool ?? false
+    }
+
     static var isLocked: Bool {
         (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
     }

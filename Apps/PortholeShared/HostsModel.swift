@@ -25,6 +25,15 @@ struct PairedHost: Codable, Identifiable, Hashable {
     var noTerminal: Bool?
     /// The Mac's own name, when `name` is one you chose. Stays on this device.
     var macName: String?
+    /// When the name or address last changed here, for iCloud sync. Nil = when it was added.
+    var changed: Date?
+    /// Came from another device through iCloud sync.
+    var fromSync: Bool?
+    /// The Mac is paired with one of your devices, so this one could pair too.
+    var offersTailcat: Bool?
+
+    /// Synced from a device that pairs with it: this device has no way in yet.
+    var needsPairing: Bool { !usesTailscale && !usesTailcat }
 
     var usesTailscale: Bool { routes.tailscaleEndpoint != nil }
     var usesTailcat: Bool { routes.tailcatAddress != nil && deviceSecret != nil }
@@ -36,6 +45,19 @@ struct PairedHost: Codable, Identifiable, Hashable {
         case .tailcat where usesTailcat: return HostRoutes(tailcatAddress: routes.tailcatAddress, tailscaleEndpoint: nil)
         default: return routes
         }
+    }
+}
+
+extension PairedHost {
+    /// What sync shares. Never a secret or a Tailcat address.
+    var synced: SyncedMac {
+        SyncedMac(id: id, name: String(name.prefix(60)), ownName: macName.map { String($0.prefix(255)) }, tailscaleEndpoint: routes.tailscaleEndpoint, port: port,
+                  tailcat: usesTailcat || offersTailcat == true, changed: changed ?? pairedAt)
+    }
+
+    mutating func apply(_ m: SyncedMac) {
+        (name, macName, routes.tailscaleEndpoint, port, changed) = (m.name, m.ownName, m.tailscaleEndpoint, m.port, m.changed)
+        offersTailcat = m.tailcat ? true : nil
     }
 }
 
@@ -84,6 +106,73 @@ final class HostsModel: ObservableObject {
     init() {
         if let data = Keychain.get("hosts"), let saved = try? JSONDecoder().decode([PairedHost].self, from: data) {
             hosts = saved
+        }
+        syncOn = SyncStore.shared != nil && UserDefaults.standard.bool(forKey: SyncStore.enabledKey)
+        sync()
+    }
+
+    // MARK: iCloud sync
+
+    @Published private(set) var syncOn = false
+    @Published private(set) var syncProblem: String?
+    /// Forgotten here, until iCloud Keychain has it.
+    private static let forgottenKey = "sync.forgotten"
+
+    func setSync(_ on: Bool) {
+        guard SyncStore.shared != nil else { return }
+        syncOn = on
+        syncProblem = nil
+        UserDefaults.standard.set(on, forKey: SyncStore.enabledKey)
+        // Forgetting while off is only for this device.
+        if !on { UserDefaults.standard.removeObject(forKey: Self.forgottenKey) }
+        sync()
+    }
+
+    func eraseSync() {
+        guard let store = SyncStore.shared else { return }
+        setSync(false)
+        do { try store.removeAll() } catch { syncProblem = "Couldn't remove the list from iCloud Keychain. Try again." }
+    }
+
+    /// iCloud Keychain sends no notice of changes, so this runs when the app comes to the front and after edits.
+    func sync() {
+        guard syncOn, let store = SyncStore.shared else { return }
+        do {
+            var (remote, unreadable) = try store.read()
+            var forgotten = UserDefaults.standard.dictionary(forKey: Self.forgottenKey) as? [String: Date] ?? [:]
+            for (id, date) in forgotten where !hosts.contains(where: { $0.id == id }) && !unreadable.contains(id) {
+                let old = remote.first { $0.id == id }
+                if old?.deleted != true, (old?.changed ?? .distantPast) <= date {
+                    // Nothing about the Mac but its ID stays in the list.
+                    let gone = SyncedMac(id: id, name: "", tailscaleEndpoint: nil, port: 7300, tailcat: false, changed: date, deleted: true)
+                    try store.write(gone)
+                    remote.removeAll { $0.id == id }
+                    remote.append(gone)
+                }
+                forgotten[id] = nil
+            }
+            forgotten = forgotten.filter { f in !hosts.contains { $0.id == f.key } }
+            UserDefaults.standard.set(forgotten, forKey: Self.forgottenKey)
+
+            let local = hosts.map { h in
+                MacSync.Local(mac: h.synced, paired: h.deviceSecret != nil, fromSync: h.fromSync == true)
+            }
+            let result = MacSync.merge(local: local, remote: remote, unreadable: unreadable, skip: ownHostID)
+            let before = hosts
+            for id in result.remove { if let h = hosts.first(where: { $0.id == id }) { drop(h) } }
+            for m in result.update { if let i = hosts.firstIndex(where: { $0.id == m.id }) { hosts[i].apply(m) } }
+            for m in result.add {
+                var h = PairedHost(id: m.id, name: m.name, deviceID: nil, deviceSecret: nil,
+                                   routes: HostRoutes(tailcatAddress: nil, tailscaleEndpoint: nil), port: m.port, pairedAt: Date(), fromSync: true)
+                h.apply(m)
+                hosts.append(h)
+            }
+            if hosts != before { save() }
+            for m in result.upload { try store.write(m) }
+            syncProblem = nil
+        } catch {
+            if case SyncStore.Failure.keychain(let status) = error, status == errSecInteractionNotAllowed { return }   // locked: next time
+            syncProblem = "Couldn't reach iCloud Keychain. Your Macs here are unchanged."
         }
     }
 
@@ -134,11 +223,20 @@ final class HostsModel: ObservableObject {
         let own = hosts[i].macName ?? hosts[i].name
         hosts[i].name = new.isEmpty ? own : new
         hosts[i].macName = hosts[i].name == own ? nil : own
+        hosts[i].changed = Date()
         save()
+        sync()
     }
 
     /// The Mac this app runs on, which can't control itself.
-    var ownHostID: String?
+    var ownHostID: String? {
+        didSet {
+            guard let id = ownHostID, id != oldValue else { return }
+            // Synced before this was known.
+            let others = hosts.filter { $0.id != id || $0.fromSync != true }
+            if others.count != hosts.count { hosts = others; save() }
+        }
+    }
 
     private func upsert(_ host: PairedHost) throws {
         guard host.id != ownHostID else { throw ConnectorError.noRoute("That's this Mac.") }
@@ -162,21 +260,34 @@ final class HostsModel: ObservableObject {
                 merged.routes.tailcatAddress = host.routes.tailcatAddress
             }
             merged.port = host.port
+            merged.changed = Date()
+            if host.routes.tailscaleEndpoint != nil { merged.fromSync = nil }
             merged.noTerminal = host.noTerminal
             hosts[i] = merged
         } else {
             hosts.append(host)
         }
         save()
+        sync()
     }
 
     func remove(_ host: PairedHost) {
+        drop(host)
+        save()
+        guard syncOn else { return }
+        var forgotten = UserDefaults.standard.dictionary(forKey: Self.forgottenKey) as? [String: Date] ?? [:]
+        forgotten[host.id] = Date()
+        UserDefaults.standard.set(forgotten, forKey: Self.forgottenKey)
+        sync()
+    }
+
+    private func drop(_ host: PairedHost) {
+        UnlockStore.remove(host.id)
         #if os(iOS)
         AccessReminder.cancel(hostID: host.id)
         Task { await PushModel.shared.forget(hostID: host.id) }
         #endif
         hosts.removeAll { $0.id == host.id }
-        save()
     }
 
     private func save() {

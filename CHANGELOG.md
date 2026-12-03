@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.6
+
+- iPhone, iPad and Mac: save a Mac's password behind Face ID or Touch ID, and Porthole logs in when the Mac is locked. Off until you save one; needs this version on the Mac too.
+- iPhone, iPad and Mac: sync your list of Macs through iCloud Keychain, end-to-end encrypted. Off by default, and pairings are never shared. Needs an official build.
+
 ## 0.3.5
 
 - Mac: Settings › Access › Tailscale › Advanced can add Porthole's rule to your tailnet policy with a key you paste, after showing the exact change.

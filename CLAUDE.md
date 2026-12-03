@@ -74,7 +74,6 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 3. Security gaps from SECURITY.md: Keychain storage, pinned mutual TLS in stream,
    SAS code on pairing, Face ID gate on iOS, audit log.
 4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP; adaptive bitrate.
-5. Optional iCloud sync of saved connections: off by default, end-to-end encrypted (list encrypted
-   with a key kept only in iCloud Keychain). A synced Tailcat device key must not be shared: each device pairs
-   or is approved on its own, so removing one device still works.
+5. iCloud sync of saved connections: done (MacSync, SyncStore; items live in iCloud Keychain). Never sync a device key,
+   pairing secret or Tailcat address: each device pairs on its own, so removing one device still works.
 6. Clipboard sync, multi-display, audio, Pencil hover polish, CI.

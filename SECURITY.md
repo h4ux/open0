@@ -41,6 +41,22 @@ secret, so there is nothing to steal from the phone.
 | Expiry | A device stays trusted while it's used. After *N* days without a session (default 30) it's revoked automatically. |
 | Revocation | Deletes the secret, then restarts the Tailcat listener without that key (same identity and region, so other devices are unaffected). Takes effect immediately. |
 
+**iCloud sync (off by default).** One iCloud Keychain item per Mac, end-to-end encrypted by Apple, readable only by
+Porthole apps from the same developer. It holds an ID, names, the Tailscale address and port, and whether pairing is offered.
+It never holds a device key, pairing secret or Tailcat address, so each device still needs its own access and removing one
+works as before. An address you added on a device never changes through sync. Someone who can add a device to your
+iCloud Keychain can read and change the list, but a changed address must still be on your tailnet.
+
+**Logging in with a saved password (optional, per Mac).** The password is a this-device-only Keychain item that needs
+biometrics each time and becomes unreadable when enrolled faces or fingers change. Saving it creates a random 256-bit key that the
+device and the Mac share. The password is sealed (AES-256-GCM, key from HKDF-SHA256 with a nonce the Mac picks per session, bound to the
+Mac's ID, fixed length), so something else answering at the Mac's address can't read it. Exception: the key itself travels at the first connection
+after saving, protected like the rest of that session. The Mac types the password only while its lock screen is showing, checked before every key, at most
+once per session, and never stores or logs it. After a failure the device doesn't try again by itself. Removing a paired device, or
+Remove All in the Mac's Settings › Access, makes saved passwords useless. It can't log in before Porthole runs (after a restart, or FileVault).
+A person who controls the Mac's own account, or passes biometrics on the device, can of course get in. macOS could in theory end its
+lock screen between the check and one key.
+
 **Get Help (iPhone and iPad, iOS 27).** Someone with the link can ask once, within 10 minutes, and sees nothing
 until the codes match, Allow is tapped and the screen is chosen in Apple's picker. View-only, up to 60 minutes, and
 nothing is paired. The helper sees everything on the screen, so it relies on sharing only with someone you trust.

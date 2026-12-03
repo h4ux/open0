@@ -86,6 +86,7 @@ struct HostState: Codable {
     var tailcatRegionID: Int?
     var devices: [PairedDevice] = []
     var pushGrants: [StoredPushGrant] = []
+    var unlockKeys: [StoredUnlockKey] = []
 
     init() {}
 
@@ -97,6 +98,7 @@ struct HostState: Codable {
         tailcatRegionID = try c.decodeIfPresent(Int.self, forKey: .tailcatRegionID)
         devices = try c.decodeIfPresent([PairedDevice].self, forKey: .devices) ?? []
         pushGrants = try c.decodeIfPresent([StoredPushGrant].self, forKey: .pushGrants) ?? []
+        unlockKeys = (try? c.decodeIfPresent([StoredUnlockKey].self, forKey: .unlockKeys)) ?? []
     }
 }
 

@@ -190,26 +190,64 @@ public final class InputInjector {
         lockKeys = keys
         let strokes = text.compactMap { keys[$0] }
         guard strokes.count == text.count else { return false }
-        for s in strokes {
-            var held: [(CGKeyCode, CGEventFlags)] = []
-            if s.shift { held.append((0x38, .maskShift)) }
-            if s.option { held.append((0x3A, .maskAlternate)) }
-            var mask = CGEventFlags()
-            for (code, flag) in held {
-                mask.insert(flag)
-                modifier(code, down: true, mask)
-            }
-            for down in [true, false] {
-                let e = CGEvent(keyboardEventSource: source, virtualKey: s.code, keyDown: down)
-                e?.flags = mask
-                e?.post(tap: .cghidEventTap)
-            }
-            for (code, flag) in held.reversed() {
-                mask.remove(flag)
-                modifier(code, down: false, mask)
-            }
-        }
+        strokes.forEach(strike)
         return true
+    }
+
+    private func strike(_ s: KeyStrokes.Stroke) {
+        var held: [(CGKeyCode, CGEventFlags)] = []
+        if s.shift { held.append((0x38, .maskShift)) }
+        if s.option { held.append((0x3A, .maskAlternate)) }
+        var mask = CGEventFlags()
+        for (code, flag) in held {
+            mask.insert(flag)
+            modifier(code, down: true, mask)
+        }
+        for down in [true, false] {
+            let e = CGEvent(keyboardEventSource: source, virtualKey: s.code, keyDown: down)
+            e?.flags = mask
+            e?.post(tap: .cghidEventTap)
+        }
+        for (code, flag) in held.reversed() {
+            mask.remove(flag)
+            modifier(code, down: false, mask)
+        }
+    }
+
+    /// A saved password, then Return. Only into the lock screen: checked before every key.
+    func unlock(_ password: String, done: @escaping @Sendable (UnlockResult.Outcome) -> Void) {
+        queue.async { [self] in
+            guard LockScreen.isShowing else { return done(.notLocked) }
+            releaseAll()
+            Display.wake()
+            let keys = KeyStrokes.current()
+            let strokes = password.compactMap { keys[$0] }
+            guard strokes.count == password.count else { return done(.cantType) }
+            usleep(800_000)                                     // the lock screen wakes up slowly
+            let press: (KeyStrokes.Stroke) -> Void = { [self] in strike($0); usleep(12_000) }
+            func tap(_ code: CGKeyCode, _ flags: CGEventFlags = []) {
+                for down in [true, false] {
+                    let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down)
+                    e?.flags = flags
+                    e?.post(tap: .cghidEventTap)
+                }
+            }
+            let shown = { LockScreen.isShowing }
+            // Shift brings up the password box without typing. Then anything half typed is cleared.
+            let prepare: [() -> Void] = [
+                { [self] in modifier(0x38, down: true, .maskShift); modifier(0x38, down: false, []); usleep(400_000) },
+                { [self] in modifier(0x37, down: true, .maskCommand); tap(0x00, .maskCommand); modifier(0x37, down: false, []) },
+                { tap(0x33); usleep(100_000) },
+            ]
+            guard Unlocker.type(prepare, isLocked: shown, press: { $0() }), Unlocker.type(strokes, isLocked: shown, press: press),
+                  shown() else { return done(LockScreen.isLocked ? .refused : .notLocked) }
+            tap(0x24)
+            for _ in 0..<80 {
+                usleep(100_000)
+                if !LockScreen.isLocked { return done(.unlocked) }
+            }
+            done(.wrongPassword)
+        }
     }
 
     private func modifier(_ code: CGKeyCode, down: Bool, _ mask: CGEventFlags) {

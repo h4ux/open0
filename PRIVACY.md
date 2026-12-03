@@ -12,6 +12,11 @@ receive your screen, input, keys, Mac names or the addresses of your Macs.
   It answers only devices signed in to Tailscale as you, and nothing goes to Porthole's developers.
 - **Get Help** shows your screen to one person you allow, encrypted in transit, until you stop or 60 minutes pass. It is not recorded by Porthole. A local log of connection quality, without names or pictures, stays on the device unless you share it.
 - **On your device:** your list of Macs and your pairing keys are kept in the Keychain.
+- **iCloud sync (off by default):** shares the names and Tailscale addresses of your Macs between your devices through
+  iCloud Keychain, which Apple encrypts end to end. Pairings, keys and screens are never shared, and nothing goes to
+  Porthole's developers. Settings can remove the list from iCloud.
+- **Saved Mac passwords (only if you save one)** stay in this device's Keychain behind Face ID, Touch ID or Optic ID, and are never
+  synced. When you log in, the password goes encrypted to that Mac only, which types it on its lock screen and doesn't keep it.
 - **On your Mac:** settings, keys and paired devices are kept in a file only your user can read.
 - **Camera** is used only to scan a pairing code. Images are not saved.
 - **Local network** access is used to connect directly to your Macs.

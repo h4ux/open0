@@ -92,6 +92,14 @@ final class AppLock: ObservableObject {
         }
     }
 
+    /// For another prompt of ours: it also pushes the app back, and that isn't leaving.
+    func whileAsking<T>(_ work: () async throws -> T) async rethrows -> T {
+        let nested = asking
+        asking = true
+        defer { if !nested { asking = false } }
+        return try await work()
+    }
+
     // MARK: Following the app
 
     /// The app left the screen: the time to the next unlock starts here.

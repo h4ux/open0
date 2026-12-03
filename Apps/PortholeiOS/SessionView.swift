@@ -231,6 +231,7 @@ struct SessionView: View {
                 }
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
+            UnlockBanner(model: model) { _ = surface?.becomeFirstResponder() }
             QualitySuggestion(model: model)
         }
         .animation(.snappy, value: model.suggestion)

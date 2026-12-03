@@ -27,6 +27,11 @@ final class Session: @unchecked Sendable {
 
     /// Set before `run()`. Called for a grant the peer sends, at most once per session.
     var onPushGrant: ((PushGrant) -> Void)?
+    /// Set before `run()`. Keys shared with devices that saved this Mac's password.
+    var onUnlockKey: ((UnlockKey) -> Bool)?
+    var unlockKey: ((String) -> UnlockKey?)?
+    private let nonce = SessionAuth.randomBytes(32)
+    private var unlockUsed = false
     private let grantLock = NSLock()
     private var _grantID: String?
     var grantID: String? { grantLock.lock(); defer { grantLock.unlock() }; return _grantID }
@@ -94,7 +99,7 @@ final class Session: @unchecked Sendable {
     private func authOK(displays: [DisplayInfo]) -> AuthOK {
         AuthOK(hostID: hostID, hostName: hostName, via: info.via, peerDescription: info.peerName, displays: displays,
                autoRevokeDays: autoRevokeDays, acceptsPush: PushSender.available, kind: info.kind,
-               acceptsQuality: info.kind == .screen, hostsTerminal: TerminalShell.available)
+               acceptsQuality: info.kind == .screen, hostsTerminal: TerminalShell.available, acceptsUnlock: info.kind == .screen)
     }
 
     private func takePushGrant(_ frame: Frame) {
@@ -130,6 +135,32 @@ final class Session: @unchecked Sendable {
         }
     }
 
+    private func watchLock() -> Task<Void, Never> {
+        Task { [channel, nonce] in
+            var last: Bool?
+            while !Task.isCancelled {
+                let locked = LockScreen.isLocked
+                if locked != last { channel.send(.lockState, json: LockState(locked: locked, nonce: nonce)) }
+                last = locked
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func takeUnlock(_ frame: Frame) {
+        let channel = self.channel, name = info.peerName
+        let reply: @Sendable (UnlockResult.Outcome) -> Void = { outcome in
+            hostLog("Saved password from \(name): \(outcome.rawValue)")
+            channel.send(.unlockResult, json: UnlockResult(outcome))
+        }
+        guard !unlockUsed, let r = try? frame.decodeJSON(UnlockRequest.self) else { return reply(.refused) }
+        unlockUsed = true                               // a wrong one can't be tried over and over
+        guard let key = unlockKey?(r.id), let password = UnlockSeal.open(r.sealed, key: key, nonce: nonce, hostID: hostID) else {
+            return reply(.unknownKey)
+        }
+        injector.unlock(password, done: reply)
+    }
+
     private func makeStreamer(_ display: SCDisplay, _ level: QualityLevel) -> ScreenStreamer {
         let s = ScreenStreamer(display: display, config: streamConfig.at(level))
         let channel = self.channel
@@ -147,7 +178,8 @@ final class Session: @unchecked Sendable {
         let awake = AwakeHold(display: true, reason: "Porthole: a device is viewing this Mac")
         defer { withExtendedLifetime(awake) {} }
         var restarter: Task<Void, Never>?
-        defer { restarter?.cancel() }
+        var lockWatch: Task<Void, Never>?
+        defer { restarter?.cancel(); lockWatch?.cancel() }
         do {
             let display = try await ScreenStreamer.awakeDisplay()
             injector.displayID = display.displayID
@@ -157,6 +189,7 @@ final class Session: @unchecked Sendable {
             let first = makeStreamer(display, level)
             channel.send(.authOK, json: authOK(displays: [first.displayInfo]))
             try await first.start()
+            lockWatch = watchLock()
             restarter = Task { [weak self] in
                 guard let restarts = self?.restarts else { return }
                 for await _ in restarts {
@@ -172,6 +205,12 @@ final class Session: @unchecked Sendable {
                     if let event = try? frame.decodeJSON(InputEvent.self) { injector.handle(event) }
                 case .pushGrant:
                     takePushGrant(frame)
+                case .unlockKey:
+                    if let k = try? frame.decodeJSON(UnlockKey.self), onUnlockKey?(k) == true {
+                        channel.send(.unlockReady, json: UnlockReady(id: k.id))
+                    }
+                case .unlock:
+                    takeUnlock(frame)
                 case .ping:
                     channel.pong(frame)
                 case .requestKeyframe:

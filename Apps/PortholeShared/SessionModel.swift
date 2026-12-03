@@ -66,6 +66,16 @@ final class SessionModel: ObservableObject {
     private var session: OpenedSession?
     private var tasks: [Task<Void, Never>] = []
 
+    // Logging in with a saved password.
+    @Published private(set) var macLocked = false
+    @Published private(set) var unlocking = false
+    @Published private(set) var unlockMessage: String?
+    @Published private(set) var canUnlock = false
+    private var lockNonce: Data?
+    private var unlockSent = false
+    /// Only for a Mac found locked when connecting, never one you lock during the session.
+    private var autoLogIn = false
+
     private let onConnected: () -> Void
     /// The Mac said whether it can open terminals.
     private let onHostsTerminal: (Bool) -> Void
@@ -84,6 +94,8 @@ final class SessionModel: ObservableObject {
         suggestion = nil
         canChangeQuality = false
         canRetry = true
+        (macLocked, unlocking, unlockMessage, canUnlock) = (false, false, nil, false)
+        (lockNonce, unlockSent, autoLogIn) = (nil, false, false)
         state = .connecting
         tasks.append(Task {
             do {
@@ -98,6 +110,8 @@ final class SessionModel: ObservableObject {
                 state = .connected
                 if kind == .terminal { watchForOutput() }
                 canChangeQuality = kind == .screen && s.authOK.acceptsQuality == true
+                // The answer must come from the Mac the password was saved for.
+                canUnlock = kind == .screen && s.authOK.acceptsUnlock == true && s.authOK.hostID == host.id
                 advisor.restart(LockPolicy.now())
                 if canChangeQuality, quality != .high { s.channel.send(.quality, json: QualityRequest(level: quality)) }
                 onConnected()
@@ -113,6 +127,7 @@ final class SessionModel: ObservableObject {
                     s.channel.send(.terminalResize, json: terminalSize)   // it may have changed while connecting
                 }
                 run(s)
+                deliverUnlockKey()
                 #if os(iOS)
                 if s.authOK.acceptsPush == true, let g = await PushModel.shared.grant(hostID: host.id) {
                     s.channel.send(.pushGrant, json: g)
@@ -142,6 +157,95 @@ final class SessionModel: ObservableObject {
 
     func send(_ event: InputEvent) {
         session?.channel.send(.input, json: event)
+    }
+
+    // MARK: Saved password
+
+    /// A password is saved, not yet tried in this session, and the Mac has its key.
+    var canLogIn: Bool {
+        canUnlock && macLocked && !unlocking && !unlockSent && lockNonce != nil
+            && UnlockStore.isSaved(host.id) && !UnlockStore.isPaused(host.id) && UnlockStore.pendingKey(host.id) == nil
+    }
+
+    func passwordSaved() {
+        unlockMessage = nil
+        objectWillChange.send()
+        guard canUnlock else { return }
+        autoLogIn = macLocked && !unlockSent
+        if macLocked, unlockSent { unlockMessage = "Saved. It's used the next time you connect." }
+        deliverUnlockKey()
+    }
+
+    private func deliverUnlockKey() {
+        guard canUnlock, let key = UnlockStore.pendingKey(host.id) else { return }
+        session?.channel.send(.unlockKey, json: key)
+    }
+
+    fileprivate func gotLockState(_ s: LockState) {
+        guard canUnlock, s.nonce.count == 32 else { return }
+        if lockNonce == nil { autoLogIn = s.locked }
+        lockNonce = s.nonce
+        if macLocked != s.locked {
+            macLocked = s.locked
+            if !s.locked { unlockMessage = nil; autoLogIn = false }
+        }
+        logInIfWanted()
+    }
+
+    fileprivate func gotUnlockReady(_ r: UnlockReady) {
+        UnlockStore.keyDelivered(host.id, id: r.id)
+        objectWillChange.send()
+        logInIfWanted()
+    }
+
+    private func logInIfWanted() {
+        guard autoLogIn, canLogIn else { return }
+        autoLogIn = false
+        logIn()
+    }
+
+    func logIn() {
+        guard canLogIn, let nonce = lockNonce, let channel = session?.channel else { return }
+        unlocking = true
+        unlockMessage = nil
+        Task {
+            do {
+                let r = try await AppLock.shared.whileAsking { try await UnlockStore.sealed(for: host.id, name: host.name, nonce: nonce) }
+                // Still the same connection, and still locked.
+                guard state == .connected, session?.channel === channel, macLocked, !unlockSent else { unlocking = false; return }
+                unlockSent = true
+                channel.send(.unlock, json: r)
+                try? await Task.sleep(for: .seconds(20))
+                if session?.channel === channel, unlocking { unlocking = false; unlockMessage = "The Mac didn't answer. Type the password instead." }
+            } catch {
+                unlocking = false
+                switch error as? UnlockStore.Problem {
+                case .cancelled: break
+                case .gone:
+                    UnlockStore.remove(host.id)
+                    unlockMessage = "The saved password is gone, because \(AppLock.methodName) changed on this device. Save it again."
+                default: unlockMessage = "Couldn't read the saved password."
+                }
+            }
+        }
+    }
+
+    fileprivate func gotUnlockResult(_ r: UnlockResult) {
+        guard unlockSent, unlocking else { return }
+        unlocking = false
+        switch r.outcome {
+        case .unlocked, .notLocked: unlockMessage = nil
+        case .wrongPassword:
+            UnlockStore.pause(host.id)
+            unlockMessage = "The saved password didn't work."
+        case .unknownKey:
+            UnlockStore.pause(host.id)
+            unlockMessage = "The Mac no longer accepts the saved password. Save it again."
+        case .cantType:
+            UnlockStore.pause(host.id)
+            unlockMessage = "The Mac's keyboard layout can't type the saved password."
+        case .refused: unlockMessage = "Couldn't log in. Type the password instead."
+        }
     }
 
     private func watchForOutput() {
@@ -220,6 +324,12 @@ final class SessionModel: ObservableObject {
                         if let t = try? frame.decodeJSON(TextFocusState.self) {
                             await MainActor.run { if let self { self.typing = (t.typing, self.typing.count + 1) } }
                         }
+                    case .lockState:
+                        if let s = try? frame.decodeJSON(LockState.self) { await MainActor.run { if !Task.isCancelled { self?.gotLockState(s) } } }
+                    case .unlockReady:
+                        if let r = try? frame.decodeJSON(UnlockReady.self) { await MainActor.run { if !Task.isCancelled { self?.gotUnlockReady(r) } } }
+                    case .unlockResult:
+                        if let r = try? frame.decodeJSON(UnlockResult.self) { await MainActor.run { if !Task.isCancelled { self?.gotUnlockResult(r) } } }
                     case .pong:
                         if let p = try? frame.decodeJSON(Ping.self) {
                             let ms = Int((Ping.nowMicros() &- p.t) / 1000)

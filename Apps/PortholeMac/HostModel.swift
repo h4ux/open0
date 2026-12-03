@@ -185,6 +185,11 @@ final class HostModel: ObservableObject {
         refresh()
     }
 
+    func removeSavedLogins() {
+        server?.removeSavedLogins()
+        refresh()
+    }
+
     func disconnect() {
         server?.disconnectSession()
     }

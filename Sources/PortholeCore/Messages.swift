@@ -98,9 +98,12 @@ public struct AuthOK: Codable, Sendable {
     public var hostsTerminal: Bool?
     /// Answer to `findMacs`.
     public var macs: [TailnetMac]?
+    /// The host says when it is locked and can log in with a password the device sealed for it.
+    public var acceptsUnlock: Bool?
     public init(hostID: String, hostName: String, via: ConnectionMode, peerDescription: String?, displays: [DisplayInfo],
                 autoRevokeDays: Int? = nil, acceptsPush: Bool? = nil, kind: SessionKind? = nil, acceptsQuality: Bool? = nil,
-                hostsTerminal: Bool? = nil, macs: [TailnetMac]? = nil) {
+                hostsTerminal: Bool? = nil, macs: [TailnetMac]? = nil, acceptsUnlock: Bool? = nil) {
+        self.acceptsUnlock = acceptsUnlock
         self.macs = macs
         self.hostsTerminal = hostsTerminal
         self.acceptsQuality = acceptsQuality

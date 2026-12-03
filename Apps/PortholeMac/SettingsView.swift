@@ -18,6 +18,7 @@ struct SettingsView: View {
 
 private struct GeneralSettings: View {
     @EnvironmentObject var model: HostModel
+    @EnvironmentObject var hosts: HostsModel
     @State private var portText = ""
 
     private func applyPort() {
@@ -73,6 +74,7 @@ private struct GeneralSettings: View {
             if let ts = model.snapshot?.tailscale {
                 LabeledContent("Tailscale") { Text(ts.summary).foregroundStyle(.secondary) }
             }
+            SyncSettings(hosts: hosts)
         }
         .formStyle(.grouped)
         .onAppear { portText = String(model.settings.port) }
@@ -117,6 +119,17 @@ private struct AccessSettings: View {
                 LockSettings()
                 Text("Asks before you control another Mac, add a device, open Settings, or allow more access from the menu. It always asks again after this Mac's screen locks, which also ends sessions to other Macs. Disconnecting or removing a device never asks.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+
+            if let logins = model.snapshot?.savedLogins, !logins.isEmpty {
+                Section("Saved logins") {
+                    LabeledContent(logins.count == 1 ? "1 device saved this Mac's password" : "\(logins.count) devices saved this Mac's password") {
+                        Button("Remove All") { model.removeSavedLogins() }
+                    }
+                    Text(Set(logins).sorted().joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
+                    Text("They can log in when this Mac is locked. Removing makes their saved passwords useless until saved again.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
 
             if TerminalShell.available {

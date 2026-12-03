@@ -4,6 +4,7 @@ import PortholeCore
 import SwiftUI
 
 struct SettingsView: View {
+    @EnvironmentObject private var hosts: HostsModel
     @ObservedObject private var push = PushModel.shared
     @ObservedObject private var premium = Premium.shared
     @State private var showPaywall = false
@@ -39,6 +40,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Opening Porthole asks for \(AppLock.methodName), or your passcode. The time counts from when you leave the app. The picture is hidden in the app switcher while this is on.")
                 }
+                SyncSettings(hosts: hosts)
                 if Premium.shared.required {
                     Section { Button(premium.plan == .none ? "Porthole Premium" : "Manage Premium") { showPaywall = true } }
                 }

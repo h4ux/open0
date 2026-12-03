@@ -41,6 +41,8 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 - **Mac to Mac:** the Mac app both shares its screen and connects to other Macs.
 - **Get Help:** show your iPhone or iPad screen, view-only, to someone on a Mac (iOS 27).
 - **You stay in charge:** the Mac shows who is connected and how, with a Disconnect button. Unused devices lose access by themselves.
+- **iCloud sync** of your list of Macs, as an option: end-to-end encrypted in iCloud Keychain, without pairings or keys. Not in builds from source unless you set a keychain group.
+- **Log in to a locked Mac** with a password saved behind Face ID or Touch ID, as an option.
 - **App lock** with Face ID, Touch ID or a passcode.
 
 <div align="center">
@@ -190,8 +192,6 @@ open Apps/Porthole.xcodeproj
 
 ## Roadmap
 
-- Sync your list of Macs between your devices through iCloud, as an option. End-to-end encrypted: keys stay in iCloud
-  Keychain, and neither Apple nor the project can read the list. Off by default.
 - Mutual TLS inside the connection, and an audit log on the Mac.
 - Clipboard, file transfer, sound and several displays.
 - Adaptive video quality.

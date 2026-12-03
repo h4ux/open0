@@ -52,8 +52,9 @@ targets:
         # Building your own copy? Decide this for yourself.
         ITSAppUsesNonExemptEncryption: false
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
+        PortholeSyncGroup: "$(PORTHOLE_SYNC_GROUP)"
         PortholePremium: "$(PORTHOLE_PREMIUM)"   # YES only in the App Store app; empty unlocks everything
-        CFBundleShortVersionString: "0.3.5"
+        CFBundleShortVersionString: "0.3.6"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
@@ -82,7 +83,7 @@ targets:
     deploymentTarget: "14.0"
     sources: &macSources
       - path: PortholeMac
-        excludes: [Store.entitlements]
+        excludes: [Store.entitlements, Sync.entitlements, StoreSync.entitlements]
       - PortholeShared
     dependencies:
       - package: SwiftTerm
@@ -104,12 +105,14 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CURRENT_PROJECT_VERSION: "2"
         ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: "$(PORTHOLE_MAC_ENTITLEMENTS)"
     info:
       path: PortholeMac/Info.plist
       properties:
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
+        PortholeSyncGroup: "$(PORTHOLE_SYNC_GROUP)"
         CFBundleDisplayName: Porthole
-        CFBundleShortVersionString: "0.3.5"
+        CFBundleShortVersionString: "0.3.6"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false   # the publisher's answer, see PortholeiOS
         LSApplicationCategoryType: public.app-category.utilities
@@ -143,7 +146,7 @@ targets:
         CURRENT_PROJECT_VERSION: "2"
         ENABLE_HARDENED_RUNTIME: YES
         INFOPLIST_FILE: PortholeMac/Info.plist
-        CODE_SIGN_ENTITLEMENTS: PortholeMac/Store.entitlements
+        CODE_SIGN_ENTITLEMENTS: "$(PORTHOLE_STORE_ENTITLEMENTS)"
   # Opens the Mac app again after a crash.
   PortholeWatcher: &watcher
     type: tool

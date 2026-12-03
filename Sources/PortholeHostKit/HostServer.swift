@@ -50,6 +50,8 @@ public struct HostSnapshot: Sendable {
     public var session: SessionInfo?
     public var pairing: PairingInfo?
     public var running: Bool
+    /// Devices that saved this Mac's password.
+    public var savedLogins: [String] = []
 }
 
 public final class HostServer: @unchecked Sendable {
@@ -106,7 +108,8 @@ public final class HostServer: @unchecked Sendable {
         return HostSnapshot(hostName: hostName, settings: state.settings, tailscale: tailscale,
                             tailscaleActive: useTailscale, tailscaleEndpoint: endpointLocked,
                             tailcatActive: useTailcat && tailcatServer != nil, devices: state.devices,
-                            session: activeSession?.info, pairing: pairing?.info, running: running)
+                            session: activeSession?.info, pairing: pairing?.info, running: running,
+                            savedLogins: state.unlockKeys.map(\.name))
     }
 
     private var endpointLocked: String? {
@@ -214,6 +217,12 @@ public final class HostServer: @unchecked Sendable {
 
     /// Tells phones that asked for notices that Porthole is back after a crash.
     public func announceRestart() { push.notifyAll(.restarted) }
+
+    /// Passwords saved on devices stop working here until saved again.
+    public func removeSavedLogins() {
+        store.update { $0.unlockKeys.removeAll() }
+        emit(.stateChanged)
+    }
 
     public func disconnectSession() {
         lock.lock(); let s = activeSession; lock.unlock()
@@ -444,7 +453,7 @@ public final class HostServer: @unchecked Sendable {
 
     public func revoke(deviceID: String, reason: String = "Revoked on this Mac") async {
         guard let device = store.device(id: deviceID) else { return }
-        store.update { $0.devices.removeAll { $0.id == deviceID } }
+        store.update { $0.devices.removeAll { $0.id == deviceID }; $0.unlockKeys.removeAll { $0.deviceID == deviceID } }
         push.send(.removed, to: push.take(deviceIDs: [deviceID]))
         lock.lock(); let s = activeSession; lock.unlock()
         if s?.info.deviceID == deviceID { s?.stop() }
@@ -467,7 +476,7 @@ public final class HostServer: @unchecked Sendable {
         }
         guard !expired.isEmpty else { return }
         let ids = Set(expired.map(\.id))
-        store.update { $0.devices.removeAll { ids.contains($0.id) } }
+        store.update { $0.devices.removeAll { ids.contains($0.id) }; $0.unlockKeys.removeAll { k in k.deviceID.map(ids.contains) ?? false } }
         push.send(.removed, to: push.take(deviceIDs: ids))
         endShells { key in ids.contains { key == "device:\($0)" } }
         for d in expired {
@@ -687,6 +696,20 @@ public final class HostServer: @unchecked Sendable {
             // A device revoked mid-session must not leave a grant behind.
             if let id = info.deviceID, store.device(id: id) == nil { return }
             push.remember(grant, deviceID: info.deviceID)
+        }
+        session.onUnlockKey = { [weak self, store] k in
+            if let id = info.deviceID, store.device(id: id) == nil { return false }
+            var ok = false
+            store.update { state in
+                guard let list = StoredUnlockKey.adding(k, name: info.peerName, deviceID: info.deviceID, to: state.unlockKeys) else { return }
+                state.unlockKeys = list
+                ok = true
+            }
+            self?.emit(.stateChanged)
+            return ok
+        }
+        session.unlockKey = { [store] id in
+            store.snapshot.unlockKeys.first { $0.id == id && $0.deviceID == info.deviceID }.map { UnlockKey(id: $0.id, key: $0.key) }
         }
         lock.lock()
         let previous = activeSession

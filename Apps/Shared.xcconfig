@@ -4,7 +4,15 @@
 //   PORTHOLE_BACKEND_HOST = backend host name, without https
 //   PORTHOLE_PREMIUM = YES sells Premium in the iPhone and iPad app; empty unlocks everything
 //   PORTHOLE_IOS_ENTITLEMENTS = PortholeiOS/Push.entitlements
+// For iCloud sync of the list of Macs (the group is shared by your own apps; signing needs all of these):
+//   PORTHOLE_SYNC_GROUP = $(DEVELOPMENT_TEAM).app.porthole.sync
+//   PORTHOLE_MAC_ENTITLEMENTS = PortholeMac/Sync.entitlements
+//   PORTHOLE_STORE_ENTITLEMENTS = PortholeMac/StoreSync.entitlements
+// Push.entitlements needs PORTHOLE_SYNC_GROUP too.
 PORTHOLE_BACKEND_HOST =
 PORTHOLE_PREMIUM =
 PORTHOLE_IOS_ENTITLEMENTS =
+PORTHOLE_SYNC_GROUP =
+PORTHOLE_MAC_ENTITLEMENTS =
+PORTHOLE_STORE_ENTITLEMENTS = PortholeMac/Store.entitlements
 #include? "Local.xcconfig"

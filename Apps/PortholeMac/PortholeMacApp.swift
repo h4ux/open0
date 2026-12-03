@@ -28,7 +28,8 @@ struct PortholeMacApp: App {
 
         Window("Macs", id: "macs") {
             LockGate(reason: "show your Macs") { MacsView().environmentObject(hosts) }.themed()
-                .onAppear { hosts.ownHostID = model.server?.hostID }
+                .onAppear { hosts.ownHostID = model.server?.hostID; hosts.sync() }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in hosts.sync() }
         }
         .defaultSize(width: 560, height: 380)
 
@@ -49,7 +50,7 @@ struct PortholeMacApp: App {
         .commandsRemoved()
 
         Settings {
-            LockGate(reason: "change Porthole's settings") { SettingsView().environmentObject(model) }.themed()
+            LockGate(reason: "change Porthole's settings") { SettingsView().environmentObject(model).environmentObject(hosts) }.themed()
         }
     }
 

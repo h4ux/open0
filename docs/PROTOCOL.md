@@ -62,6 +62,10 @@ name. The client connects to each on port 7300 to see which run Porthole.
 | `requestKeyframe` 34 | client→host | empty |
 | `quality` 35 | client→host | `{level: low\|balanced\|high}`, if `acceptsQuality`. High is the host's own settings; a client can only go below them |
 | `textFocus` 37 | host→client | `{typing}`, after a click: whether it landed in something to type in. Nothing else about the field. Not sent by sandboxed hosts |
+| `lockState` 38 | host→client | `{locked, nonce(32)}` at the start of a screen session and on change, if `acceptsUnlock` in `authOK` |
+| `unlockKey` 50 | client→host | `{id, key(32)}`, shared when a password is saved. Answered by `unlockReady` 39 `{id}` |
+| `unlock` 51 | client→host | `{id, sealed}`, once per session: AES-256-GCM of `len u16 · password · zeros` (258 bytes), key = HKDF-SHA256(key, salt nonce, "porthole-v1-unlock"), AAD = `id ‖ "\n" ‖ hostID` |
+| `unlockResult` 40 | host→client | `{outcome: unlocked\|wrongPassword\|notLocked\|unknownKey\|cantType\|refused}` |
 | `terminalData` 64 | both | raw bytes. Terminal sessions only |
 | `terminalResize` 65 | client→host | `{cols, rows}` |
 | `terminalReplay` 66 | host→client | earlier output, up to 256 KiB. Show it, but don't answer terminal queries in it |
