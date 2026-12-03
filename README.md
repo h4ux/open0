@@ -195,8 +195,8 @@ open Apps/Porthole.xcodeproj
 
 ## Roadmap
 
-- Mutual TLS inside the connection, and an audit log on the Mac.
-- Adaptive video quality.
+- Mutual TLS inside the connection.
+- Video over QUIC datagrams.
 
 ## Layout
 

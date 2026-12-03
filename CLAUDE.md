@@ -76,7 +76,7 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 2. Terminal: done (TerminalShell, SwiftTerm client, off by default). Next: icon font, file transfer.
 3. Security gaps from SECURITY.md: pinned mutual TLS in stream,
    SAS code on pairing, Face ID gate on iOS, audit log.
-4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP; adaptive bitrate.
+4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP. Adaptive bitrate: done (BitrateController).
 5. iCloud sync of saved connections: done (MacSync, SyncStore; items live in iCloud Keychain). Never sync a device key,
    pairing secret or Tailcat address: each device pairs on its own, so removing one device still works.
 6. CI. Clipboard, files, audio, displays, demo, intents/widgets, languages: done.

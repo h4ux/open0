@@ -5,6 +5,7 @@
 // chain). Instead, when the network is behind (`shouldEncode` returns false),
 // we skip encoding the captured frame and re-encode the latest skipped frame
 // once the backlog clears, so the client always converges on the current screen.
+// How often that happens also sets the bitrate (BitrateController).
 
 import CoreMedia
 import Foundation
@@ -47,6 +48,8 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
     private var forceKeyframe = true                    // queue-confined
     private var skipped: (CVPixelBuffer, CMTime)?       // queue-confined
     private var retryTimer: DispatchSourceTimer?
+    private lazy var rate = BitrateController(ceiling: config.bitrate)     // queue-confined
+    private var window = (encoded: 0, skipped: 0, ticks: 0)              // queue-confined
 
     /// The main display, woken first if it is off.
     static func awakeDisplay(_ id: CGDirectDisplayID? = nil) async throws -> SCDisplay {
@@ -112,7 +115,7 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
 
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now() + .milliseconds(100), repeating: .milliseconds(100))
-        timer.setEventHandler { [weak self] in self?.retrySkipped() }
+        timer.setEventHandler { [weak self] in self?.tick() }
         timer.resume()
         retryTimer = timer
         hostLog("Capturing display \(display.displayID) at \(width)x\(height) @\(config.fps)fps, \(codec), \(config.bitrate / 1_000_000) Mbps")
@@ -151,15 +154,26 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         let pts = sampleBuffer.presentationTimeStamp
         if shouldEncode() {
             skipped = nil
+            window.encoded += 1
             encode(pixelBuffer, pts: pts)
         } else {
             skipped = (pixelBuffer, pts)
+            window.skipped += 1
         }
     }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
         hostLog("!! Screen capture stopped: \(error.localizedDescription)")
         onStopped?()
+    }
+
+    /// Every 100 ms on the capture queue.
+    private func tick() {
+        retrySkipped()
+        window.ticks += 1
+        guard window.ticks >= 10 else { return }
+        if let bitrate = rate.second(encoded: window.encoded, skipped: window.skipped) { setBitrate(bitrate) }
+        window = (0, 0, 0)
     }
 
     private func retrySkipped() {
@@ -203,17 +217,28 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
         set(kVTCompressionPropertyKey_AllowFrameReordering, kCFBooleanFalse)
         set(kVTCompressionPropertyKey_ProfileLevel,
             chosen == .hevc ? kVTProfileLevel_HEVC_Main_AutoLevel : kVTProfileLevel_H264_High_AutoLevel)
-        set(kVTCompressionPropertyKey_AverageBitRate, NSNumber(value: config.bitrate))
         set(kVTCompressionPropertyKey_ExpectedFrameRate, NSNumber(value: config.fps))
         set(kVTCompressionPropertyKey_MaxKeyFrameInterval, NSNumber(value: config.fps * 10))
         set(kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration, NSNumber(value: 10))
-        // Cap bursts at ~1.5x the average over one second.
-        let limits = [NSNumber(value: Int(Double(config.bitrate) * 1.5 / 8)), NSNumber(value: 1)] as CFArray
-        set(kVTCompressionPropertyKey_DataRateLimits, limits)
+        Self.setRate(s, config.bitrate)
         VTCompressionSessionPrepareToEncodeFrames(s)
 
         encoder = s
         codec = chosen
+    }
+
+    private static func setRate(_ s: VTCompressionSession, _ bitrate: Int) {
+        VTSessionSetProperty(s, key: kVTCompressionPropertyKey_AverageBitRate, value: NSNumber(value: bitrate))
+        // Cap bursts at ~1.5x the average over one second.
+        let limits = [NSNumber(value: Int(Double(bitrate) * 1.5 / 8)), NSNumber(value: 1)] as CFArray
+        VTSessionSetProperty(s, key: kVTCompressionPropertyKey_DataRateLimits, value: limits)
+    }
+
+    /// Changes the running encoder's bitrate; it applies from the next frame, no keyframe needed.
+    private func setBitrate(_ bitrate: Int) {
+        guard let encoder else { return }
+        Self.setRate(encoder, bitrate)
+        hostLog("Bitrate now \(String(format: "%.1f", Double(bitrate) / 1_000_000)) of \(config.bitrate / 1_000_000) Mbps")
     }
 
     private func encode(_ pixelBuffer: CVPixelBuffer, pts: CMTime) {
