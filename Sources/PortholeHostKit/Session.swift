@@ -12,6 +12,8 @@ public struct SessionInfo: Identifiable, Equatable, Sendable {
     public var deviceID: String?         // Tailcat-paired device, if any
     public var kind: SessionKind = .screen
     public var startedAt = Date()
+    /// What the device said it is. Only for show.
+    public var device: DeviceInfo?
 }
 
 final class Session: @unchecked Sendable {
@@ -30,6 +32,8 @@ final class Session: @unchecked Sendable {
     /// Set before `run()`. Keys shared with devices that saved this Mac's password.
     var onUnlockKey: ((UnlockKey) -> Bool)?
     var unlockKey: ((String) -> UnlockKey?)?
+    /// Set before `run()`. Read each time, so switching something off works at once.
+    var permissions: () -> HostSettings = { HostSettings() }
     private let nonce = SessionAuth.randomBytes(32)
     private var unlockUsed = false
     private let grantLock = NSLock()
@@ -56,9 +60,21 @@ final class Session: @unchecked Sendable {
     private let (restarts, restartSignal) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
     /// Serializes starting and stopping capture: quality changes and restarts can meet.
     private let turn = AsyncTurn()
+    /// Changed only inside `turn`. Nil = the main display.
+    private var chosenDisplay: CGDirectDisplayID?
+    private let sizes = DisplaySizes.shared
+    private let audioTurn = AsyncTurn()
+    private var audio: AudioStreamer?
+    private var files: FileTransfers?
+    private let clipboardQueue = DispatchQueue(label: "porthole.clipboard")
+    private var clipboardAsked = Date.distantPast
+
+    /// The Mac's public key and its signature over the device's nonce, if it sent one.
+    private let proof: HostServer.Proof?
 
     init(channel: MessageChannel, info: SessionInfo, hostID: String, hostName: String, streamConfig: ScreenStreamer.Config,
-         autoRevokeDays: Int? = nil) {
+         autoRevokeDays: Int? = nil, proof: HostServer.Proof? = nil) {
+        self.proof = proof
         self.channel = channel
         self.info = info
         self.hostID = hostID
@@ -96,10 +112,138 @@ final class Session: @unchecked Sendable {
         hostLog("■ Session ended: \(info.peerName) after \(Int(Date().timeIntervalSince(info.startedAt)))s")
     }
 
-    private func authOK(displays: [DisplayInfo]) -> AuthOK {
-        AuthOK(hostID: hostID, hostName: hostName, via: info.via, peerDescription: info.peerName, displays: displays,
+    private func authOK(displays: [DisplayInfo], display: UInt32? = nil) -> AuthOK {
+        var ok = AuthOK(hostID: hostID, hostName: hostName, via: info.via, peerDescription: info.peerName, displays: displays,
                autoRevokeDays: autoRevokeDays, acceptsPush: PushSender.available, kind: info.kind,
                acceptsQuality: info.kind == .screen, hostsTerminal: TerminalShell.available, acceptsUnlock: info.kind == .screen)
+        ok.device = .current
+        ok.hostKey = proof?.key
+        ok.hostProof = proof?.signature
+        guard info.kind == .screen else { return ok }
+        let p = permissions()
+        ok.acceptsClipboard = p.shareClipboard
+        ok.acceptsAudio = p.shareAudio
+        ok.acceptsDisplays = true
+        ok.acceptsFit = p.allowResize
+        ok.display = display
+        return ok
+    }
+
+    // MARK: Clipboard and files
+
+    /// Nothing comes from or goes to a locked Mac.
+    private var sharing: Bool { permissions().shareClipboard && !LockScreen.isLocked }
+    private static let notShared = "Turn on Clipboard and files in Porthole's settings on the Mac, and unlock it."
+
+    private func makeFiles() -> FileTransfers {
+        let files = FileTransfers(channel: channel)
+        let name = info.peerName
+        files.destination = { [weak self] _ in
+            guard self?.sharing == true else { throw WireError.unexpected(Self.notShared) }
+            return MacClipboard.downloads
+        }
+        files.allowed = { [weak self] in self?.sharing == true }
+        let channel = self.channel
+        files.onUnsendable = { name, why in
+            if let d = ClipboardContent.unavailable("\(name): \(why)").encoded() { channel.send(.clipboard, d) }
+        }
+        files.prepare = { MacClipboard.quarantine($0) }
+        files.onEvent = { event in
+            switch event {
+            case .received: hostLog("Received a file from \(name)")
+            case .sent: hostLog("Sent a file to \(name)")
+            default: break
+            }
+        }
+        return files
+    }
+
+    private func sendClipboard() {
+        guard Date().timeIntervalSince(clipboardAsked) > 0.3 else { return }
+        clipboardAsked = Date()
+        let channel = self.channel
+        func reply(_ c: ClipboardContent) { if let d = c.encoded() { channel.send(.clipboard, d) } }
+        guard sharing else { return reply(.unavailable(Self.notShared)) }
+        // macOS may ask the person at the Mac first, so never on the reader.
+        clipboardQueue.async { [weak self] in
+            let found = MacClipboard.read()
+            guard let self, self.sharing else { return reply(.unavailable(Self.notShared)) }     // it may have taken a while
+            switch found {
+            case .content(let c): reply(c)
+            case .files(let urls):
+                let files = urls.filter { !$0.hasDirectoryPath }
+                if files.isEmpty { return reply(.unavailable("Folders can't be sent. Compress it first.")) }
+                self.files?.send(files)
+            }
+        }
+    }
+
+    // MARK: Sound
+
+    private func setAudio(_ on: Bool) async {
+        await audioTurn.take {
+            if let a = audio { audio = nil; await a.stop() }
+            guard on, permissions().shareAudio, !heardLock.withLock({ stopped }) else { return }
+            let a = AudioStreamer()
+            let channel = self.channel
+            a.onFormat = { channel.send(.audioFormat, $0.encoded()) }
+            let allowed = permissions
+            a.onPacket = { if allowed().shareAudio { channel.sendSound($0) } }
+            a.onStopped = { [weak self, weak a] in
+                Task {
+                    try? await Task.sleep(for: .seconds(2))
+                    if let self, let a, self.audio === a { await self.setAudio(true) }
+                }
+            }
+            do {
+                try await a.start(display: try await ScreenStreamer.find(nil))
+                audio = a
+            } catch {
+                hostLog("!! Could not capture sound: \(error.localizedDescription)")
+                await a.stop()
+            }
+        }
+    }
+
+    // MARK: Displays
+
+    private func sendDisplays() async {
+        let id = injector.displayID
+        channel.send(.displays, json: DisplayList(displays: await MacDisplays.list(), current: id, fitted: sizes.isFitted(id)))
+    }
+
+    private func change(_ r: DisplayRequest) async {
+        await turn.take {
+            guard !heardLock.withLock({ stopped }) else { return }
+            if let id = r.id, MacDisplays.activeIDs.contains(id) {
+                let leaving = chosenDisplay ?? CGMainDisplayID()
+                chosenDisplay = id
+                // Don't leave a display we fitted stuck at its reduced size once we stop watching it.
+                if id != leaving { sizes.restore(leaving) }
+            }
+            await streamer?.stop()
+            let id = chosenDisplay ?? CGMainDisplayID()
+            if let w = r.fitWidth, let h = r.fitHeight {
+                let resized: Bool
+                if w == 0, h == 0 {
+                    resized = sizes.isFitted(id)
+                    sizes.restore(id)
+                } else {
+                    resized = permissions().allowResize && sizes.fit(id, width: w, height: h, for: self)
+                }
+                if resized { try? await Task.sleep(for: .seconds(1)) }        // windows and the menu bar move
+            }
+            do {
+                let display = try await ScreenStreamer.awakeDisplay(chosenDisplay)
+                if let c = chosenDisplay, c != display.displayID { chosenDisplay = nil }     // unplugged
+                injector.displayID = display.displayID
+                try await makeStreamer(display, level).start()
+            } catch {
+                hostLog("!! Could not change the display: \(error.localizedDescription)")
+                restartSignal.yield()
+            }
+        }
+        await sendDisplays()
     }
 
     private func takePushGrant(_ frame: Frame) {
@@ -136,9 +280,12 @@ final class Session: @unchecked Sendable {
     }
 
     private func watchLock() -> Task<Void, Never> {
-        Task { [channel, nonce] in
+        Task { [weak self, channel, nonce] in
             var last: Bool?
+            var displays = MacDisplays.activeIDs
             while !Task.isCancelled {
+                let now = MacDisplays.activeIDs
+                if now != displays { displays = now; await self?.sendDisplays() }
                 let locked = LockScreen.isLocked
                 if locked != last { channel.send(.lockState, json: LockState(locked: locked, nonce: nonce)) }
                 last = locked
@@ -181,13 +328,16 @@ final class Session: @unchecked Sendable {
         var lockWatch: Task<Void, Never>?
         defer { restarter?.cancel(); lockWatch?.cancel() }
         do {
+            if sizes.take(for: self) { try? await Task.sleep(for: .seconds(1)) }        // left by the session this one replaces
             let display = try await ScreenStreamer.awakeDisplay()
             injector.displayID = display.displayID
             let channel = self.channel, textFocus = self.textFocus
             textFocus.onChange = { channel.send(.textFocus, json: TextFocusState(typing: $0)) }
             injector.onClick = { textFocus.clicked(at: $0) }
             let first = makeStreamer(display, level)
-            channel.send(.authOK, json: authOK(displays: [first.displayInfo]))
+            let files = makeFiles()
+            self.files = files
+            channel.send(.authOK, json: authOK(displays: await MacDisplays.list(), display: display.displayID))
             try await first.start()
             lockWatch = watchLock()
             restarter = Task { [weak self] in
@@ -215,6 +365,16 @@ final class Session: @unchecked Sendable {
                     channel.pong(frame)
                 case .requestKeyframe:
                     streamer?.requestKeyframe()
+                case .clipboardRequest:
+                    sendClipboard()
+                case .clipboard:
+                    if sharing, let c = try? ClipboardContent(decoding: frame.payload) { MacClipboard.write(c) }
+                case .fileOffer, .fileAnswer, .fileAck, .fileData:
+                    files.handle(frame)
+                case .audio:
+                    if let on = try? frame.decodeJSON(AudioRequest.self).on { await setAudio(on) }
+                case .selectDisplay:
+                    if let r = try? frame.decodeJSON(DisplayRequest.self) { await change(r) }
                 case .quality:
                     guard let wanted = try? frame.decodeJSON(QualityRequest.self).level, wanted != level else { break }
                     await turn.take {
@@ -222,7 +382,7 @@ final class Session: @unchecked Sendable {
                         level = wanted
                         await streamer?.stop()          // the old frames are all queued before the new format
                         do {
-                            try await makeStreamer(try await ScreenStreamer.awakeDisplay(), wanted).start()
+                            try await makeStreamer(try await ScreenStreamer.awakeDisplay(chosenDisplay), wanted).start()
                         } catch {
                             hostLog("!! Could not change quality: \(error.localizedDescription)")
                             level = before
@@ -245,7 +405,14 @@ final class Session: @unchecked Sendable {
         restartSignal.finish()
         textFocus.stop()
         injector.releaseEverything()
-        await turn.take { await streamer?.stop() }
+        lockWatch?.cancel()
+        // Not waited for: a disk, or macOS asking about Downloads, must not keep the screen being captured.
+        if let f = files { DispatchQueue.global(qos: .utility).async { f.close() } }
+        await setAudio(false)
+        await turn.take {
+            await streamer?.stop()
+            sizes.end(for: self)
+        }
     }
 
     /// Capture ended by itself: bring it back, or say why it can't.
@@ -257,9 +424,11 @@ final class Session: @unchecked Sendable {
                 try? await Task.sleep(for: .seconds(wait))
                 guard !Task.isCancelled, !heardLock.withLock({ stopped }) else { return }
                 do {
-                    let display = try await ScreenStreamer.awakeDisplay()
+                    let display = try await ScreenStreamer.awakeDisplay(chosenDisplay)
+                    if let c = chosenDisplay, c != display.displayID { chosenDisplay = nil }     // unplugged
                     injector.displayID = display.displayID
                     try await makeStreamer(display, level).start()
+                    await sendDisplays()
                     return
                 } catch {
                     hostLog("!! Could not restart capture: \(error.localizedDescription)")

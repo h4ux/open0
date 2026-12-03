@@ -44,6 +44,9 @@ Sources/PortholeHostKit   Mac engine: HostServer (listeners, access rules, pairi
                           InputInjector (CGEvent), TailscaleDetector (+ whois), QRCode
 Sources/PortholeHost      porthole-host CLI (same engine)
 Apps/PortholeShared       client code both apps use (hosts, session, video, terminal)
+Apps/PortholeLinks        App Intents, link + Mac list shared by the iOS app and widgets (names and kinds only, never secrets)
+Apps/PortholeWidgets      iOS widget extension: widgets, control, Live Activity
+Apps/Strings              string catalogs; `scripts/strings.py` syncs and checks them
 Apps/PortholeMac          SwiftUI MenuBarExtra app (panel, pairing window, settings)
 Apps/PortholeWatcher      helper inside the Mac app that reopens it after a crash
 Apps/PortholeiOS          SwiftUI + UIKit app (home cards, add flow, session view,
@@ -62,18 +65,18 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 - macOS 14+, iOS 17+. Apple frameworks only, plus TailcatKit and later SwiftTerm (MIT).
 - `PortholeCore` re-exports TailcatKit (`@_exported import`).
 - Every file starts with `// SPDX-License-Identifier: Apache-2.0`.
-- Host state: `~/Library/Application Support/Porthole/host.json` (0600). Secrets
-  move to the Keychain before release.
+- Host state: `~/Library/Application Support/Porthole/host.json` (0600). Its secrets live in
+  one login-keychain item (`HostSecrets.swift`); the file has them blanked.
 - Never drop *encoded* video frames (that breaks the P-frame chain). Back-pressure skips
   encoding instead (`ScreenStreamer.shouldEncode`).
 
 ## Next (roadmap)
 
 1. Compile + spike tests (above).
-2. Terminal: done (TerminalShell, SwiftTerm client, off by default). Next: icon font, file transfer.
-3. Security gaps from SECURITY.md: Keychain storage, pinned mutual TLS in stream,
-   SAS code on pairing, Face ID gate on iOS, audit log.
-4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP; adaptive bitrate.
+2. Terminal: done (TerminalShell, SwiftTerm client, off by default; Nerd Font icons via TerminalFont). Next: file transfer.
+3. Security gaps from SECURITY.md: done (Keychain, host key pinning `HostProof`, SAS code,
+   Face ID gate, audit log). Inner stream encryption only if a threat needs it.
+4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP. Adaptive bitrate: done (BitrateController).
 5. iCloud sync of saved connections: done (MacSync, SyncStore; items live in iCloud Keychain). Never sync a device key,
    pairing secret or Tailcat address: each device pairs on its own, so removing one device still works.
-6. Clipboard sync, multi-display, audio, Pencil hover polish, CI.
+6. CI. Clipboard, files, audio, displays, demo, intents/widgets, languages: done.

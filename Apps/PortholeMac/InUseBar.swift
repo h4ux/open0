@@ -9,7 +9,7 @@ import SwiftUI
 
 extension SessionInfo {
     var viaName: String { via == .tailscale ? "Tailscale" : "Tailcat" }
-    var activity: String { kind == .terminal ? "Using the terminal" : "Controlling this Mac" }
+    var activity: String { kind == .terminal ? String(localized: "Using the terminal") : String(localized: "Controlling this Mac") }
     var symbol: String { kind == .terminal ? "terminal" : "display" }
     var elapsed: String {
         let s = max(0, Int(Date().timeIntervalSince(startedAt)))
@@ -23,7 +23,7 @@ struct InUseBar: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: session.symbol).foregroundStyle(.green)
+            Image(systemName: session.device?.symbol ?? session.symbol).foregroundStyle(.green)
             VStack(alignment: .leading, spacing: 1) {
                 Text(session.peerName).font(.callout.weight(.semibold)).lineLimit(1).truncationMode(.middle)
                 TimelineView(.periodic(from: .now, by: 1)) { _ in

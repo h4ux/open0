@@ -13,6 +13,14 @@ jobs:
         with:
           persist-credentials: false
       - run: ./scripts/check-leaks.sh --all
+  strings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No build needed: this only reads the string catalogs.
+      - run: python3 scripts/strings.py --check
   build:
     runs-on: macos-26
     timeout-minutes: 60
@@ -24,4 +32,14 @@ jobs:
       - run: ./scripts/bootstrap.sh
       - run: swift build && swift test
       - run: xcodebuild -project Apps/Porthole.xcodeproj -scheme PortholeMac -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
-      - run: xcodebuild -project Apps/Porthole.xcodeproj -scheme PortholeiOS -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      # Run the iOS app tests on whichever iPhone simulator the runner has. PremiumTests (StoreKit)
+      # and UnlockTests (Keychain biometry) need entitlements an unsigned CI build can't carry, so
+      # they're skipped here; swift test above covers the protocol/core logic.
+      - name: iOS tests
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available | grep -m1 "iPhone" | grep -oE "[0-9A-F-]{36}")
+          test -n "$SIM" || { echo "no iPhone simulator available"; exit 1; }
+          xcodebuild test -project Apps/Porthole.xcodeproj -scheme PortholeiOS \
+            -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO \
+            -skip-testing:PortholeiOSTests/PremiumTests -skip-testing:PortholeiOSTests/UnlockTests

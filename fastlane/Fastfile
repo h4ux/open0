@@ -11,6 +11,7 @@
 #   fastlane ios beta       Build, sign and upload to TestFlight (never submits for review)
 default_platform(:ios)
 BUNDLE_ID = "app.porthole.ios"
+WIDGETS_BUNDLE_ID = "app.porthole.ios.widgets"
 MAC_BUNDLE_ID = "app.porthole.mac.store"
 # fastlane's log formatter crashes on non-ASCII output without this.
 Encoding.default_external = Encoding::UTF_8
@@ -67,6 +68,8 @@ platform :ios do
     get_certificates(api_key: key, team_id: team, output_path: signing)
     profile = get_provisioning_profile(api_key: key, app_identifier: BUNDLE_ID, team_id: team, output_path: signing,
                                        filename: "Porthole_AppStore.mobileprovision")
+    widgets = get_provisioning_profile(api_key: key, app_identifier: WIDGETS_BUNDLE_ID, team_id: team, output_path: signing,
+                                       filename: "Porthole_Widgets_AppStore.mobileprovision")
     p8 = File.join(File.dirname(key_path), "AuthKey_#{key[:key_id]}.p8")
     build_app(project: "Apps/Porthole.xcodeproj", scheme: "PortholeiOS", destination: "generic/platform=iOS",
               export_method: "app-store", output_directory: ".build/ios", buildlog_path: ".build/ios",
@@ -74,7 +77,7 @@ platform :ios do
               xcargs: "-allowProvisioningUpdates -authenticationKeyPath #{p8} -authenticationKeyID #{key[:key_id]} " \
                       "-authenticationKeyIssuerID #{key[:issuer_id]} CURRENT_PROJECT_VERSION=#{Time.now.utc.strftime('%Y%m%d%H%M')}",
               export_options: { signingStyle: "manual", signingCertificate: "Apple Distribution",
-                                manageAppVersionAndBuildNumber: false, provisioningProfiles: { BUNDLE_ID => profile } })
+                                manageAppVersionAndBuildNumber: false, provisioningProfiles: { BUNDLE_ID => profile, WIDGETS_BUNDLE_ID => widgets } })
     refuse_home_paths("../.build/ios/Porthole.xcarchive")
   end
 

@@ -19,6 +19,7 @@ struct SettingsView: View {
 private struct GeneralSettings: View {
     @EnvironmentObject var model: HostModel
     @EnvironmentObject var hosts: HostsModel
+    @EnvironmentObject var clipboard: ClipboardHistory
     @State private var portText = ""
 
     private func applyPort() {
@@ -53,6 +54,10 @@ private struct GeneralSettings: View {
             Text("When a device connects, disconnects, pairs, is removed or is refused. They stay on this Mac.")
                 .font(.caption).foregroundStyle(.secondary)
 
+            Toggle("Keep a clipboard history", isOn: $clipboard.enabled)
+            Text("Remembers the last \(ClipboardHistory.max) things you copy, in the menu and in a session's toolbar, so you can put one back on the clipboard here and on a Mac you're connected to. Kept in memory only, never saved to disk, and passwords are skipped.")
+                .font(.caption).foregroundStyle(.secondary)
+
             if Backend.current != nil {
                 Toggle("Send access notices to phones that ask for them", isOn: binding(\.pushToPhones))
                 Toggle("Share anonymous usage", isOn: $model.shareUsage)
@@ -82,10 +87,10 @@ private struct GeneralSettings: View {
 
     private var modeHelp: String {
         switch model.settings.mode {
-        case .auto: return "Uses Tailscale when it's running on this Mac. Otherwise uses the built-in Tailcat. To use Tailcat as well, choose Both."
-        case .tailscale: return "Only devices on your tailnet that your ACL allows."
-        case .tailcat: return "Only devices paired with a QR code. No Tailscale account needed."
-        case .both: return "Tailnet devices (ACL) and paired Tailcat devices."
+        case .auto: return String(localized: "Uses Tailscale when it's running on this Mac. Otherwise uses the built-in Tailcat. To use Tailcat as well, choose Both.")
+        case .tailscale: return String(localized: "Only devices on your tailnet that your ACL allows.")
+        case .tailcat: return String(localized: "Only devices paired with a QR code. No Tailscale account needed.")
+        case .both: return String(localized: "Tailnet devices (ACL) and paired Tailcat devices.")
         }
     }
 
@@ -123,11 +128,29 @@ private struct AccessSettings: View {
 
             if let logins = model.snapshot?.savedLogins, !logins.isEmpty {
                 Section("Saved logins") {
-                    LabeledContent(logins.count == 1 ? "1 device saved this Mac's password" : "\(logins.count) devices saved this Mac's password") {
+                    LabeledContent(logins.count == 1 ? String(localized: "1 device saved this Mac's password") : String(localized: "\(logins.count) devices saved this Mac's password")) {
                         Button("Remove All") { model.removeSavedLogins() }
                     }
                     Text(Set(logins).sorted().joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
                     Text("They can log in when this Mac is locked. Removing makes their saved passwords useless until saved again.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
+            Section("Connected devices may") {
+                Toggle("Copy, paste and exchange files", isOn: binding(\.shareClipboard))
+                Toggle("Hear this Mac's sound", isOn: binding(\.shareAudio))
+                Toggle("Resize a display while connected", isOn: binding(\.allowResize))
+                Text("Nothing is copied or sent until the person asks for it, and never while this Mac is locked. Passwords copied from a password manager are never sent. Files go to Downloads.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            if let log = model.server?.auditLogURL {
+                Section("Activity") {
+                    LabeledContent("Connection log") {
+                        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
+                    }
+                    Text("Porthole keeps a record on this Mac of when devices connect, pair or are turned away. It stays on this Mac and is never sent anywhere.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -172,7 +195,7 @@ private struct AccessSettings: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 6))
                     HStack {
-                        Button(copied ? "Copied" : "Copy") { model.copy(model.aclSnippet); copied = true }
+                        Button(copied ? String(localized: "Copied") : String(localized: "Copy")) { model.copy(model.aclSnippet); copied = true }
                         Button("Open Access Controls") { model.open("https://login.tailscale.com/admin/acls") }
                     }
                     .controlSize(.small)
@@ -283,8 +306,10 @@ private struct AboutSettings: View {
             Section("Reliability") {
                 Toggle("Open Porthole again if it crashes", isOn: $restart)
                     .onChange(of: restart) { _, on in CrashGuard.enabled = on }
-                Text("Quitting keeps it closed; Force Quit counts as a crash. After three crashes in ten minutes it stays closed.\(Backend.current == nil ? "" : " Phones that ask for access notices are told.")")
+                Text("Quitting keeps it closed; Force Quit counts as a crash. After three crashes in ten minutes it stays closed.")
                     .font(.caption).foregroundStyle(.secondary)
+                if Backend.current != nil { Text("Phones that ask for access notices are told.")
+                    .font(.caption).foregroundStyle(.secondary) }
             }
         }
         .formStyle(.grouped)
@@ -294,12 +319,12 @@ private struct AboutSettings: View {
         switch updater.state { case .checking, .working: return true; default: return false }
     }
 
-    private var updateTitle: String { updater.source == .appStore ? "Open App Store" : "Update Now" }
+    private var updateTitle: String { updater.source == .appStore ? String(localized: "Open App Store") : String(localized: "Update Now") }
 
     @ViewBuilder private var status: some View {
         switch updater.state {
         case .idle:
-            Text(updater.lastCheck.map { "Last checked \(relative($0))" } ?? "Not checked yet").foregroundStyle(.secondary)
+            Text(updater.lastCheck.map { String(localized: "Last checked \(relative($0))") } ?? String(localized: "Not checked yet")).foregroundStyle(.secondary)
         case .checking: ProgressView().controlSize(.small); Text("Checking…")
         case .upToDate: Label("Porthole is up to date", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
         case .available(let v): Text("Version \(v) is available").fontWeight(.semibold)

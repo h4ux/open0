@@ -36,15 +36,29 @@ public enum MessageType: UInt8, Sendable {
     case lockState = 38     // host -> client, JSON LockState
     case unlockReady = 39   // host -> client, JSON UnlockReady
     case unlockResult = 40  // host -> client, JSON UnlockResult
+    case audioFormat = 41   // host -> client, binary AudioFormat
+    case audioPacket = 42   // host -> client, one compressed packet
+    case displays = 43      // host -> client, JSON DisplayList
     case pushGrant = 49     // client -> host, JSON PushGrant
     case unlockKey = 50     // client -> host, JSON UnlockKey, if acceptsUnlock
     case unlock = 51        // client -> host, JSON UnlockRequest, once per session
+
+    case clipboardRequest = 52 // client -> host, empty, if acceptsClipboard
+    case audio = 53         // client -> host, JSON AudioRequest, if acceptsAudio
+    case selectDisplay = 54 // client -> host, JSON DisplayRequest, if acceptsDisplays
 
     // Terminal sessions (never mixed with video or input)
     case terminalData = 64   // either way, raw bytes
     case terminalResize = 65 // client -> host, JSON TerminalSize
     case terminalReplay = 66 // host -> client, raw bytes shown without answering queries in them
     case terminalExit = 67   // host -> client, JSON TerminalExit (then close)
+
+    // Clipboard and files, if acceptsClipboard (either way)
+    case clipboard = 72     // binary ClipboardContent
+    case fileOffer = 73     // JSON FileOffer
+    case fileAnswer = 74    // JSON FileAnswer: accept, refuse or cancel
+    case fileData = 75      // binary: id u32 | bytes
+    case fileAck = 76       // JSON FileAck: how much has been written
 }
 
 public struct Frame: Sendable {

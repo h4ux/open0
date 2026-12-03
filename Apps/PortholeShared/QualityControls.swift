@@ -27,7 +27,7 @@ struct QualitySuggestion: View {
                 Image(systemName: lowering ? "tortoise.fill" : "hare.fill")
                     .foregroundStyle(lowering ? .orange : .green)
                     .accessibilityHidden(true)
-                Text(lowering ? "Slow connection. Lower the quality?" : "Fast connection. Raise the quality?")
+                Text(lowering ? String(localized: "Slow connection. Lower the quality?") : String(localized: "Fast connection. Raise the quality?"))
                     .font(.footnote.weight(.medium))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)

@@ -56,7 +56,7 @@ final class ScreenSource: NSObject, SCContentSharingPickerObserver, SCStreamOutp
     }
 
     func contentSharingPickerStartDidFailWithError(_ error: any Error) {
-        DispatchQueue.main.async { self.delegate?.sourceStopped("The screen picker didn't open: \(error.localizedDescription)") }
+        DispatchQueue.main.async { self.delegate?.sourceStopped(String(localized: "The screen picker didn't open: \(error.localizedDescription)")) }
     }
 
     func contentSharingPicker(_ picker: SCContentSharingPicker, didUpdateWith filter: SCContentFilter, for stream: SCStream?) {
@@ -85,7 +85,7 @@ final class ScreenSource: NSObject, SCContentSharingPickerObserver, SCStreamOutp
                 self.stream = s
                 self.delegate?.sourceStarted()
             } catch {
-                self.delegate?.sourceStopped("Capture didn't start: \(error.localizedDescription)")
+                self.delegate?.sourceStopped(String(localized: "Capture didn't start: \(error.localizedDescription)"))
             }
         }
     }
@@ -113,7 +113,7 @@ final class ScreenSource: NSObject, SCContentSharingPickerObserver, SCStreamOutp
     }
 
     func stream(_ stream: SCStream, didStopWithError error: any Error) {
-        DispatchQueue.main.async { if !self.stopped { self.delegate?.sourceStopped("iOS stopped the capture: \(error.localizedDescription)") } }
+        DispatchQueue.main.async { if !self.stopped { self.delegate?.sourceStopped(String(localized: "iOS stopped the capture: \(error.localizedDescription)")) } }
     }
 }
 #else

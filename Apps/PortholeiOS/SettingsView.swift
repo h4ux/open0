@@ -5,6 +5,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var hosts: HostsModel
+    @EnvironmentObject private var clipboard: ClipboardHistory
     @ObservedObject private var push = PushModel.shared
     @ObservedObject private var premium = Premium.shared
     @State private var showPaywall = false
@@ -13,6 +14,8 @@ struct SettingsView: View {
     @AppStorage(TrackpadLayout.key) private var trackpad = false
     @AppStorage(SessionView.hingeKey) private var hasHinge = false
     @AppStorage(HomeView.listKey) private var asList = false
+    @AppStorage(SystemLinks.key) private var systemLinks = true
+    @AppStorage(SessionActivity.key) private var liveActivity = true
     @State private var usage = Usage.enabled
     @Environment(\.dismiss) private var dismiss
 
@@ -36,13 +39,29 @@ struct SettingsView: View {
                     Text("The keyboard opens when you click something to type in on the Mac. Needs Porthole for Mac 0.3.2 or later from GitHub; the Mac App Store version can't tell.")
                 }
                 Section {
+                    Toggle("Keep a clipboard history", isOn: $clipboard.enabled)
+                } header: {
+                    Text("Clipboard")
+                } footer: {
+                    Text("Remembers what you paste or copy to a Mac while connected, so you can send a past item again from the session controls. Kept in memory only, never saved to disk.")
+                }
+                Section {
                     LockSettings()
                 } footer: {
                     Text("Opening Porthole asks for \(AppLock.methodName), or your passcode. The time counts from when you leave the app. The picture is hidden in the app switcher while this is on.")
                 }
+                Section {
+                    Toggle("Show my Macs in Siri, Spotlight and widgets", isOn: $systemLinks)
+                        .onChange(of: systemLinks) { hosts.publish() }
+                    Toggle("Show sessions on the Lock Screen", isOn: $liveActivity)
+                } header: {
+                    Text("Siri and widgets")
+                } footer: {
+                    Text("Only the names of your Macs and when you used them, kept on this device. Opening one still asks for your lock. The Lock Screen leaves out the name while the lock is on.")
+                }
                 SyncSettings(hosts: hosts)
                 if Premium.shared.required {
-                    Section { Button(premium.plan == .none ? "Porthole Premium" : "Manage Premium") { showPaywall = true } }
+                    Section { Button(premium.plan == .none ? String(localized: "Porthole Premium") : String(localized: "Manage Premium")) { showPaywall = true } }
                 }
                 if Backend.current != nil { backendSections }
                 aboutSection

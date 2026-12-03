@@ -54,15 +54,29 @@ public enum MacSync {
         public init() {}
     }
 
-    /// `unreadable` are entries from a newer version: left alone. `skip` is this Mac itself.
-    public static func merge(local: [Local], remote: [SyncedMac], unreadable: Set<String> = [], skip: String? = nil) -> Result {
+    /// Whether a saved address is this Mac's own, by its tailnet name or address.
+    public static func isOwn(_ endpoint: String?, own: [String]) -> Bool {
+        guard let host = host(endpoint), !host.isEmpty else { return false }
+        return own.contains { o in
+            guard let mine = Self.host(o), !mine.isEmpty else { return false }
+            return mine == host || (!host.contains(".") && mine.contains(where: \.isLetter) && mine.split(separator: ".").first.map(String.init) == host)
+        }
+    }
+    private static func host(_ endpoint: String?) -> String? {
+        guard var s = endpoint?.lowercased() else { return nil }
+        if let colon = s.lastIndex(of: ":") { s = String(s[..<colon]) }
+        return s.hasSuffix(".") ? String(s.dropLast()) : s
+    }
+
+    /// `unreadable` are entries from a newer version: left alone.
+    public static func merge(local: [Local], remote: [SyncedMac], unreadable: Set<String> = []) -> Result {
         var out = Result()
         let mine = Dictionary(local.map { ($0.mac.id, $0) }, uniquingKeysWith: { a, _ in a })
         let theirs = Dictionary(remote.filter(\.isValid).map { ($0.id, $0) }, uniquingKeysWith: { $0.changed >= $1.changed ? $0 : $1 })
-        for l in local where theirs[l.mac.id] == nil && !unreadable.contains(l.mac.id) && l.mac.id != skip {
+        for l in local where theirs[l.mac.id] == nil && !unreadable.contains(l.mac.id) {
             if l.mac.isValid { out.upload.append(l.mac) }
         }
-        for r in theirs.values.sorted(by: { $0.id < $1.id }) where r.id != skip && !unreadable.contains(r.id) {
+        for r in theirs.values.sorted(by: { $0.id < $1.id }) where !unreadable.contains(r.id) {
             guard let l = mine[r.id] else {
                 if !r.deleted { out.add.append(r) }
                 continue

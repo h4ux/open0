@@ -45,8 +45,14 @@ public struct Hello: Codable, Sendable {
     public var terminalSize: TerminalSize?
     /// With `probe`, over Tailscale: also name your other Macs on the tailnet.
     public var findMacs: Bool?
+    public var device: DeviceInfo?
+    /// 32 random bytes the Mac signs in `AuthOK.hostProof`.
+    public var hostNonce: Data?
     public init(protocolVersion: Int = portholeProtocolVersion, deviceID: String?, deviceName: String, probe: Bool? = nil,
-                kind: SessionKind? = nil, terminalSize: TerminalSize? = nil, findMacs: Bool? = nil) {
+                kind: SessionKind? = nil, terminalSize: TerminalSize? = nil, findMacs: Bool? = nil,
+                device: DeviceInfo? = nil, hostNonce: Data? = nil) {
+        self.hostNonce = hostNonce
+        self.device = device
         self.findMacs = findMacs
         self.kind = kind
         self.terminalSize = terminalSize
@@ -100,6 +106,20 @@ public struct AuthOK: Codable, Sendable {
     public var macs: [TailnetMac]?
     /// The host says when it is locked and can log in with a password the device sealed for it.
     public var acceptsUnlock: Bool?
+    /// The host's clipboard can be read and set, and files can be sent.
+    public var acceptsClipboard: Bool?
+    /// The host can send what it plays.
+    public var acceptsAudio: Bool?
+    /// The host answers `selectDisplay`. `displays` then lists every display and `display` the one shown.
+    public var acceptsDisplays: Bool?
+    public var display: UInt32?
+    /// The host can change a display's size to suit the client.
+    public var acceptsFit: Bool?
+    /// What the host is.
+    public var device: DeviceInfo?
+    /// The Mac's public signing key, and its signature over `Hello.hostNonce` (see `HostProof`).
+    public var hostKey: Data?
+    public var hostProof: Data?
     public init(hostID: String, hostName: String, via: ConnectionMode, peerDescription: String?, displays: [DisplayInfo],
                 autoRevokeDays: Int? = nil, acceptsPush: Bool? = nil, kind: SessionKind? = nil, acceptsQuality: Bool? = nil,
                 hostsTerminal: Bool? = nil, macs: [TailnetMac]? = nil, acceptsUnlock: Bool? = nil) {
@@ -164,7 +184,10 @@ public struct PairRequest: Codable, Sendable {
     /// The device's Tailcat node key ("nodekey:…"). The host adds it to the
     /// WireGuard allowlist, so only paired devices can even reach the Mac.
     public var tailcatPublicKey: String?
-    public init(protocolVersion: Int = portholeProtocolVersion, token: Data, deviceName: String, tailcatPublicKey: String?) {
+    public var device: DeviceInfo?
+    public init(protocolVersion: Int = portholeProtocolVersion, token: Data, deviceName: String, tailcatPublicKey: String?,
+                device: DeviceInfo? = nil) {
+        self.device = device
         self.protocolVersion = protocolVersion
         self.token = token
         self.deviceName = deviceName
@@ -192,8 +215,10 @@ public struct PairResponse: Codable, Sendable {
     public var port: UInt16
     /// As in `AuthOK`.
     public var hostsTerminal: Bool?
+    public var device: DeviceInfo?
     public init(hostID: String, hostName: String, deviceID: String, deviceSecret: Data, routes: HostRoutes, port: UInt16,
-                hostsTerminal: Bool? = nil) {
+                hostsTerminal: Bool? = nil, device: DeviceInfo? = nil) {
+        self.device = device
         self.hostsTerminal = hostsTerminal
         self.hostID = hostID
         self.hostName = hostName

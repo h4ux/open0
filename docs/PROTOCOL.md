@@ -34,16 +34,25 @@ Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token
 ## Session handshake
 
 ```
-client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?}
+client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?, device?, hostNonce?}
 
 over Tailscale (ACL already passed; host runs `tailscale whois`):
-host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?}
+host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?, device?, hostKey?, hostProof?}
 
 over Tailcat:
 host   → client challenge {protocolVersion, hostName, nonce(32)}
 client → host   auth      {deviceID, mac = HMAC-SHA256(deviceSecret, nonce ‖ "porthole-v1-session")}
 host   → client authOK    {…}
 ```
+
+**Which Mac answered.** `hostNonce` is 32 random bytes. The Mac answers with `hostKey`, its Ed25519 public key (32 bytes), and
+`hostProof` = Ed25519 signature over "porthole-v1-host" ‖ hostNonce ‖ UTF-8 hostID. The device pins `hostKey` when it adds the Mac
+(or, for a Mac saved earlier, the first time a proof checks out for that Mac's ID) and from then on sends nothing after `authOK`
+unless the proof checks out against the pinned key. A Mac that leaves the proof out counts as a different Mac. The private key
+stays in the Mac's Keychain; resetting Porthole there makes a new one, and devices must remove and add that Mac again.
+
+`device` is `{kind, model?, os?}` (also in `pairRequest` and `pairResponse`), such as `{macbook, "MacBook Air", "macOS 27.2"}`.
+It is shown next to the name and decides nothing; receivers keep only plain short text and the kinds they know.
 
 Either path may end in `refused {reason}`. `hostsTerminal` (in `authOK` and `pairResponse`) and
 `noTerminal` say whether this build of the host can open terminals at all; clients hide Terminal when it can't. With `probe: true` the host sends
@@ -70,6 +79,14 @@ name. The client connects to each on port 7300 to see which run Porthole.
 | `terminalResize` 65 | client→host | `{cols, rows}` |
 | `terminalReplay` 66 | host→client | earlier output, up to 256 KiB. Show it, but don't answer terminal queries in it |
 | `terminalExit` 67 | host→client | `{code}`, then close |
+| `audioFormat` 41, `audioPacket` 42 | host→client | AAC-ELD: `sampleRate u32 · channels u8 · framesPerPacket u16 · cookie`, then packets. Packets may be dropped |
+| `displays` 43 | host→client | `{displays, current, fitted}` after a change |
+| `clipboardRequest` 52 | client→host | empty, if `acceptsClipboard`. Answered by `clipboard` or a file offer |
+| `audio` 53 | client→host | `{on}`, if `acceptsAudio` |
+| `selectDisplay` 54 | client→host | `{id?, fitWidth?, fitHeight?}`, if `acceptsDisplays` (`acceptsFit` for a size; 0×0 gives the display its own size back) |
+| `clipboard` 72 | both | `kind u8 (0 unavailable, 1 text, 2 PNG) · bytes`. Text to 1 MiB, pictures to 8 MiB. From the host only as an answer |
+| `fileOffer` 73, `fileAnswer` 74 | both | `{id, name, size}`, `{id, ok, fromSender, reason?}`. The host offers only as an answer |
+| `fileData` 75, `fileAck` 76 | both | 32 KiB chunks and `{id, written}`; at most 256 KiB unacknowledged, 4 GB per file, one at a time |
 | `input` 48 | client→host | JSON `InputEvent` (see below) |
 
 `InputEvent` (Swift enum, synthesized Codable):
@@ -99,8 +116,7 @@ The helper may send only `ping` and `requestKeyframe`; anything else ends the se
 
 ## Planned for v2
 
-Separate QUIC streams (video as datagrams), mutual TLS pinned to paired keys,
-clipboard, multiple displays, audio.
+Separate QUIC streams (video as datagrams), video of several displays at once.
 
 ## Session kinds
 

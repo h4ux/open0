@@ -54,15 +54,18 @@ struct LaptopDeck: View {
     }
 }
 
-private struct DeckKey: View {
+struct DeckKey: View {
     let key: LaptopDeck.Key
     let on: Bool
     let press: () -> Void
 
-    private var name: String {
-        let names: [String: String] = ["": "Space", "⌫": "Delete", "⇥": "Tab", "⏎": "Return", "⇧": "Shift", "⌃": "Control",
-                                       "⌥": "Option", "⌘": "Command", "↑": "Up", "↓": "Down", "←": "Left", "→": "Right", "esc": "Escape"]
-        return names[key.label] ?? key.label
+    static func name(of label: String) -> String {
+        let names: [String: String] = ["": String(localized: "Space"), "⌫": String(localized: "Delete"), "⇥": String(localized: "Tab"),
+            "⏎": String(localized: "Return"), "⇧": String(localized: "Shift"), "⌃": String(localized: "Control"),
+            "⌥": String(localized: "Option"), "⌘": String(localized: "Command"), "↑": String(localized: "Up arrow"),
+            "↓": String(localized: "Down arrow"), "←": String(localized: "Left arrow"), "→": String(localized: "Right arrow"),
+            "esc": String(localized: "Escape"), "tab": String(localized: "Tab")]
+        return names[label] ?? label
     }
 
     var body: some View {
@@ -76,7 +79,7 @@ private struct DeckKey: View {
         .buttonStyle(.plain)
         .buttonRepeatBehavior(key.modifier ? .disabled : .enabled)
         .foregroundStyle(.white)
-        .accessibilityLabel(name)
+        .accessibilityLabel(Self.name(of: key.label))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

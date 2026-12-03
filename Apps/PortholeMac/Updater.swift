@@ -16,8 +16,8 @@ final class Updater: ObservableObject {
             switch self {
             case .appStore: return "App Store"
             case .testFlight: return "TestFlight"
-            case .direct: return "Porthole download (GitHub)"
-            case .built: return "Built from source"
+            case .direct: return String(localized: "Porthole download (GitHub)")
+            case .built: return String(localized: "Built from source")
             }
         }
     }
@@ -73,7 +73,7 @@ final class Updater: ObservableObject {
         switch state { case .checking, .working: return; default: break }
         state = .checking
         do {
-            guard let mine = AppVersion(Self.version) else { throw Problem("This copy has no version number.") }
+            guard let mine = AppVersion(Self.version) else { throw Problem(String(localized: "This copy has no version number.")) }
             var newest: AppVersion?
             switch source {
             case .direct, .built:
@@ -96,7 +96,7 @@ final class Updater: ObservableObject {
         } catch let p as Problem {
             state = .failed(p.text)
         } catch {
-            state = .failed("Couldn't check for updates. Try again later.")
+            state = .failed(String(localized: "Couldn't check for updates. Try again later."))
         }
     }
 
@@ -115,7 +115,7 @@ final class Updater: ObservableObject {
 
     private static func fetch(_ url: URL) async throws -> Data {
         let (data, response) = try await session.data(from: url)
-        guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < 4_000_000 else { throw Problem("Couldn't check for updates. Try again later.") }
+        guard (response as? HTTPURLResponse)?.statusCode == 200, data.count < 4_000_000 else { throw Problem(String(localized: "Couldn't check for updates. Try again later.")) }
         return data
     }
 
@@ -132,17 +132,17 @@ final class Updater: ObservableObject {
 
     private func install() async {
         guard case .available(let version) = state, let download, source == .direct else { return }
-        state = .working("Downloading \(version)…")
+        state = .working(String(localized: "Downloading \(version)…"))
         do {
             let current = Bundle.main.bundleURL
             guard !current.path.contains("/AppTranslocation/"),
                   FileManager.default.isWritableFile(atPath: current.deletingLastPathComponent().path) else {
-                throw Problem("Move Porthole to the Applications folder first.")
+                throw Problem(String(localized: "Move Porthole to the Applications folder first."))
             }
             let (file, response) = try await Self.session.download(from: download)
             defer { try? FileManager.default.removeItem(at: file) }
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Problem("The download failed.") }
-            state = .working("Checking \(version)…")
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Problem(String(localized: "The download failed.")) }
+            state = .working(String(localized: "Checking \(version)…"))
             let folder = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: current, create: true)
             defer { try? FileManager.default.removeItem(at: folder) }
             let new = try await Task.detached { () -> URL in
@@ -152,13 +152,13 @@ final class Updater: ObservableObject {
                 try unzip.run()
                 unzip.waitUntilExit()
                 let app = folder.appendingPathComponent("Porthole.app")
-                guard unzip.terminationStatus == 0 else { throw Problem("The download is damaged.") }
+                guard unzip.terminationStatus == 0 else { throw Problem(String(localized: "The download is damaged.")) }
                 try Self.verify(app, version: version)
                 return app
             }.value
             if automatic, busy() { state = .available(version); return }     // someone connected meanwhile
             _ = try FileManager.default.replaceItemAt(current, withItemAt: new)
-            state = .working("Restarting…")
+            state = .working(String(localized: "Restarting…"))
             // Opens the new version once this one is gone.
             let wait = Process()
             wait.executableURL = URL(fileURLWithPath: "/bin/sh")
@@ -169,7 +169,7 @@ final class Updater: ObservableObject {
         } catch let p as Problem {
             state = .failed(p.text)
         } catch {
-            state = .failed("Couldn't install the update. You can download it from GitHub.")
+            state = .failed(String(localized: "Couldn't install the update. You can download it from GitHub."))
         }
     }
 
@@ -179,17 +179,17 @@ final class Updater: ObservableObject {
     private nonisolated static func verify(_ app: URL, version: String) throws {
         var code: SecStaticCode?
         guard let mine = designatedRequirement, SecStaticCodeCreateWithPath(app as CFURL, [], &code) == errSecSuccess, let code,
-              let notarized = requirement("notarized") else { throw Problem("The update couldn't be checked.") }
+              let notarized = requirement("notarized") else { throw Problem(String(localized: "The update couldn't be checked.")) }
         let flags = SecCSFlags(rawValue: kSecCSCheckAllArchitectures | kSecCSCheckNestedCode | kSecCSStrictValidate)
         guard SecStaticCodeCheckValidity(code, flags, mine) == errSecSuccess,
               SecStaticCodeCheckValidity(code, flags, notarized) == errSecSuccess else {
-            throw Problem("The update isn't signed by Porthole's developer, so it wasn't installed.")
+            throw Problem(String(localized: "The update isn't signed by Porthole's developer, so it wasn't installed."))
         }
         let info = Bundle(url: app)?.infoDictionary
         guard info?["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier,
               info?["CFBundleShortVersionString"] as? String == version,
               let new = AppVersion(version), let old = AppVersion(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""),
-              new > old else { throw Problem("The update isn't the expected version, so it wasn't installed.") }
+              new > old else { throw Problem(String(localized: "The update isn't the expected version, so it wasn't installed.")) }
     }
 
     private nonisolated static func requirement(_ text: String) -> SecRequirement? {

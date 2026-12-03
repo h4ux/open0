@@ -1,18 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import CoreSpotlight
 import PortholeCore
 import SwiftUI
+import TipKit
 import VisionKit
 
 @main
 struct PortholeApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var hosts = HostsModel()
+    @StateObject private var clipboard = ClipboardHistory()
     @State private var incomingLink: PairingInvite?
     @StateObject private var lock = AppLock.shared
     @State private var promptDue = true
     @State private var lockWindow = LockWindow()
     @Environment(\.scenePhase) private var phase
+
+    init() {
+        // Copies left by an earlier session.
+        SessionExtras.emptyInbox()
+        Incoming.emptyOutbox()
+        SessionActivity.endLeftovers()
+        AppTips.start()
+        #if DEBUG
+        // For screenshots and tests: open the demo at once.
+        if let k = UserDefaults.standard.string(forKey: "demo") { HomeView.startDemo = SessionKind(rawValue: k) }
+        #endif
+    }
 
     private func cover(_ phase: ScenePhase) {
         // Hidden as soon as the app isn't in front, so the app switcher shows nothing.
@@ -25,6 +40,7 @@ struct PortholeApp: App {
             HomeView(incomingLink: $incomingLink)
                 .themed()
                 .environmentObject(hosts)
+                .environmentObject(clipboard)
                 .onAppear { cover(phase) }
                 .onChange(of: lock.locked) { cover(phase) }
                 .onChange(of: phase) { _, now in
@@ -37,7 +53,11 @@ struct PortholeApp: App {
                     }
                 }
                 .onOpenURL { url in
-                    if let invite = PairingInvite(url: url) { incomingLink = invite }
+                    if let link = OpenLink(url: url) { OpenRouter.shared.wanted = link }
+                    else if let invite = PairingInvite(url: url) { incomingLink = invite }
+                }
+                .onContinueUserActivity(CSSearchableItemActionType) { a in
+                    if let id = a.userInfo?[CSSearchableItemActivityIdentifier] as? String { OpenRouter.shared.wanted = OpenLink(mac: id, terminal: false) }
                 }
         }
     }
@@ -77,6 +97,9 @@ struct Chip: View {
 
 struct HomeView: View {
     @EnvironmentObject var hosts: HostsModel
+    @EnvironmentObject var clipboard: ClipboardHistory
+    @ObservedObject private var router = OpenRouter.shared
+    @ObservedObject private var lock = AppLock.shared
     @Binding var incomingLink: PairingInvite?
     @State private var showAdd = false
     @State private var showPrivacy = false
@@ -84,37 +107,37 @@ struct HomeView: View {
     @State private var pendingLink: PairingInvite?      // opened before Premium: added after it
     @State private var checkedLink: PairingInvite?
     @State private var showTutorial = false
+    @State private var askDemo = false
     @State private var active: OpenRequest?
     @State private var renaming: PairedHost?
     @State private var newName = ""
     @State private var savingPassword: PairedHost?
     static let listKey = "macs.list"
+    #if DEBUG
+    static var startDemo: SessionKind?
+    #endif
     @AppStorage(HomeView.listKey) private var asList = false
     @State private var onTailnet = TailscaleInterface.tailnetIPv4() != nil
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var hSize
     @Environment(\.verticalSizeClass) private var vSize
 
-    private var columns: [GridItem] { [GridItem(.adaptive(minimum: vSize == .regular && hSize == .regular ? 220 : 160, maximum: 320), spacing: 14)] }
+    private var columns: [GridItem] { [GridItem(.adaptive(minimum: vSize == .regular && hSize == .regular ? 220 : 160, maximum: 320), spacing: 14, alignment: .top)] }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     tailnetBanner
+                    if !hosts.hosts.isEmpty { TipView(FasterTip()) }
                     if hosts.hosts.isEmpty {
                         emptyState
                     } else {
-                        LazyVGrid(columns: asList ? [GridItem(.flexible())] : columns, spacing: 14) {
+                        LazyVGrid(columns: asList ? [GridItem(.flexible(), alignment: .top)] : columns, spacing: 14) {
                             ForEach(hosts.hosts) { host in
                                 MacCard(host: host, asList: asList) { kind in
                                     if host.needsPairing { add(); return }
-                                    Task {
-                                        guard await Premium.shared.check() else { showPaywall = true; return }
-                                        if await AppLock.shared.allowConnection(to: host.name) {
-                                            active = OpenRequest(host: host, kind: kind)
-                                        }
-                                    }
+                                    open(host, kind)
                                 }
                                     .contextMenu { macMenu(host) }
                                     .overlay(alignment: .topTrailing) {
@@ -128,10 +151,12 @@ struct HomeView: View {
                         }
                     }
                     if #available(iOS 27, *) { HelpCard() }
+                    if !hosts.hosts.isEmpty { demoButton.frame(maxWidth: .infinity) }
                 }
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
+            .background { macKeys }
             .safeAreaInset(edge: .bottom) { if #available(iOS 27, *) { HelpBar() } }
             .navigationTitle("Your Macs")
             .toolbar {
@@ -142,17 +167,21 @@ struct HomeView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showPrivacy = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
+                        .keyboardShortcut(",")
+                        .disabled(busy)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { add() } label: { Image(systemName: "plus.circle.fill").font(.title3) }
                         .accessibilityLabel("Add a Mac")
+                        .keyboardShortcut("n")
+                        .disabled(busy)
                 }
             }
             .fullScreenCover(isPresented: $showTutorial) {
                 TutorialView(mode: hSize == .regular && vSize == .regular ? .direct : .trackpad) { showTutorial = false }
                     .preferredColorScheme(.dark)
             }
-            .sheet(isPresented: $showPrivacy) { SettingsView().themed().environmentObject(hosts) }
+            .sheet(isPresented: $showPrivacy) { SettingsView().themed().environmentObject(hosts).environmentObject(clipboard) }
             .alert("Rename this Mac", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { host in
                 TextField(host.macName ?? host.name, text: $newName)
                 Button("Rename") { hosts.rename(host, to: newName) }
@@ -167,22 +196,71 @@ struct HomeView: View {
             }) { PaywallView() }
             .onChange(of: incomingLink?.id, initial: true) { openLink() }
             .fullScreenCover(item: $active) { open in
-                let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host) },
+                let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host, device: $0, hostKey: $1) },
                                              onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) }) }
                 switch open.kind {
-                case .screen: SessionView(model: model())
+                case .screen: SessionView(model: model()).environmentObject(clipboard)
                 case .terminal: TerminalSessionView(model: model())
                 }
             }
             .task {
+                #if DEBUG
+                if let k = Self.startDemo { Self.startDemo = nil; active = OpenRequest(host: DemoMac.host, kind: k) }
+                #endif
                 await FeatureFlags.refresh(platform: "ios")
                 await Usage.countToday(platform: "ios", device: UIDevice.current.userInterfaceIdiom == .pad ? "tablet" : "phone")
                 await PushModel.shared.start()
             }
+            .onChange(of: active?.id) { _, now in if now == nil { Incoming.emptyOutbox() } }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { onTailnet = TailscaleInterface.tailnetIPv4() != nil; hosts.sync() }
+                openWanted()
             }
+            .onChange(of: router.wanted, initial: true) { openWanted() }
+            .onChange(of: lock.locked) { openWanted() }
         }
+    }
+
+    private func open(_ host: PairedHost, _ kind: SessionKind) {
+        Task {
+            guard await Premium.shared.check() else { showPaywall = true; return }
+            if await AppLock.shared.allowConnection(to: host.name) { active = OpenRequest(host: host, kind: kind) }
+            else if lock.locked { router.wanted = OpenLink(mac: host.id, terminal: kind == .terminal) }      // after unlocking
+        }
+    }
+
+    /// From Siri, Spotlight, a widget or Control Center. Waits until the app is unlocked and in front.
+    private func openWanted() {
+        guard let w = router.wanted, scenePhase == .active, !lock.locked else { return }
+        if #available(iOS 27, *), HelpModel.shared.phase != .idle { router.wanted = nil; return }       // never over a help session
+        router.wanted = nil
+        guard let host = hosts.hosts.first(where: { $0.id == w.mac }) else { return }
+        if active?.host.id == host.id, active?.kind == (w.terminal ? .terminal : .screen) { return }     // already there
+        if host.needsPairing { return add() }
+        renaming = nil
+        askDemo = false
+        (showAdd, showPrivacy, showPaywall, showTutorial, checkedLink, savingPassword) = (false, false, false, false, nil, nil)
+        let kind: SessionKind = w.terminal && host.noTerminal != true ? .terminal : .screen
+        if active != nil {
+            active = nil                    // one session at a time, as on the Mac
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { open(host, kind) }
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { open(host, kind) }      // after any sheet has closed
+        }
+    }
+
+    /// In a session every key belongs to the Mac.
+    private var busy: Bool { active != nil || showAdd || showPrivacy || showPaywall || showTutorial || checkedLink != nil || savingPassword != nil || renaming != nil }
+
+    /// ⌘1 to ⌘9 open the first Macs, on iPads with a keyboard.
+    private var macKeys: some View {
+        ForEach(Array(hosts.hosts.prefix(9).enumerated()), id: \.element.id) { i, host in
+            Button("Open \(host.name)") { if host.needsPairing { add() } else { open(host, .screen) } }
+                .keyboardShortcut(KeyEquivalent(Character(String(i + 1))))
+                .disabled(busy)
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
     }
 
     private func add() {
@@ -210,16 +288,16 @@ struct HomeView: View {
         UnlockMenuItems(host: host) { savingPassword = host }
         Button { newName = host.name; renaming = host } label: { Label("Rename", systemImage: "pencil") }
         Button(role: .destructive) { hosts.remove(host) } label: {
-            Label(hosts.syncOn ? "Forget on All Devices" : "Forget This Mac", systemImage: "trash")
+            Label(hosts.syncOn ? String(localized: "Forget on All Devices") : String(localized: "Forget This Mac"), systemImage: "trash")
         }
     }
 
     private var tailnetBanner: some View {
         HStack(spacing: 10) {
-            Image(systemName: "point.3.connected.trianglepath.dotted")
+            Image(systemName: "point.3.connected.trianglepath.dotted").accessibilityHidden(true)
                 .foregroundStyle(onTailnet ? .green : .secondary)
-            Text(onTailnet ? "Tailscale is on. Macs on your tailnet connect with no pairing."
-                           : "Tailscale is off on this device. Paired (Tailcat) Macs still work.")
+            Text(onTailnet ? String(localized: "Tailscale is on. Macs on your tailnet connect with no pairing.")
+                           : String(localized: "Tailscale is off on this device. Paired (Tailcat) Macs still work."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
@@ -240,9 +318,20 @@ struct HomeView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            demoButton
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal)
+    }
+
+    /// Free, and needs no Mac, network or Premium.
+    private var demoButton: some View {
+        Button { askDemo = true } label: { Label("Try a demo Mac", systemImage: "play.rectangle") }
+            .buttonStyle(.bordered)
+            .confirmationDialog("Try a demo Mac", isPresented: $askDemo, titleVisibility: .visible) {
+                Button("Screen") { active = OpenRequest(host: DemoMac.host, kind: .screen) }
+                Button("Terminal") { active = OpenRequest(host: DemoMac.host, kind: .terminal) }
+            } message: { Text("It runs on this device and needs no connection.") }
     }
 }
 
@@ -257,7 +346,7 @@ struct MacCard: View {
     var asList = false
     let action: (SessionKind) -> Void
 
-    private func openButton(_ title: String, _ symbol: String, _ kind: SessionKind) -> some View {
+    private func openButton(_ title: LocalizedStringKey, _ name: LocalizedStringKey, _ symbol: String, _ kind: SessionKind) -> some View {
         Button { action(kind) } label: {
             VStack(spacing: 3) {
                 Image(systemName: symbol).font(.callout.weight(.semibold))
@@ -268,7 +357,8 @@ struct MacCard: View {
             .foregroundStyle(kind == .screen ? AnyShapeStyle(.white) : AnyShapeStyle(.tint))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Open \(title.lowercased()) on \(host.name)")
+        .hoverEffect()
+        .accessibilityLabel(name)
     }
 
     private var chips: some View {
@@ -279,11 +369,12 @@ struct MacCard: View {
     }
 
     private var icon: some View {
-        Image(systemName: "desktopcomputer")
+        Image(systemName: host.symbol)
             .font(.system(size: 26, weight: .regular))
             .foregroundStyle(.tint)
             .frame(width: 46, height: 46)
             .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityHidden(true)
     }
 
     private var details: some View {
@@ -293,15 +384,16 @@ struct MacCard: View {
                 chips
                 chips.labelStyle(.iconOnly)         // narrow cards and large text
             }
-            Text(host.lastConnected.map { "Used \($0.formatted(.relative(presentation: .named)))" } ?? (host.needsPairing ? "From iCloud. Pair to connect" : "Not used yet"))
+            if let what = host.device?.summary { Text(verbatim: what).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8) }
+            Text(host.lastConnected.map { String(localized: "Used \($0.formatted(.relative(presentation: .named)))") } ?? (host.needsPairing ? String(localized: "From iCloud. Pair to connect") : String(localized: "Not used yet")))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     private var buttons: some View {
         HStack(spacing: 8) {
-            if host.needsPairing { openButton("Pair", "qrcode", .screen) } else { openButton("Screen", "display", .screen) }
-            if !host.needsPairing, host.noTerminal != true { openButton("Terminal", "terminal", .terminal) }
+            if host.needsPairing { openButton("Pair", "Pair with \(host.name)", "qrcode", .screen) } else { openButton("Screen", "Open screen on \(host.name)", "display", .screen) }
+            if !host.needsPairing, host.noTerminal != true { openButton("Terminal", "Open terminal on \(host.name)", "terminal", .terminal) }
         }
     }
 
@@ -347,9 +439,9 @@ struct MacCard: View {
 
 struct AddMacView: View {
     enum Method: String, CaseIterable, Identifiable {
-        case tailscale = "On my tailnet"
-        case scan = "Scan code"
+        case tailscale, scan
         var id: String { rawValue }
+        var name: LocalizedStringKey { self == .tailscale ? "On my tailnet" : "Scan code" }
     }
 
     @EnvironmentObject var hosts: HostsModel
@@ -371,7 +463,7 @@ struct AddMacView: View {
             VStack(spacing: 18) {
                 if initial == nil {
                     Picker("Method", selection: $method) {
-                        ForEach(Method.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(Method.allCases) { Text($0.name).tag($0) }
                     }
                     .pickerStyle(.segmented)
                 }
@@ -423,10 +515,10 @@ struct AddMacView: View {
                 VStack(spacing: 8) {
                     ForEach(finder.found) { mac in
                         Button {
-                            run("Connecting to \(mac.name)…") { try await hosts.addTailnetMac(name: mac.endpoint) }
+                            run(String(localized: "Connecting to \(mac.name)…")) { try await hosts.addTailnetMac(name: mac.endpoint) }
                         } label: {
                             HStack {
-                                Label(mac.name, systemImage: "desktopcomputer").lineLimit(1)
+                                Label(mac.name, systemImage: mac.symbol).lineLimit(1)
                                 Spacer()
                                 Image(systemName: "plus.circle.fill").foregroundStyle(.tint)
                             }
@@ -461,7 +553,7 @@ struct AddMacView: View {
             Text("No pairing. Your tailnet's access rules decide who can connect.")
                 .font(.footnote).foregroundStyle(.secondary)
             Button(action: addByName) {
-                Text(busy ? "Connecting…" : "Add Mac").frame(maxWidth: .infinity)
+                Text(busy ? String(localized: "Connecting…") : String(localized: "Add Mac")).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
@@ -489,7 +581,7 @@ struct AddMacView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Button("Add") {
-                        if let invite = PairingInvite(string: pasted) { add(invite) } else { fail("That isn't a Porthole link.") }
+                        if let invite = PairingInvite(string: pasted) { add(invite) } else { fail(String(localized: "That isn't a Porthole link.")) }
                     }
                     .disabled(busy || pasted.isEmpty)
                 }
@@ -503,24 +595,24 @@ struct AddMacView: View {
         VStack(spacing: 14) {
             AppGlyph(size: 64)
             Text("Add \(invite.hostName)?").font(.title3.weight(.semibold))
-            Text(invite.isTailcatPairing ? "This pairs over Tailcat. The link works once and expires in a few minutes."
-                                         : "Porthole checks that it is on your tailnet. Add it only if you trust where this link came from.")
+            Text(invite.isTailcatPairing ? String(localized: "This pairs over Tailcat. The link works once and expires in a few minutes.")
+                                         : String(localized: "Porthole checks that it is on your tailnet. Add it only if you trust where this link came from."))
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button { add(invite) } label: { Text(busy ? "Connecting…" : "Add Mac").frame(maxWidth: .infinity) }
+            Button { add(invite) } label: { Text(busy ? String(localized: "Connecting…") : String(localized: "Add Mac")).frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent).controlSize(.large).disabled(busy)
         }
     }
 
     private func addByName() {
         let name = macName
-        run("Connecting to \(name)…") { try await hosts.addTailnetMac(name: name) }
+        run(String(localized: "Connecting to \(name)…")) { try await hosts.addTailnetMac(name: name) }
     }
 
     private func add(_ invite: PairingInvite) {
-        run(invite.isTailcatPairing ? "Pairing with \(invite.hostName)…" : "Connecting to \(invite.hostName)…") {
+        run(invite.isTailcatPairing ? String(localized: "Pairing with \(invite.hostName)…") : String(localized: "Connecting to \(invite.hostName)…")) {
             try await hosts.add(invite) { code in
                 pairingCode = code
-                status = "Allow it on the Mac if it shows the same code."
+                status = String(localized: "Allow it on the Mac if it shows the same code.")
             }
         }
     }
@@ -534,7 +626,7 @@ struct AddMacView: View {
             do {
                 let host = try await work()
                 busy = false
-                status = "Added \(host.name)."
+                status = String(localized: "Added \(host.name).")
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 try? await Task.sleep(for: .milliseconds(800))
                 dismiss()

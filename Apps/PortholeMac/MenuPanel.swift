@@ -7,8 +7,10 @@ import SwiftUI
 
 struct MenuPanel: View {
     @EnvironmentObject var model: HostModel
+    @EnvironmentObject var clipboard: ClipboardHistory
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
+    @State private var showHistory = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -18,6 +20,7 @@ struct MenuPanel: View {
             if let error = model.startError { errorCard(error) }
 
             sessionCard
+            if clipboard.enabled { clipboardCard }
             connectionCard
             if model.snapshot?.tailcatActive == true { devicesCard }
 
@@ -25,6 +28,29 @@ struct MenuPanel: View {
         }
         .padding(14)
         .frame(width: 340)
+    }
+
+    // MARK: Clipboard history
+
+    private var clipboardCard: some View {
+        Button { showHistory = true } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "list.clipboard").frame(width: 20).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Clipboard History").font(.callout)
+                    Text(clipboard.items.isEmpty ? String(localized: "Nothing copied yet")
+                                                  : String(localized: "\(clipboard.items.count) recent items"))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: $showHistory, arrowEdge: .leading) {
+            ClipboardHistoryList(history: clipboard) { clipboard.copyLocal($0) }
+        }
     }
 
     // MARK: Header
@@ -51,11 +77,11 @@ struct MenuPanel: View {
     }
 
     private var statusText: String {
-        if !model.permissionsOK { return "Needs permission" }
-        if model.startError != nil { return "Needs attention" }
-        if model.snapshot?.session != nil { return "In use" }
-        if model.busy { return "Starting…" }
-        return model.isRunning ? "Ready" : "Stopped"
+        if !model.permissionsOK { return String(localized: "Needs permission") }
+        if model.startError != nil { return String(localized: "Needs attention") }
+        if model.snapshot?.session != nil { return String(localized: "In use") }
+        if model.busy { return String(localized: "Starting…") }
+        return model.isRunning ? String(localized: "Ready") : String(localized: "Stopped")
     }
 
     // MARK: Permissions / errors
@@ -63,21 +89,22 @@ struct MenuPanel: View {
     private var permissionsCard: some View {
         Card {
             Label("Porthole needs two permissions", systemImage: "lock.shield").font(.subheadline.weight(.semibold))
-            permissionRow("Screen Recording", "to show your screen", ok: model.screenRecordingOK) { model.requestScreenRecording() }
-            permissionRow(controlPermissionName, "to control mouse and keyboard", ok: model.accessibilityOK) { model.requestAccessibility() }
+            permissionRow(String(localized: "Screen Recording"), String(localized: "to show your screen"), ok: model.screenRecordingOK) { model.requestScreenRecording() }
+            permissionRow(controlPermissionName, String(localized: "to control mouse and keyboard"), ok: model.accessibilityOK) { model.requestAccessibility() }
         }
     }
 
     /// Recent macOS versions show the Accessibility permission as "Device Control and Data Access".
     private var controlPermissionName: String {
-        if #available(macOS 27, *) { return "Device Control and Data Access" }
-        return "Accessibility"
+        if #available(macOS 27, *) { return String(localized: "Device Control and Data Access") }
+        return String(localized: "Accessibility")
     }
 
     private func permissionRow(_ title: String, _ why: String, ok: Bool, action: @escaping () -> Void) -> some View {
         HStack {
             Image(systemName: ok ? "checkmark.circle.fill" : "circle.dashed")
                 .foregroundStyle(ok ? .green : .secondary)
+                .accessibilityLabel(ok ? "Allowed" : "Not allowed yet")
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).font(.callout)
                 Text(why).font(.caption).foregroundStyle(.secondary)
@@ -104,10 +131,11 @@ struct MenuPanel: View {
         if let s = model.snapshot?.session {
             Card {
                 HStack(spacing: 10) {
-                    Image(systemName: s.symbol)
+                    Image(systemName: s.device?.symbol ?? s.symbol)
                         .font(.title2).foregroundStyle(.green)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.peerName).font(.callout.weight(.semibold)).lineLimit(1)
+                        if let what = s.device?.summary { Text(verbatim: what).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                         TimelineView(.periodic(from: .now, by: 1)) { _ in
                             Text("\(s.activity) · \(s.viaName) · \(s.elapsed)")
                                 .font(.caption).foregroundStyle(.secondary).monospacedDigit()
@@ -129,11 +157,11 @@ struct MenuPanel: View {
             if let snap = model.snapshot {
                 transportRow(icon: "point.3.connected.trianglepath.dotted", title: "Tailscale",
                              detail: snap.tailscaleActive
-                                ? "\(snap.tailscale.shortName ?? snap.tailscale.ipv4 ?? "") · access set by your tailnet ACL"
+                                ? String(localized: "\(snap.tailscale.shortName ?? snap.tailscale.ipv4 ?? "") · access set by your tailnet ACL")
                                 : snap.tailscale.summary,
                              active: snap.tailscaleActive)
                 transportRow(icon: "bolt.horizontal.circle", title: "Tailcat",
-                             detail: snap.tailcatActive ? "Built in · pair once with a QR code" : "Off",
+                             detail: snap.tailcatActive ? String(localized: "Built in · pair once with a QR code") : String(localized: "Off"),
                              active: snap.tailcatActive,
                              toggle: Binding(get: { snap.tailcatActive }, set: { model.setTailcat($0) }),
                              // Tailcat can't be switched off when it is the only way in.
@@ -198,21 +226,22 @@ struct MenuPanel: View {
                 openWindow(id: "pairing")
                 NSApp.activate(ignoringOtherApps: true)
             } label: {
-                Label("Add a Device…", systemImage: "qrcode")
+                Label("Add a Device…", systemImage: "qrcode").lineLimit(1)
             }
             .buttonStyle(.borderedProminent)
+            .fixedSize(horizontal: true, vertical: false)
             .disabled(!model.isRunning)
 
             Spacer()
             Button { openWindow(id: "macs"); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "desktopcomputer") }
-                .help("Control another Mac")
+                .help("Control another Mac").accessibilityLabel("Control another Mac")
             Button { openWindow(id: "help"); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "person.2.wave.2") }
                 .help("Help someone with their iPhone or iPad")
                 .accessibilityLabel("Help someone")
             Button { openSettings(); NSApp.activate(ignoringOtherApps: true) } label: { Image(systemName: "gearshape") }
-                .help("Settings")
+                .help("Settings").accessibilityLabel("Settings")
             Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
-                .help("Quit Porthole")
+                .help("Quit Porthole").accessibilityLabel("Quit Porthole")
         }
         .buttonStyle(.borderless)
         .controlSize(.regular)
@@ -234,13 +263,14 @@ struct DeviceRow: View {
             Image(systemName: device.symbol).frame(width: 20).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 0) {
                 Text(device.name).font(.callout).lineLimit(1)
+                if let what = device.info?.summary { Text(verbatim: what).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                 Text(detail).font(.caption).foregroundStyle(expiringSoon ? .orange : .secondary)
             }
             Spacer()
             if TerminalShell.available {
                 Toggle(isOn: Binding(get: { device.terminalAllowed == true }, set: setTerminal)) { Image(systemName: "terminal") }
                     .toggleStyle(.button).controlSize(.small)
-                    .help(device.terminalAllowed == true ? "\(device.name) may open a terminal" : "Let \(device.name) open a terminal")
+                    .help(device.terminalAllowed == true ? String(localized: "\(device.name) may open a terminal") : String(localized: "Let \(device.name) open a terminal"))
                     .accessibilityLabel("Terminal for \(device.name)")
             }
             if inUse {
@@ -248,7 +278,7 @@ struct DeviceRow: View {
             } else if hovering {
                 Button(role: .destructive) { confirming = true } label: { Image(systemName: "trash") }
                     .buttonStyle(.borderless)
-                    .help("Remove \(device.name)")
+                    .help("Remove \(device.name)").accessibilityLabel("Remove \(device.name)")
             }
         }
         .contentShape(Rectangle())
@@ -268,7 +298,7 @@ struct DeviceRow: View {
     }
 
     private var detail: String {
-        var parts = ["Used \(relative(device.lastActivity))"]
+        var parts = [String(localized: "Used \(relative(device.lastActivity))")]
         if let expiry { parts.append("expires \(relative(expiry))") }
         return parts.joined(separator: " · ")
     }

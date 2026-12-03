@@ -9,11 +9,13 @@ import SwiftUI
 struct PortholeMacApp: App {
     @StateObject private var model = HostModel()
     @StateObject private var hosts = HostsModel()
+    @StateObject private var clipboard = ClipboardHistory()
 
     var body: some Scene {
         MenuBarExtra {
             MenuPanel()
                 .environmentObject(model)
+                .environmentObject(clipboard)
                 .themed()
         } label: {
             menuIcon
@@ -21,14 +23,20 @@ struct PortholeMacApp: App {
         .menuBarExtraStyle(.window)
 
         Window("Add a Device", id: "pairing") {
-            LockGate(reason: "add a device") { PairingView().environmentObject(model) }.themed()
+            LockGate(reason: String(localized: "add a device")) { PairingView().environmentObject(model) }.themed()
+                .onAppear { ClientWindows.appeared() }.onDisappear { ClientWindows.disappeared() }
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
 
         Window("Macs", id: "macs") {
-            LockGate(reason: "show your Macs") { MacsView().environmentObject(hosts) }.themed()
+            LockGate(reason: String(localized: "show your Macs")) { MacsView().environmentObject(hosts) }.themed()
                 .onAppear { hosts.ownHostID = model.server?.hostID; hosts.sync() }
+                .onReceive(model.$snapshot) { s in
+                    let ts = s?.tailscale
+                    let own = [s?.tailscaleEndpoint, ts?.dnsName, ts?.ipv4].compactMap { $0 }
+                    if own != hosts.ownEndpoints { hosts.ownEndpoints = own }
+                }
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in hosts.sync() }
         }
         .defaultSize(width: 560, height: 380)
@@ -37,10 +45,11 @@ struct PortholeMacApp: App {
             .defaultSize(width: 440, height: 420)
 
         WindowGroup(id: "session", for: OpenRequest.self) { $open in
-            if let open, let host = hosts.hosts.first(where: { $0.id == open.hostID }) {
+            if let open, let host = hosts.hosts.first(where: { $0.id == open.hostID }), !hosts.isThisMac(host) {
                 LockGate(reason: "connect", connectingTo: host.name) {
-                    ClientSessionView(model: SessionModel(host: host, kind: open.kind, onConnected: { hosts.markConnected(host) },
+                    ClientSessionView(model: SessionModel(host: host, kind: open.kind, onConnected: { hosts.markConnected(host, device: $0, hostKey: $1) },
                                                           onHostsTerminal: { hosts.setHostsTerminal($0, for: host) }))
+                        .environmentObject(clipboard)
                 }
                 .id(open)
                 .themed()
@@ -50,7 +59,8 @@ struct PortholeMacApp: App {
         .commandsRemoved()
 
         Settings {
-            LockGate(reason: "change Porthole's settings") { SettingsView().environmentObject(model).environmentObject(hosts) }.themed()
+            LockGate(reason: String(localized: "change Porthole's settings")) { SettingsView().environmentObject(model).environmentObject(hosts).environmentObject(clipboard) }.themed()
+                .onAppear { ClientWindows.appeared() }.onDisappear { ClientWindows.disappeared() }
         }
     }
 
@@ -102,6 +112,7 @@ struct AppGlyph: View {
 
 extension PairedDevice {
     var symbol: String {
+        if let info { return info.symbol }
         let n = name.lowercased()
         if n.contains("ipad") { return "ipad" }
         if n.contains("mac") { return "laptopcomputer" }

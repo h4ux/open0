@@ -29,7 +29,9 @@ user check on top of the ACL for shared tailnets. Settings › Access › Tailsc
 can add a rule to the policy with a key you paste. It goes only to api.tailscale.com, redirects are refused, and
 it is never stored. Porthole only adds entries, shows them first, and saves only if the policy is still the one it
 read. It won't change a policy that has no rules, is managed elsewhere, or belongs to another tailnet. Tailscale devices need no
-secret, so there is nothing to steal from the phone.
+secret, so there is nothing to steal from the phone. Each Mac has a signing key in its Keychain; a device pins it when it
+adds the Mac and then refuses to go on, before sending any input or password, when whatever answers at that address can't
+sign a fresh challenge with it.
 
 **Tailcat.**
 
@@ -57,6 +59,17 @@ Remove All in the Mac's Settings › Access, makes saved passwords useless. It c
 A person who controls the Mac's own account, or passes biometrics on the device, can of course get in. macOS could in theory end its
 lock screen between the check and one key.
 
+**Clipboard, files, sound and displays.** Screen sessions only, nothing while the Mac is locked, and each has a switch in the
+Mac's Settings › Access. The Mac's clipboard is read only when the person asks, never in the background, and
+not if it is marked concealed or transient, as password managers do. The client refuses clipboard contents and files it didn't ask for.
+File names are reduced to a visible name inside Downloads, existing files are never replaced, received files are quarantined on the Mac, and sizes and unacknowledged data are
+limited. A display resized for a session gets its size back when the session ends or Porthole quits. A person who controls the screen could already
+do all this by hand; the switches limit the shortcuts, not that person.
+
+**Siri, Spotlight, widgets and links.** They know only an ID, a name, whether there is a terminal, and the time of last use. They only ask the app to open a Mac:
+the app lock and Premium are checked as when tapping the Mac. `porthole://open` links need a random key known only to this installation.
+The Lock Screen shows no Mac name while the app lock is on. Settings turns these off.
+
 **Get Help (iPhone and iPad, iOS 27).** Someone with the link can ask once, within 10 minutes, and sees nothing
 until the codes match, Allow is tapped and the screen is chosen in Apple's picker. View-only, up to 60 minutes, and
 nothing is paired. The helper sees everything on the screen, so it relies on sharing only with someone you trust.
@@ -76,11 +89,13 @@ APNs and database keys exist only as environment variables on the server.
 
 ## Known gaps
 
-- Mac secrets (Tailcat private key, device secrets, push send tokens) are in a 0600 file, not the Keychain.
-- No pinned mutual TLS inside the stream yet. Traffic is already WireGuard-encrypted end to end.
+- The Mac keeps its secrets (Tailcat private key, device secrets, push send tokens, unlock keys) in the login
+  keychain. Where that can't be used, such as a locked keychain over SSH, they stay in its 0600 state file.
+- There is no encryption inside the stream beyond WireGuard's. The Mac's pinned key proves who answered, but over
+  Tailscale a peer that is itself allowed to reach the Mac could relay the connection and read it. Over Tailcat both ends
+  are pinned by WireGuard keys, so that doesn't apply.
 - The pairing code is 4 digits and derived from the link's token and the device's key. It stops a photographed
   code from being used unnoticed, not someone who also chooses what your device shows.
-- No persistent audit log.
 - Tailcat's API can add allowlist keys but not remove them, so revocation restarts
   the listener and briefly drops other Tailcat sessions. An upstream `disallow`
   call would remove that step.

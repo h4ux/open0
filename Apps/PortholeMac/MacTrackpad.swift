@@ -47,7 +47,7 @@ struct MacTrackpad: View {
         send(.button(b, down: false, clickCount: 1))
     }
 
-    private func button(_ title: String, on: Bool = false, action: @escaping () -> Void) -> some View {
+    private func button(_ title: LocalizedStringKey, on: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.callout.weight(.semibold))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -11,6 +11,7 @@ final class MacFinder: ObservableObject {
         var name: String
         var endpoint: String
         var id: String
+        var symbol: String
     }
 
     @Published private(set) var found: [Found] = []
@@ -38,7 +39,7 @@ final class MacFinder: ObservableObject {
             for name in targets {
                 group.addTask {
                     guard let mac = try? await Connector.addTailnetMac(endpoint: "\(name):7300", port: 7300) else { return nil }
-                    return Found(name: mac.name, endpoint: "\(name):7300", id: mac.id)
+                    return Found(name: mac.name, endpoint: "\(name):7300", id: mac.id, symbol: mac.symbol)
                 }
             }
             for await mac in group {

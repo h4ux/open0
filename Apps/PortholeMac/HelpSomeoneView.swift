@@ -21,7 +21,7 @@ final class HelpViewerModel: ObservableObject {
     private var ticker: Timer?
 
     func connect(_ text: String, name: String) {
-        guard let invite = HelpInvite(text: text) else { message = "That isn't a help link."; return }
+        guard let invite = HelpInvite(text: text) else { message = String(localized: "That isn't a help link."); return }
         message = ""
         phase = .connecting
         layout = .full
@@ -58,7 +58,7 @@ final class HelpViewerModel: ObservableObject {
                     default: break
                     }
                 }
-            } catch WireError.unexpected(let why) { stop(why) } catch { stop("The connection ended.") }
+            } catch WireError.unexpected(let why) { stop(why) } catch { stop(String(localized: "The connection ended.")) }
         }
     }
 
@@ -196,7 +196,7 @@ struct HelpSomeoneView: View {
                 if !model.message.isEmpty { Text(model.message).foregroundStyle(.secondary) }
                 TextField("Your name, shown on their iPhone", text: $name)
                 TextField("Paste their link", text: $link)
-                Button(model.phase == .connecting ? "Connecting…" : "Connect") { model.connect(link, name: name); link = "" }
+                Button(model.phase == .connecting ? String(localized: "Connecting…") : String(localized: "Connect")) { model.connect(link, name: name); link = "" }
                     .keyboardShortcut(.defaultAction)
                     .disabled(link.isEmpty || name.isEmpty || model.phase == .connecting)
             }
@@ -213,7 +213,7 @@ struct HelpSomeoneView: View {
                 .frame(minWidth: 300, minHeight: 300)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     HStack(spacing: 12) {
-                        Text("\(phone) · \(model.fps > 0 ? "\(model.fps) fps" : "screen is still") · view only").monospacedDigit().lineLimit(1)
+                        Text(String(localized: "\(phone) · \(model.fps > 0 ? "\(model.fps) fps" : "screen is still") · view only")).monospacedDigit().lineLimit(1)
                         Spacer()
                         Group {
                             Button { model.setZoom(model.zoom / 1.25) } label: { Image(systemName: "minus.magnifyingglass") }
@@ -228,7 +228,7 @@ struct HelpSomeoneView: View {
                                 .help("Full screen").accessibilityLabel("Full screen")
                         }
                         .buttonStyle(.borderless)
-                        Button("End") { model.stop("You ended it.") }
+                        Button(String(localized: "End")) { model.stop(String(localized: "You ended it.")) }
                     }
                     .padding(8)
                     .background(.bar)

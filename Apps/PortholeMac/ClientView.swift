@@ -60,7 +60,7 @@ struct MacsView: View {
         .sheet(isPresented: $adding) { AddMacSheet() }
         .sheet(item: $savingPassword) { SavePasswordSheet(host: $0) }
         .confirmationDialog("Forget \(removing?.name ?? "this Mac")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
-            Button(hosts.syncOn ? "Forget on All Devices" : "Forget", role: .destructive) { if let r = removing { hosts.remove(r) }; removing = nil }
+            Button(hosts.syncOn ? String(localized: "Forget on All Devices") : String(localized: "Forget"), role: .destructive) { if let r = removing { hosts.remove(r) }; removing = nil }
         }
         .alert("Rename this Mac", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { host in
             TextField(host.macName ?? host.name, text: $newName)
@@ -72,36 +72,45 @@ struct MacsView: View {
     }
 
     private func row(_ host: PairedHost) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "desktopcomputer").font(.title2).foregroundStyle(.tint).frame(width: 34)
+        let own = hosts.isThisMac(host)
+        return HStack(spacing: 12) {
+            Image(systemName: own ? DeviceInfo.current.symbol : host.symbol).font(.title2).foregroundStyle(own ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)).frame(width: 34)
             VStack(alignment: .leading, spacing: 2) {
-                Text(host.name).font(.headline)
-                Text(host.needsPairing ? "Synced from iCloud. Pair this Mac with it to connect."
-                     : [host.usesTailscale ? "Tailscale" : nil, host.usesTailcat ? "Tailcat" : nil,
+                HStack(spacing: 6) {
+                    Text(host.name).font(.headline).lineLimit(1).foregroundStyle(own ? .secondary : .primary)
+                    if own {
+                        Text("This Mac").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                            .padding(.horizontal, 7).padding(.vertical, 2).background(.quaternary, in: Capsule())
+                    }
+                }
+                Text(own ? (host.device ?? .current).summary ?? "" : host.needsPairing ? String(localized: "Synced from iCloud. Pair this Mac with it to connect.")
+                     : [host.device?.summary, host.usesTailscale ? "Tailscale" : nil, host.usesTailcat ? "Tailcat" : nil,
                       host.lastConnected.map { "used \(relative($0))" }].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if host.needsPairing {
+            if own {
+                Button("Screen") {}.disabled(true).help("A Mac can't control itself.")
+            } else if host.needsPairing {
                 Button("Pair…") { adding = true }
             } else {
                 Button("Screen") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .screen)) }
                     .buttonStyle(.borderedProminent)
             }
-            if host.noTerminal != true, !host.needsPairing {
+            if host.noTerminal != true, !host.needsPairing, !own {
                 Button("Terminal") { openWindow(id: "session", value: OpenRequest(hostID: host.id, kind: .terminal)) }
             }
             Menu {
-                if host.usesTailscale && host.usesTailcat {
+                if !own, host.usesTailscale && host.usesTailcat {
                     Picker("Connect using", selection: Binding(get: { host.preferredRoute }, set: { hosts.setPreferredRoute($0, for: host) })) {
                         Text("Automatic").tag(ConnectionMode?.none)
                         Text("Tailscale").tag(ConnectionMode?.some(.tailscale))
                         Text("Tailcat").tag(ConnectionMode?.some(.tailcat))
                     }
                 }
-                UnlockMenuItems(host: host) { savingPassword = host }
+                if !own { UnlockMenuItems(host: host) { savingPassword = host } }
                 Button("Rename…") { newName = host.name; renaming = host }
-                Button("Forget This Mac…", role: .destructive) { removing = host }
+                if !own || !hosts.syncOn { Button("Forget This Mac…", role: .destructive) { removing = host } }
             } label: { Image(systemName: "ellipsis.circle") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .accessibilityLabel("Options for \(host.name)")
@@ -132,7 +141,7 @@ struct AddMacSheet: View {
                     }
                     ForEach(finder.found) { mac in
                         HStack {
-                            Label(mac.name, systemImage: "desktopcomputer").lineLimit(1)
+                            Label(mac.name, systemImage: mac.symbol).lineLimit(1)
                             Spacer()
                             Button("Add") { text = mac.endpoint; add() }.disabled(busy).accessibilityLabel("Add \(mac.name)")
                         }
@@ -167,12 +176,12 @@ struct AddMacSheet: View {
         let entry = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !busy, !entry.isEmpty else { return }
         let invite = PairingInvite(string: entry)
-        if invite == nil, entry.contains("://") { status = "That isn't a Porthole link."; return }
+        if invite == nil, entry.contains("://") { status = String(localized: "That isn't a Porthole link."); return }
         busy = true
-        status = "Connecting…"
+        status = String(localized: "Connecting…")
         Task {
             do {
-                if let invite { _ = try await hosts.add(invite) { status = "Allow it on the other Mac if it shows this code: \($0)" } } else { _ = try await hosts.addTailnetMac(name: entry) }
+                if let invite { _ = try await hosts.add(invite) { status = String(localized: "Allow it on the other Mac if it shows this code: \($0)") } } else { _ = try await hosts.addTailnetMac(name: entry) }
                 dismiss()
             } catch {
                 busy = false
@@ -186,6 +195,7 @@ struct AddMacSheet: View {
 
 struct ClientSessionView: View {
     @StateObject var model: SessionModel
+    @EnvironmentObject private var clipboard: ClipboardHistory
     @Environment(\.dismissWindow) private var dismissWindow
     @AppStorage(TrackpadLayout.key) private var showTrackpad = false
 
@@ -193,12 +203,20 @@ struct ClientSessionView: View {
         ZStack {
             Color.black
             switch model.kind {
-            case .screen: RemoteScreen(model: model)
+            case .screen:
+                RemoteScreen(model: model)
+                    .dropDestination(for: URL.self) { urls, _ in
+                        let files = urls.filter(\.isFileURL)
+                        guard model.state == .connected, model.extras.hasClipboard, !files.isEmpty else { return false }
+                        model.extras.send(files)
+                        return true
+                    }
+                    .onGeometryChange(for: CGSize.self) { $0.size } action: { model.extras.area = $0 }
             case .terminal: TerminalScreen(model: model).padding(6).opacity(model.state == .connected ? 1 : 0.35)
             }
             if model.kind == .screen, showTrackpad, model.state == .connected { trackpad }
             overlay
-            VStack { UnlockBanner(model: model); QualitySuggestion(model: model); Spacer() }.padding(.top, 10)
+            VStack { UnlockBanner(model: model); QualitySuggestion(model: model); ExtrasBanner(extras: model.extras); Spacer() }.padding(.top, 10)
         }
         .animation(.snappy, value: model.suggestion)
         .frame(minWidth: 480, minHeight: 300)
@@ -210,6 +228,10 @@ struct ClientSessionView: View {
                     .help("Picture quality")
             }
             if model.kind == .screen {
+                if clipboard.enabled, model.extras.hasClipboard {
+                    HistoryToolbarButton(history: clipboard, extras: model.extras)
+                }
+                MacExtras(extras: model.extras)
                 Toggle(isOn: $showTrackpad) { Label("Trackpad", systemImage: "computermouse") }
                     .help("Show an on-screen trackpad")
             }
@@ -217,7 +239,7 @@ struct ClientSessionView: View {
                 .help("Disconnect from \(model.host.name)")
         }
         .preferredColorScheme(.dark)
-        .onAppear { ClientWindows.appeared(); model.start() }
+        .onAppear { ClientWindows.appeared(); model.extras.history = clipboard; model.start() }
         .onDisappear { model.stop(); ClientWindows.disappeared() }
     }
 
@@ -245,6 +267,65 @@ struct ClientSessionView: View {
             }
             .padding(20)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+}
+
+/// The clipboard history dropdown, in the session's toolbar. Choosing an item copies it to both Macs.
+private struct HistoryToolbarButton: View {
+    @ObservedObject var history: ClipboardHistory
+    let extras: SessionExtras
+    @State private var open = false
+
+    var body: some View {
+        Button { open = true } label: { Label("Clipboard History", systemImage: "list.clipboard") }
+            .help("Recently copied items — choose one to copy here and on the Mac")
+            .popover(isPresented: $open, arrowEdge: .bottom) {
+                ClipboardHistoryList(history: history, toBoth: true) { content in
+                    history.copyLocal(content)
+                    extras.pushClipboard(content)
+                }
+            }
+    }
+}
+
+/// Clipboard, files, sound and displays, in the session's toolbar.
+private struct MacExtras: View {
+    @ObservedObject var extras: SessionExtras
+    @State private var choosing = false
+
+    var body: some View {
+        if extras.displays.count > 1 || extras.canFit {
+            Menu {
+                if extras.displays.count > 1 {
+                    Picker("Display", selection: Binding(get: { extras.display ?? 0 }, set: { extras.choose($0) })) {
+                        ForEach(extras.displays, id: \.id) { Text($0.name).tag($0.id) }
+                    }
+                    .pickerStyle(.inline)
+                }
+                if extras.canFit {
+                    Toggle("Fit to this window", isOn: Binding(get: { extras.fitted }, set: { extras.setFitted($0) }))
+                }
+            } label: { Label("Display", systemImage: "display.2") }
+                .help("Choose a display, or fit the Mac to this window")
+        }
+        if extras.hasAudio {
+            Toggle(isOn: Binding(get: { extras.soundOn }, set: { extras.setSound($0) })) {
+                Label("Sound", systemImage: extras.soundOn ? "speaker.wave.2.fill" : "speaker.slash")
+            }
+            .help("Play the other Mac's sound here")
+        }
+        if extras.hasClipboard {
+            Menu {
+                Button("Copy from the Other Mac") { extras.copyFromMac() }
+                Button("Paste to the Other Mac") { extras.pasteToMac() }
+                Divider()
+                Button("Send Files…") { choosing = true }
+            } label: { Label("Clipboard and Files", systemImage: "doc.on.clipboard") }
+                .help("Copy, paste and send files. You can also drop files on the picture.")
+                .fileImporter(isPresented: $choosing, allowedContentTypes: [.item], allowsMultipleSelection: true) {
+                    if case .success(let urls) = $0 { extras.send(urls) }
+                }
         }
     }
 }

@@ -46,7 +46,9 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         }
     }
     private var startedOnPad = false
-    private var activeMode: PointerMode { startedOnPad ? .trackpad : mode }
+    /// A Pencil, mouse or trackpad points at a place in either mode.
+    private var pointing = false
+    private var activeMode: PointerMode { startedOnPad ? .trackpad : pointing ? .direct : mode }
     private weak var pinchGesture: UIPinchGestureRecognizer?
     private weak var scrollGesture: UIPanGestureRecognizer?
     let renderer: VideoRenderer
@@ -70,6 +72,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         layer.addSublayer(renderer.layer)
         isMultipleTouchEnabled = true
         setUpGestures()
+        setUpAccessibility()
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoved(_:)),
                                                name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardMoved(_:)),
@@ -288,6 +291,10 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         movePicture.maximumNumberOfTouches = 3
         addGestureRecognizer(movePicture)
 
+        let pencil = UIPencilInteraction()
+        pencil.delegate = self
+        addInteraction(pencil)
+
         let hover = UIHoverGestureRecognizer(target: self, action: #selector(onHover(_:)))
         addGestureRecognizer(hover)
     }
@@ -311,6 +318,7 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         lastTouchType = touch.type
         // The first finger decides, so a gesture keeps its meaning if it slides off the pad.
         if g.numberOfTouches == 0, !dragging {
+            pointing = touch.type != .direct
             startedOnPad = touch.type == .direct && trackpad?.contains(touch.location(in: self)) == true
         }
         return true
@@ -470,6 +478,35 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         onEvent?(.pointerMove(x: x, y: y))
     }
 
+    // MARK: Accessibility
+
+    /// With VoiceOver on, gestures here still reach the Mac; the rotor has the clicks.
+    private func setUpAccessibility() {
+        isAccessibilityElement = true
+        accessibilityTraits = .allowsDirectInteraction
+        accessibilityHint = String(localized: "Gestures here control the Mac. Actions has clicking and scrolling.")
+        func action(_ name: String, _ run: @escaping (InputSurfaceView) -> Void) -> UIAccessibilityCustomAction {
+            UIAccessibilityCustomAction(name: name) { [weak self] _ in
+                guard let self else { return false }
+                run(self)
+                return true
+            }
+        }
+        accessibilityCustomActions = [
+            action(String(localized: "Click")) { $0.buttonClick(.left) },
+            action(String(localized: "Double-click")) { $0.buttonClick(.left, count: 2) },
+            action(String(localized: "Right-click")) { $0.buttonClick(.right) },
+            action(String(localized: "Scroll up")) { $0.scrollStep(120) },
+            action(String(localized: "Scroll down")) { $0.scrollStep(-120) },
+        ]
+    }
+
+    private func scrollStep(_ dy: Double) {
+        onEvent?(.scroll(dx: 0, dy: 0, phase: .began))
+        onEvent?(.scroll(dx: 0, dy: dy, phase: .changed))
+        onEvent?(.scroll(dx: 0, dy: 0, phase: .ended))
+    }
+
     // MARK: Keyboard
 
     override var canBecomeFirstResponder: Bool { true }
@@ -575,5 +612,32 @@ final class InputSurfaceView: UIView, UIKeyInput, UIGestureRecognizerDelegate {
         case "/": return 0x38
         default: return nil
         }
+    }
+}
+
+// Double-tapping or squeezing the Pencil right-clicks where it hovers, unless it is set to do nothing.
+extension InputSurfaceView: UIPencilInteractionDelegate {
+    func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
+        if #unavailable(iOS 17.5) { pencilClick(UIPencilInteraction.preferredTapAction) }
+    }
+
+    @available(iOS 17.5, *)
+    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveTap tap: UIPencilInteraction.Tap) {
+        pencilClick(UIPencilInteraction.preferredTapAction, at: tap.hoverPose?.location)
+    }
+
+    @available(iOS 17.5, *)
+    func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) {
+        guard squeeze.phase == .ended else { return }
+        pencilClick(UIPencilInteraction.preferredSqueezeAction, at: squeeze.hoverPose?.location)
+    }
+
+    private func pencilClick(_ preferred: UIPencilPreferredAction, at p: CGPoint? = nil) {
+        guard preferred != .ignore, !dragging else { return }
+        if let p {
+            let (x, y) = normalized(p)
+            onEvent?(.pointerMove(x: x, y: y))
+        }
+        buttonClick(.right)
     }
 }

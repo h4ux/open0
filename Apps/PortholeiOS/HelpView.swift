@@ -60,7 +60,7 @@ final class HelpModel: ObservableObject, ScreenSourceDelegate {
     func getHelp() {
         guard phase == .idle else { return }
         message = ""
-        guard ScreenSource.isAvailable else { message = "Screen sharing isn't allowed on this device."; return }
+        guard ScreenSource.isAvailable else { message = String(localized: "Screen sharing isn't allowed on this device."); return }
         phase = .starting
         let host = HelpHost(deviceName: UIDevice.current.name)
         self.host = host
@@ -69,7 +69,7 @@ final class HelpModel: ObservableObject, ScreenSourceDelegate {
         }
         Task {
             do { try await host.start() } catch {
-                if self.host === host { self.finish("Couldn't start: \(error.localizedDescription)") }
+                if self.host === host { self.finish(String(localized: "Couldn't start: \(error.localizedDescription)")) }
             }
         }
     }
@@ -103,7 +103,7 @@ final class HelpModel: ObservableObject, ScreenSourceDelegate {
         source.present()
     }
 
-    func stop(_ reason: String = "Stopped on the iPhone.") {
+    func stop(_ reason: String = String(localized: "Stopped on the iPhone.")) {
         if let host { host.end(reason) }
         finish(reason)
     }
@@ -127,7 +127,7 @@ final class HelpModel: ObservableObject, ScreenSourceDelegate {
     // MARK: Source
 
     nonisolated func sourceStarted() { DispatchQueue.main.async { MainActor.assumeIsolated { self.begin() } } }
-    nonisolated func sourceCancelled() { DispatchQueue.main.async { MainActor.assumeIsolated { if case .picking = self.phase { self.stop("Screen sharing was cancelled.") } } } }
+    nonisolated func sourceCancelled() { DispatchQueue.main.async { MainActor.assumeIsolated { if case .picking = self.phase { self.stop(String(localized: "Screen sharing was cancelled.")) } } } }
     nonisolated func sourceStopped(_ reason: String) { DispatchQueue.main.async { MainActor.assumeIsolated { self.stop(reason) } } }
     nonisolated func sourceNote(_ text: String) { DispatchQueue.main.async { MainActor.assumeIsolated { self.note(text) } } }
 
@@ -181,8 +181,8 @@ struct HelpView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(canLeave ? "Close" : "Cancel") {
-                        if !canLeave { model.stop("Cancelled.") }
+                    Button(canLeave ? String(localized: "Close") : String(localized: "Cancel")) {
+                        if !canLeave { model.stop(String(localized: "Cancelled.")) }
                         dismiss()
                     }
                 }
@@ -218,7 +218,7 @@ struct HelpView: View {
             Text("Ask them to read you their code. Allow only if it is the same. They will see everything on your screen, including messages and passwords you show.")
                 .multilineTextAlignment(.center)
             Button("Codes match, allow") { model.allow() }.buttonStyle(.borderedProminent).controlSize(.large)
-            Button("Don't allow", role: .destructive) { model.stop("Declined.") }
+            Button(String(localized: "Don't allow"), role: .destructive) { model.stop(String(localized: "Declined.")) }
         case .picking:
             ProgressView("Choose your whole screen")
         case .viewing:
@@ -287,6 +287,8 @@ struct HelpCard: View {
             }
             .buttonStyle(.plain)
             .sheet(isPresented: $open) { HelpView() }
+            // A Mac is about to open from Siri, a widget or Spotlight.
+            .onReceive(OpenRouter.shared.$wanted) { if $0 != nil, model.phase == .idle { open = false } }
         }
     }
 }

@@ -4,6 +4,9 @@
 import LocalAuthentication
 import PortholeCore
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 @MainActor
 final class AppLock: ObservableObject {
@@ -36,14 +39,14 @@ final class AppLock: ObservableObject {
         let c = LAContext()
         _ = c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         switch c.biometryType {
-        case .faceID: return "Face ID"
-        case .touchID: return "Touch ID"
-        case .opticID: return "Optic ID"
+        case .faceID: return String(localized: "Face ID")
+        case .touchID: return String(localized: "Touch ID")
+        case .opticID: return String(localized: "Optic ID")
         default:
             #if os(iOS)
-            return "Passcode"
+            return String(localized: "Passcode")
             #else
-            return "Password"
+            return String(localized: "Password")
             #endif
         }
     }
@@ -57,11 +60,11 @@ final class AppLock: ObservableObject {
     }
 
     func allowConnection(to name: String) async -> Bool {
-        if policy.on, policy.everyConnection { return await authenticate("connect to \(name)") }
+        if policy.on, policy.everyConnection { return await authenticate(String(localized: "connect to \(name)")) }
         #if os(iOS)
         return !locked              // opening the app already asked
         #else
-        return await require("connect to \(name)")
+        return await require(String(localized: "connect to \(name)"))
         #endif
     }
 
@@ -70,6 +73,11 @@ final class AppLock: ObservableObject {
         guard !asking else { return false }
         asking = true
         defer { asking = false }
+        #if os(macOS)
+        // The Touch ID / password prompt deactivates the app; bring Porthole back afterwards so the
+        // window that asked doesn't close (Settings) or drop behind and minimize (session window).
+        defer { NSApp.activate() }
+        #endif
         do {
             let started = generation
             #if os(iOS)
@@ -85,7 +93,7 @@ final class AppLock: ObservableObject {
         } catch {
             switch (error as? LAError)?.code {
             case .userCancel, .appCancel, .systemCancel: message = nil
-            case .passcodeNotSet: message = "Set a passcode or password on this device first."
+            case .passcodeNotSet: message = String(localized: "Set a passcode or password on this device first.")
             default: message = error.localizedDescription
             }
             return false
@@ -130,7 +138,7 @@ final class AppLock: ObservableObject {
 
     func change(_ edit: @escaping (inout LockPolicy) -> Void) {
         Task {
-            guard await authenticate("change Porthole's lock") else { return }
+            guard await authenticate(String(localized: "change Porthole's lock")) else { return }
             var p = policy
             edit(&p)
             policy = p
@@ -158,9 +166,9 @@ struct LockSettings: View {
 
     static func label(_ seconds: Int) -> String {
         switch seconds {
-        case 0: return "Every time"
-        case ..<3600: return seconds == 60 ? "After 1 minute" : "After \(seconds / 60) minutes"
-        default: return seconds == 3600 ? "After 1 hour" : "After \(seconds / 3600) hours"
+        case 0: return String(localized: "Every time")
+        case ..<3600: return seconds == 60 ? String(localized: "After 1 minute") : String(localized: "After \(seconds / 60) minutes")
+        default: return seconds == 3600 ? String(localized: "After 1 hour") : String(localized: "After \(seconds / 3600) hours")
         }
     }
 }

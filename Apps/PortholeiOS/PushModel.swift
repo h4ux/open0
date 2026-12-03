@@ -56,7 +56,7 @@ final class PushModel: ObservableObject {
         guard available else { return }
         let ok = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
         guard ok else {
-            message = "Allow notifications for Porthole in Settings first."
+            message = String(localized: "Allow notifications for Porthole in Settings first.")
             return
         }
         saved.on = true
@@ -77,7 +77,7 @@ final class PushModel: ObservableObject {
         await flushDeletions()
     }
 
-    func failed() { message = "This build can't receive push notifications." }
+    func failed() { message = String(localized: "This build can't receive push notifications.") }
 
     func received(token: String) async {
         guard saved.on, let backend = Backend.current else { return }
