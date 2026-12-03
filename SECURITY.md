@@ -87,7 +87,8 @@ APNs and database keys exist only as environment variables on the server.
 
 ## Known gaps
 
-- Mac secrets (Tailcat private key, device secrets, push send tokens) are in a 0600 file, not the Keychain.
+- The Mac keeps its secrets (Tailcat private key, device secrets, push send tokens, unlock keys) in the login
+  keychain. Where that can't be used, such as a locked keychain over SSH, they stay in its 0600 state file.
 - No pinned mutual TLS inside the stream yet. Traffic is already WireGuard-encrypted end to end.
 - The pairing code is 4 digits and derived from the link's token and the device's key. It stops a photographed
   code from being used unnoticed, not someone who also chooses what your device shows.

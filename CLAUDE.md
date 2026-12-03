@@ -65,8 +65,8 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 - macOS 14+, iOS 17+. Apple frameworks only, plus TailcatKit and later SwiftTerm (MIT).
 - `PortholeCore` re-exports TailcatKit (`@_exported import`).
 - Every file starts with `// SPDX-License-Identifier: Apache-2.0`.
-- Host state: `~/Library/Application Support/Porthole/host.json` (0600). Secrets
-  move to the Keychain before release.
+- Host state: `~/Library/Application Support/Porthole/host.json` (0600). Its secrets live in
+  one login-keychain item (`HostSecrets.swift`); the file has them blanked.
 - Never drop *encoded* video frames (that breaks the P-frame chain). Back-pressure skips
   encoding instead (`ScreenStreamer.shouldEncode`).
 
@@ -74,7 +74,7 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 
 1. Compile + spike tests (above).
 2. Terminal: done (TerminalShell, SwiftTerm client, off by default). Next: icon font, file transfer.
-3. Security gaps from SECURITY.md: Keychain storage, pinned mutual TLS in stream,
+3. Security gaps from SECURITY.md: pinned mutual TLS in stream,
    SAS code on pairing, Face ID gate on iOS, audit log.
 4. Transport: QUIC/datagrams for video when TailcatKit exposes UDP; adaptive bitrate.
 5. iCloud sync of saved connections: done (MacSync, SyncStore; items live in iCloud Keychain). Never sync a device key,

@@ -2,8 +2,8 @@
 // Persistent host state: settings, Tailcat identity, pinned relay region,
 // paired (Tailcat) devices.
 //
-// Stored as a 0600 JSON file in ~/Library/Application Support/Porthole.
-// TODO(MVP): move the Tailcat private key and device secrets into the Keychain.
+// Stored as a 0600 JSON file in ~/Library/Application Support/Porthole. Secrets are kept
+// out of it, in the login keychain (HostSecrets.swift).
 
 import Foundation
 import PortholeCore
@@ -97,6 +97,8 @@ struct HostState: Codable {
     var devices: [PairedDevice] = []
     var pushGrants: [StoredPushGrant] = []
     var unlockKeys: [StoredUnlockKey] = []
+    /// The secrets above are blanked in the file and kept in the Keychain.
+    var secretsInKeychain = false
 
     init() {}
 
@@ -109,6 +111,7 @@ struct HostState: Codable {
         devices = try c.decodeIfPresent([PairedDevice].self, forKey: .devices) ?? []
         pushGrants = try c.decodeIfPresent([StoredPushGrant].self, forKey: .pushGrants) ?? []
         unlockKeys = (try? c.decodeIfPresent([StoredUnlockKey].self, forKey: .unlockKeys)) ?? []
+        secretsInKeychain = try c.decodeIfPresent(Bool.self, forKey: .secretsInKeychain) ?? false
     }
 }
 
@@ -116,10 +119,18 @@ final class HostStore: @unchecked Sendable {
     private let lock = NSLock()
     private var state: HostState
     let url: URL
+    private let vault: SecretVault
+    /// What the Keychain item holds, so unchanged secrets aren't written again.
+    private var savedSecrets: HostSecrets?
 
-    init() throws {
+    convenience init() throws {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Porthole", isDirectory: true)
+        try self.init(directory: dir, service: SecretVault.defaultService)
+    }
+
+    /// `service` names the Keychain item; tests use their own.
+    init(directory dir: URL, service: String) throws {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true,
                                                 attributes: [.posixPermissions: 0o700])
         url = dir.appendingPathComponent("host.json")
@@ -128,8 +139,21 @@ final class HostStore: @unchecked Sendable {
             state = try JSONDecoder().decode(HostState.self, from: data)
         } else {
             state = HostState()
-            try write(state)
         }
+        vault = SecretVault(account: state.hostID, service: service)
+        if state.secretsInKeychain {
+            let saved: HostSecrets?
+            do { saved = try vault.read() } catch {
+                // Never carry on without them: the next save would drop every paired device.
+                hostLog("!! could not read the keys: \(error)")
+                throw WireError.unexpected("Porthole can't read its keys from the Keychain. Unlock the login keychain and try again.")
+            }
+            if saved == nil { hostLog("!! the keys are missing from the Keychain; paired devices must pair again") }
+            state.fill(saved ?? HostSecrets())
+            savedSecrets = saved
+        }
+        // Moves the secrets of an older host.json into the Keychain.
+        try write(state)
     }
 
     /// The menu bar app and the CLI share this state, so only one runs at a time.
@@ -161,7 +185,23 @@ final class HostStore: @unchecked Sendable {
     }
 
     private func write(_ s: HostState) throws {
-        let data = try JSONEncoder().encode(s)
+        var file = s
+        let secrets = s.secrets
+        do {
+            // Keychain first: if the file write then fails, the old file still matches (fill drops
+            // what has no secret, so a removal is never undone).
+            if secrets != savedSecrets {
+                try vault.write(secrets)
+                savedSecrets = secrets
+            }
+            file = s.withoutSecrets
+            file.secretsInKeychain = true
+        } catch {
+            // No usable Keychain (a locked one over SSH, say): keep them in the 0600 file as before.
+            hostLog("!! could not save the keys in the Keychain, keeping them in host.json: \(error)")
+            file.secretsInKeychain = false
+        }
+        let data = try JSONEncoder().encode(file)
         try data.write(to: url, options: [.atomic])
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }

@@ -189,8 +189,8 @@ open Apps/Porthole.xcodeproj
   an anonymous daily usage count you can turn off. Builds from source have no backend address
   and contact no Porthole service. No key or account detail is in this repo.
 - Tailscale and Tailcat use their own coordination or relay servers, as each describes.
-- The Mac's keys and paired devices stay in `~/Library/Application Support/Porthole/host.json`.
-  Never share that file. A pairing QR code or link is a credential while it is valid.
+- The Mac's keys stay in its login keychain, and its settings and paired devices in
+  `~/Library/Application Support/Porthole/host.json`. Never share either. A pairing QR code or link is a credential while it is valid.
 - Logs can contain device names and peer addresses. Redact them before posting.
 
 ## Roadmap
