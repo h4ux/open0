@@ -226,9 +226,10 @@ struct MenuPanel: View {
                 openWindow(id: "pairing")
                 NSApp.activate(ignoringOtherApps: true)
             } label: {
-                Label("Add a Device…", systemImage: "qrcode")
+                Label("Add a Device…", systemImage: "qrcode").lineLimit(1)
             }
             .buttonStyle(.borderedProminent)
+            .fixedSize(horizontal: true, vertical: false)
             .disabled(!model.isRunning)
 
             Spacer()

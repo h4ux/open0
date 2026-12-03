@@ -91,7 +91,6 @@ APNs and database keys exist only as environment variables on the server.
 - No pinned mutual TLS inside the stream yet. Traffic is already WireGuard-encrypted end to end.
 - The pairing code is 4 digits and derived from the link's token and the device's key. It stops a photographed
   code from being used unnoticed, not someone who also chooses what your device shows.
-- No persistent audit log.
 - Tailcat's API can add allowlist keys but not remove them, so revocation restarts
   the listener and briefly drops other Tailcat sessions. An upstream `disallow`
   call would remove that step.
