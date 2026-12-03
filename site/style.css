@@ -35,6 +35,8 @@ nav{display:flex;gap:4px;align-items:center}nav a{color:var(--ink);text-decorati
 pre{margin:0;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;color:#CFF5E0;white-space:pre-wrap}pre u{text-decoration:none;color:var(--glow)}pre em{display:inline-block;width:8px;height:15px;background:var(--glow);vertical-align:-2px}
 .keys{display:flex;gap:5px}.keys i{flex:1;font:11px/28px -apple-system,system-ui,sans-serif;text-align:center;background:#1D3A2E;color:#DDF5E7;border-radius:6px}
 .trio{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:48px}.trio h2{font-size:28px;letter-spacing:-.018em;margin-bottom:12px}.trio p,.ways p,.get p,.split p,.lead{color:var(--soft)}
+.nano{padding-top:120px}.nano figure{margin:0}.nano img{width:100%;height:auto}.nano figure img{border-radius:28px}
+.nanorow{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:center;margin-top:56px}.nano p{margin-top:20px;color:var(--soft)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-top:120px}.split p{margin-top:20px}
 .term{background:#061510;border-radius:20px;padding:8px 8px 40px;box-shadow:0 40px 80px -36px #032A1D}.term pre{font-size:16px;padding:8px 20px}.term .tl i{background:#2C4A3D}
 #connect,#get{padding-top:120px}
@@ -50,7 +52,7 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:40px 64px;margin:48px 0 0}dt{f
 footer.wrap{padding:72px 28px 56px;font-size:15px;color:var(--soft)}
 @media (max-width:820px){
 .wrap{padding:72px 22px 0}.bar{padding:10px 18px}nav a{padding:12px 9px}nav a:not(.gh):not([href="#get"]){display:none}
-.trio,.split,.ways,dl,.get{grid-template-columns:1fr}.trio,.split{gap:40px}.split,#connect,#get{padding-top:88px}
+.trio,.split,.nanorow,.ways,dl,.get{grid-template-columns:1fr}.trio,.split{gap:40px}.split,.nano,#connect,#get{padding-top:88px}.nanorow{gap:36px;margin-top:36px}.nano figure img{border-radius:18px}
 .ways article+article{padding:28px 0 0;margin-top:28px;border-left:0;border-top:1px solid var(--line)}.ways article{padding-right:0}
 .deep{margin-top:88px;padding-bottom:72px}.scene{padding:0 18px 56px}.pad{width:100%;border-radius:24px;padding:10px;margin-bottom:110px}.desk{border-radius:15px}.w2{top:40%}
 .phone{width:150px;right:26px;bottom:36px;border-radius:28px;padding:24px 11px 11px}.phone pre{font-size:10px}.keys i{font-size:9px;line-height:22px}.dock i{width:20px;height:20px}.term pre{font-size:14px;padding:8px 14px}
