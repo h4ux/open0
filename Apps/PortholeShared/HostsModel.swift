@@ -114,8 +114,34 @@ final class HostsModel: ObservableObject {
             hosts = saved
         }
         syncOn = SyncStore.shared != nil && UserDefaults.standard.bool(forKey: SyncStore.enabledKey)
+        for stale in Self.staleDuplicates(hosts) { remove(stale) }
         sync()
         publish()
+    }
+
+    /// Same Tailscale address, ignoring case and a trailing dot.
+    static func sameAddress(_ a: String?, _ b: String?) -> Bool {
+        func norm(_ s: String) -> String {
+            var s = s.lowercased()
+            if let colon = s.lastIndex(of: ":"), s[s.index(before: colon)] == "." { s.remove(at: s.index(before: colon)) }
+            return s
+        }
+        guard let a, let b else { return false }
+        return norm(a) == norm(b)
+    }
+
+    /// One Porthole answers at an address. When a Mac's Porthole starts over (reset, or the App Store
+    /// and direct versions taking turns) it gets a new ID, and the entry under its old ID stays behind.
+    /// Of the entries that share an address, the one used last stays.
+    static func staleDuplicates(_ hosts: [PairedHost]) -> [PairedHost] {
+        var stale: [PairedHost] = []
+        for h in hosts where h.routes.tailscaleEndpoint != nil && !stale.contains(where: { $0.id == h.id }) {
+            let same = hosts.filter { sameAddress($0.routes.tailscaleEndpoint, h.routes.tailscaleEndpoint) }
+            guard same.count > 1 else { continue }
+            let keep = same.max { ($0.lastConnected ?? $0.pairedAt) < ($1.lastConnected ?? $1.pairedAt) }!
+            stale += same.filter { $0.id != keep.id && !stale.contains($0) }
+        }
+        return stale
     }
 
     // MARK: iCloud sync
@@ -205,8 +231,15 @@ final class HostsModel: ObservableObject {
         return host
     }
 
-    /// `hostKey`: the key the Mac proved, pinned if none is yet.
-    func markConnected(_ host: PairedHost, device: DeviceInfo? = nil, hostKey: Data? = nil) {
+    /// `hostKey`: the key the Mac proved, pinned if none is yet. `answeredAs`: the ID the Mac gave.
+    func markConnected(_ host: PairedHost, device: DeviceInfo? = nil, hostKey: Data? = nil, answeredAs: String? = nil) {
+        // This address now answers as another Mac in the list: this entry is left over from before.
+        if let other = answeredAs, other != host.id, host.deviceSecret == nil, hosts.contains(where: { $0.id == other }) {
+            if let stale = hosts.first(where: { $0.id == host.id }) { remove(stale) }
+            markConnected(PairedHost(id: other, name: host.name, deviceID: nil, deviceSecret: nil, routes: host.routes,
+                                     port: host.port, pairedAt: host.pairedAt), device: device)
+            return
+        }
         guard let i = hosts.firstIndex(where: { $0.id == host.id }) else { return }
         hosts[i].lastConnected = Date()
         if let device { hosts[i].device = device }
@@ -277,6 +310,10 @@ final class HostsModel: ObservableObject {
             if let d = host.device { merged.device = d }
             hosts[i] = merged
         } else {
+            // Added again at an address another entry has: that one is the same Mac from before.
+            if host.deviceSecret == nil {
+                for stale in hosts where Self.sameAddress(stale.routes.tailscaleEndpoint, host.routes.tailscaleEndpoint) { remove(stale) }
+            }
             hosts.append(host)
         }
         save()
