@@ -100,20 +100,52 @@ public enum TailscaleDetector {
         return TailnetPeer(loginName: w.UserProfile?.LoginName, displayName: w.UserProfile?.DisplayName, deviceName: device)
     }
 
+    /// Other Macs of this Mac's own Tailscale user that are online. Nil = can't tell.
+    public static func myMacs() async -> [TailnetMac]? {
+        await withCheckedContinuation { cont in
+            whoisQueue.async {
+                if let r = recentMacs, Date().timeIntervalSince(r.at) < 10 { cont.resume(returning: r.macs); return }
+                var macs: [TailnetMac]?
+                if let path = cliPath, let data = run(path, ["status", "--json"]) { macs = parseMacs(data) }
+                if let macs { recentMacs = (macs, Date()) }
+                cont.resume(returning: macs)
+            }
+        }
+    }
+    private static var recentMacs: (macs: [TailnetMac], at: Date)?      // on whoisQueue
+
+    static func parseMacs(_ data: Data) -> [TailnetMac]? {
+        guard let s = try? JSONDecoder().decode(StatusJSON.self, from: data), let mine = s.me?.UserID, mine != 0,
+              s.me?.Tags?.isEmpty != false else { return nil }
+        return (s.Peer ?? [:]).values
+            .filter { $0.UserID == mine && $0.OS == "macOS" && $0.Online == true && $0.Tags?.isEmpty != false && $0.ShareeNode != true }
+            .compactMap { p in
+                var name = p.DNSName ?? ""
+                if name.hasSuffix(".") { name.removeLast() }
+                return TailnetMac.isValidName(name) ? TailnetMac(name: name) : nil
+            }
+            .sorted { $0.name < $1.name }
+    }
+
     // MARK: JSON
 
     private struct StatusJSON: Decodable {
-        struct Peer: Decodable {
+        struct Node: Decodable {
             var DNSName: String?
             var TailscaleIPs: [String]?
             var UserID: Int64?
+            var OS: String?
+            var Online: Bool?
+            var Tags: [String]?
+            var ShareeNode: Bool?
         }
         struct UserInfo: Decodable { var LoginName: String? }
         var BackendState: String?
-        var me: Peer?
+        var me: Node?
         var User: [String: UserInfo]?
+        var Peer: [String: Node]?
         enum CodingKeys: String, CodingKey {
-            case BackendState, User
+            case BackendState, User, Peer
             case me = "Self"
         }
     }

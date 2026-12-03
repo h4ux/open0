@@ -43,8 +43,11 @@ public struct Hello: Codable, Sendable {
     /// Nil = screen.
     public var kind: SessionKind?
     public var terminalSize: TerminalSize?
+    /// With `probe`, over Tailscale: also name your other Macs on the tailnet.
+    public var findMacs: Bool?
     public init(protocolVersion: Int = portholeProtocolVersion, deviceID: String?, deviceName: String, probe: Bool? = nil,
-                kind: SessionKind? = nil, terminalSize: TerminalSize? = nil) {
+                kind: SessionKind? = nil, terminalSize: TerminalSize? = nil, findMacs: Bool? = nil) {
+        self.findMacs = findMacs
         self.kind = kind
         self.terminalSize = terminalSize
         self.protocolVersion = protocolVersion
@@ -93,9 +96,12 @@ public struct AuthOK: Codable, Sendable {
     /// Whether this build of the host can open a terminal at all, allowed or not.
     /// Nil = a host from before this was reported.
     public var hostsTerminal: Bool?
+    /// Answer to `findMacs`.
+    public var macs: [TailnetMac]?
     public init(hostID: String, hostName: String, via: ConnectionMode, peerDescription: String?, displays: [DisplayInfo],
                 autoRevokeDays: Int? = nil, acceptsPush: Bool? = nil, kind: SessionKind? = nil, acceptsQuality: Bool? = nil,
-                hostsTerminal: Bool? = nil) {
+                hostsTerminal: Bool? = nil, macs: [TailnetMac]? = nil) {
+        self.macs = macs
         self.hostsTerminal = hostsTerminal
         self.acceptsQuality = acceptsQuality
         self.hostID = hostID
@@ -106,6 +112,18 @@ public struct AuthOK: Codable, Sendable {
         self.autoRevokeDays = autoRevokeDays
         self.acceptsPush = acceptsPush
         self.kind = kind
+    }
+}
+
+/// A Mac on the tailnet, which may or may not run Porthole.
+public struct TailnetMac: Codable, Sendable, Equatable {
+    public var name: String             // "studio.example.ts.net"
+    public init(name: String) { self.name = name }
+    /// A DNS name and nothing else: no port, path or address.
+    public static func isValidName(_ s: String) -> Bool {
+        s.utf8.count <= 253 && s.contains(".")
+            && s.range(of: "^[a-z0-9]([a-z0-9-]{0,62})(\\.[a-z0-9][a-z0-9-]{0,62})+$", options: [.regularExpression, .caseInsensitive]) != nil
+            && s.contains { $0.isLetter }
     }
 }
 

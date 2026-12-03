@@ -34,7 +34,7 @@ Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token
 ## Session handshake
 
 ```
-client → host   hello     {protocolVersion, deviceID?, deviceName, probe?}
+client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?}
 
 over Tailscale (ACL already passed; host runs `tailscale whois`):
 host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?}
@@ -47,7 +47,9 @@ host   → client authOK    {…}
 
 Either path may end in `refused {reason}`. `hostsTerminal` (in `authOK` and `pairResponse`) and
 `noTerminal` say whether this build of the host can open terminals at all; clients hide Terminal when it can't. With `probe: true` the host sends
-`authOK` with no displays and closes without starting a session.
+`authOK` with no displays and closes without starting a session. With `findMacs: true` too, over Tailscale and only for a peer
+`whois` shows is signed in as the host's own Tailscale user, it adds `macs: [{name}]`: that user's other online Macs, by tailnet
+name. The client connects to each on port 7300 to see which run Porthole.
 
 ## Session messages
 

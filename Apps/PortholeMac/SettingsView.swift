@@ -39,6 +39,14 @@ private struct GeneralSettings: View {
 
             Toggle("Open Porthole at login", isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) }))
 
+            Picker("Keep this Mac awake", selection: binding(\.keepAwake)) {
+                Text("Only while a device is connected").tag(HostSettings.KeepAwake.never)
+                Text("Whenever it's plugged in").tag(HostSettings.KeepAwake.onPower)
+                Text("Always").tag(HostSettings.KeepAwake.always)
+            }
+            Text("A Mac that is asleep can't be reached. The display may still turn off; connecting turns it back on. Closing a laptop's lid still makes it sleep.")
+                .font(.caption).foregroundStyle(.secondary)
+
             Toggle("Show notifications", isOn: $model.notificationsOn)
             Toggle("Show who is connected on screen", isOn: $model.showInUseBar)
             Text("When a device connects, disconnects, pairs, is removed or is refused. They stay on this Mac.")

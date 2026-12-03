@@ -35,6 +35,8 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
 
     var onFormat: ((VideoFormat) -> Void)?
     var onFrame: ((VideoFrame) -> Void)?
+    /// Capture ended by itself, for example because the display went away.
+    var onStopped: (() -> Void)?
     var shouldEncode: () -> Bool = { true }
 
     private let queue = DispatchQueue(label: "porthole.capture", qos: .userInteractive)
@@ -46,11 +48,25 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
     private var skipped: (CVPixelBuffer, CMTime)?       // queue-confined
     private var retryTimer: DispatchSourceTimer?
 
+    /// The main display, woken first if it is off.
+    static func awakeDisplay() async throws -> SCDisplay {
+        var last: Error?
+        for attempt in 0..<3 {
+            let awake = await Display.ensureAwake()
+            do {
+                let display = try await mainDisplay()
+                if awake || attempt == 2 { return display }
+            } catch { last = error }
+            try await Task.sleep(for: .milliseconds(700))
+        }
+        throw last ?? WireError.unexpected("no display to capture")
+    }
+
     static func mainDisplay() async throws -> SCDisplay {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         let mainID = CGMainDisplayID()
         guard let display = content.displays.first(where: { $0.displayID == mainID }) ?? content.displays.first else {
-            throw WireError.unexpected("no display to capture")
+            throw WireError.unexpected("The Mac's display is off and couldn't be turned on. If its lid is closed, open it or connect a display.")
         }
         return display
     }
@@ -145,6 +161,7 @@ final class ScreenStreamer: NSObject, SCStreamOutput, SCStreamDelegate, @uncheck
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
         hostLog("!! Screen capture stopped: \(error.localizedDescription)")
+        onStopped?()
     }
 
     private func retrySkipped() {

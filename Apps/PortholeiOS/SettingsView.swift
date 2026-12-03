@@ -41,11 +41,23 @@ struct SettingsView: View {
                     Section { Button(premium.plan == .none ? "Porthole Premium" : "Manage Premium") { showPaywall = true } }
                 }
                 if Backend.current != nil { backendSections }
+                aboutSection
             }
             .sheet(isPresented: $showPaywall) { PaywallView() }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+
+    private var aboutSection: some View {
+        Section("About") {
+            LabeledContent("Version", value: AppInfo.version)
+                .textSelection(.enabled)
+            LabeledContent("Installed from", value: AppInfo.source.rawValue)
+            Link("Website", destination: URL(string: "https://h4ux.github.io/porthole/")!)
+            Link("Privacy policy", destination: URL(string: "https://github.com/h4ux/porthole/blob/main/PRIVACY.md")!)
+            Link("Source code", destination: URL(string: "https://github.com/h4ux/porthole")!)
         }
     }
 
@@ -66,5 +78,32 @@ struct SettingsView: View {
                 } footer: {
                     Text("Once a day: a random ID, app version, iOS version and device type. Never your Macs, network or screen. Turning it off deletes what was sent.")
                 }
+    }
+}
+
+enum AppInfo {
+    enum Source: String {
+        case store = "App Store", testFlight = "TestFlight", development = "Development build"
+    }
+
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        return "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+    }
+
+    /// Read from the app itself. Asking StoreKit could show a sign-in box.
+    static var source: Source {
+        #if targetEnvironment(simulator)
+        return .development
+        #else
+        return source(hasProfile: Bundle.main.path(forResource: "embedded", ofType: "mobileprovision") != nil,
+                      receipt: Bundle.main.appStoreReceiptURL?.lastPathComponent)
+        #endif
+    }
+
+    /// Only builds that didn't come through Apple keep a provisioning profile.
+    static func source(hasProfile: Bool, receipt: String?) -> Source {
+        if hasProfile { return .development }
+        return receipt == "sandboxReceipt" ? .testFlight : .store
     }
 }

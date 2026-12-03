@@ -29,6 +29,12 @@ public struct HostSettings: Codable, Equatable, Sendable {
     /// Devices on the tailnet may open a terminal. (Paired devices have their own switch.)
     public var tailnetTerminal = false
 
+    public enum KeepAwake: String, Codable, CaseIterable, Sendable {
+        case never, onPower, always
+    }
+    /// Stop the Mac from going to sleep by itself. Sessions always do, while they last.
+    public var keepAwake = KeepAwake.never
+
     public init() {}
 
     public init(from decoder: Decoder) throws {
@@ -43,6 +49,7 @@ public struct HostSettings: Codable, Equatable, Sendable {
         fps = try c.decodeIfPresent(Int.self, forKey: .fps) ?? d.fps
         maxWidth = try c.decodeIfPresent(Int.self, forKey: .maxWidth) ?? d.maxWidth
         pushToPhones = try c.decodeIfPresent(Bool.self, forKey: .pushToPhones) ?? d.pushToPhones
+        keepAwake = (try? c.decodeIfPresent(KeepAwake.self, forKey: .keepAwake)) ?? d.keepAwake
         tailnetTerminal = try c.decodeIfPresent(Bool.self, forKey: .tailnetTerminal) ?? d.tailnetTerminal
     }
 

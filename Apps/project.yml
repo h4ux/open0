@@ -53,7 +53,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
         PortholePremium: "$(PORTHOLE_PREMIUM)"   # YES only in the App Store app; empty unlocks everything
-        CFBundleShortVersionString: "0.3.2"
+        CFBundleShortVersionString: "0.3.3"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
         UIApplicationSupportsIndirectInputEvents: true
@@ -109,7 +109,7 @@ targets:
       properties:
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
         CFBundleDisplayName: Porthole
-        CFBundleShortVersionString: "0.3.2"
+        CFBundleShortVersionString: "0.3.3"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         ITSAppUsesNonExemptEncryption: false   # the publisher's answer, see PortholeiOS
         LSApplicationCategoryType: public.app-category.utilities

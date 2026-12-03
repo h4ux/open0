@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.3.3
+
+- Mac: connecting turns the display on and keeps it on, so a locked Mac shows its lock screen instead of black. Capture restarts by itself if the display goes away.
+- Mac: typing a password on the lock screen from the iPhone keyboard sends real keys.
+- Mac: Settings › General can keep the Mac awake when plugged in, or always.
+- iPhone and iPad: Settings › About shows the version, and whether it came from the App Store or TestFlight.
+- Adding a Mac finds your other Macs on the tailnet that run Porthole.
+
 ## 0.3.2
 
 - iPhone and iPad: the keyboard opens when you click something to type in on the Mac (Settings turns this off; needs the new Mac version from GitHub).

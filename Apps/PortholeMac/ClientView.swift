@@ -3,6 +3,7 @@
 
 import AVFoundation
 import PortholeCore
+import PortholeHostKit
 import SwiftUI
 
 struct OpenRequest: Codable, Hashable {
@@ -107,10 +108,32 @@ struct AddMacSheet: View {
     @State private var text = ""
     @State private var status: String?
     @State private var busy = false
+    @StateObject private var finder = MacFinder()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Add a Mac").font(.title2.weight(.semibold))
+            if finder.searching || finder.canSearch {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("On your tailnet").font(.headline)
+                        Spacer()
+                        if finder.searching { ProgressView().controlSize(.small) } else {
+                            Button("Search Again") { search() }.controlSize(.small)
+                        }
+                    }
+                    ForEach(finder.found) { mac in
+                        HStack {
+                            Label(mac.name, systemImage: "desktopcomputer").lineLimit(1)
+                            Spacer()
+                            Button("Add") { text = mac.endpoint; add() }.disabled(busy).accessibilityLabel("Add \(mac.name)")
+                        }
+                    }
+                    if !finder.searching, finder.found.isEmpty {
+                        Text("No other Macs with Porthole found.").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
             TextField("Name, Tailscale IP or Porthole link", text: $text)
                 .textFieldStyle(.roundedBorder).onSubmit(add)
             Text("On your tailnet: type the other Mac's name. Otherwise, choose Add a Device on that Mac, then Copy Link, and paste it here.")
@@ -125,6 +148,11 @@ struct AddMacSheet: View {
         }
         .padding(20)
         .frame(width: 420)
+        .onAppear(perform: search)
+    }
+
+    private func search() {
+        Task { await finder.search(hosts) { await TailscaleDetector.myMacs() } }
     }
 
     private func add() {

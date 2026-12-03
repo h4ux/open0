@@ -300,8 +300,18 @@ enum Connector {
                           port: port, pairedAt: Date(), noTerminal: session.authOK.hostsTerminal == false ? true : nil)
     }
 
+    /// A Mac's answer to which other Macs you have on the tailnet.
+    static func askForMacs(_ host: PairedHost) async throws -> [TailnetMac] {
+        var tailnetOnly = host
+        tailnetOnly.routes.tailcatAddress = nil
+        tailnetOnly.preferredRoute = nil
+        let session = try await connect(tailnetOnly, probeOnly: true, findMacs: true)
+        session.channel.close()
+        return session.authOK.macs ?? []
+    }
+
     static func connect(_ host: PairedHost, kind: SessionKind = .screen, size: TerminalSize? = nil,
-                        probeOnly: Bool = false) async throws -> OpenedSession {
+                        probeOnly: Bool = false, findMacs: Bool = false) async throws -> OpenedSession {
         let identity = try deviceIdentity()
         let (stream, client, route) = try await open(tailscaleEndpoint: host.activeRoutes.tailscaleEndpoint,
                                                      tailcatAddress: host.activeRoutes.tailcatAddress,
@@ -310,7 +320,7 @@ enum Connector {
         do {
             let name = await deviceName()
             channel.send(.hello, json: Hello(deviceID: host.deviceID, deviceName: name, probe: probeOnly ? true : nil,
-                                           kind: kind, terminalSize: size))
+                                           kind: kind, terminalSize: size, findMacs: findMacs ? true : nil))
             // Over Tailscale the host answers authOK right away (the ACL already
             // let us in). Over Tailcat it challenges for the paired secret.
             var frame = try await withTimeout(.seconds(20)) { try await channel.nextFrame() }

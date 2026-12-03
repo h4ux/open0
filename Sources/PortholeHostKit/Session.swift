@@ -44,9 +44,13 @@ final class Session: @unchecked Sendable {
         return frame
     }
 
+    private var level = QualityLevel.high
     private let injector = InputInjector()
     private let textFocus = TextFocus()
     private var streamer: ScreenStreamer?
+    private let (restarts, restartSignal) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
+    /// Serializes starting and stopping capture: quality changes and restarts can meet.
+    private let turn = AsyncTurn()
 
     init(channel: MessageChannel, info: SessionInfo, hostID: String, hostName: String, streamConfig: ScreenStreamer.Config,
          autoRevokeDays: Int? = nil) {
@@ -102,6 +106,8 @@ final class Session: @unchecked Sendable {
     /// No screen capture and no input injection here, so neither permission is needed.
     private func runTerminal() async {
         guard let shell else { return }
+        let awake = AwakeHold(display: false, reason: "Porthole: a device has a terminal open")
+        defer { withExtendedLifetime(awake) {} }
         channel.send(.authOK, json: authOK(displays: []))
         shell.attach(channel, size: terminalSize)
         defer { shell.detach(channel) }
@@ -128,6 +134,8 @@ final class Session: @unchecked Sendable {
         let s = ScreenStreamer(display: display, config: streamConfig.at(level))
         let channel = self.channel
         s.shouldEncode = { channel.pendingDroppable < 2 }
+        // Not for a stream that has already been replaced.
+        s.onStopped = { [weak self, weak s] in if let self, let s, self.streamer === s { self.restartSignal.yield() } }
         s.onFormat = { format in channel.send(.videoFormat, format.encoded()) }
         s.onFrame = { frame in channel.send(.videoFrame, frame.encoded(), droppable: true, maxPending: .max) }
         streamer = s
@@ -135,16 +143,27 @@ final class Session: @unchecked Sendable {
     }
 
     private func runScreen() async {
+        // A display that is off gives a black picture, and the lock screen turns it off quickly.
+        let awake = AwakeHold(display: true, reason: "Porthole: a device is viewing this Mac")
+        defer { withExtendedLifetime(awake) {} }
+        var restarter: Task<Void, Never>?
+        defer { restarter?.cancel() }
         do {
-            let display = try await ScreenStreamer.mainDisplay()
+            let display = try await ScreenStreamer.awakeDisplay()
             injector.displayID = display.displayID
             let channel = self.channel, textFocus = self.textFocus
             textFocus.onChange = { channel.send(.textFocus, json: TextFocusState(typing: $0)) }
             injector.onClick = { textFocus.clicked(at: $0) }
-            var level = QualityLevel.high
             let first = makeStreamer(display, level)
             channel.send(.authOK, json: authOK(displays: [first.displayInfo]))
             try await first.start()
+            restarter = Task { [weak self] in
+                guard let restarts = self?.restarts else { return }
+                for await _ in restarts {
+                    guard let self, !Task.isCancelled else { return }
+                    await self.restartCapture()
+                }
+            }
 
             while true {
                 let frame = try await nextFrame()
@@ -159,14 +178,17 @@ final class Session: @unchecked Sendable {
                     streamer?.requestKeyframe()
                 case .quality:
                     guard let wanted = try? frame.decodeJSON(QualityRequest.self).level, wanted != level else { break }
-                    await streamer?.stop()          // the old frames are all queued before the new format
-                    do {
-                        try await makeStreamer(display, wanted).start()
+                    await turn.take {
+                        let before = level
                         level = wanted
-                    } catch {
-                        hostLog("!! Could not change quality: \(error.localizedDescription)")
-                        await streamer?.stop()
-                        try await makeStreamer(display, level).start()
+                        await streamer?.stop()          // the old frames are all queued before the new format
+                        do {
+                            try await makeStreamer(try await ScreenStreamer.awakeDisplay(), wanted).start()
+                        } catch {
+                            hostLog("!! Could not change quality: \(error.localizedDescription)")
+                            level = before
+                            restartSignal.yield()
+                        }
                     }
                 default:
                     break
@@ -180,8 +202,46 @@ final class Session: @unchecked Sendable {
                 channel.send(.refused, json: Refused(reason: "Host error: \(error.localizedDescription)"))
             }
         }
+        restarter?.cancel()
+        restartSignal.finish()
         textFocus.stop()
         injector.releaseEverything()
-        await streamer?.stop()
+        await turn.take { await streamer?.stop() }
+    }
+
+    /// Capture ended by itself: bring it back, or say why it can't.
+    private func restartCapture() async {
+        await turn.take {
+            guard !heardLock.withLock({ stopped }) else { return }
+            await streamer?.stop()
+            for wait in [0.3, 1, 3] {
+                try? await Task.sleep(for: .seconds(wait))
+                guard !Task.isCancelled, !heardLock.withLock({ stopped }) else { return }
+                do {
+                    let display = try await ScreenStreamer.awakeDisplay()
+                    injector.displayID = display.displayID
+                    try await makeStreamer(display, level).start()
+                    return
+                } catch {
+                    hostLog("!! Could not restart capture: \(error.localizedDescription)")
+                    await streamer?.stop()
+                }
+            }
+            channel.send(.refused, json: Refused(reason: "The Mac's screen can't be captured any more."))
+            channel.close()
+        }
+    }
+
+}
+
+/// One at a time, in order.
+actor AsyncTurn {
+    private var busy = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    func take(_ work: () async -> Void) async {
+        if busy { await withCheckedContinuation { waiting.append($0) } } else { busy = true }
+        await work()
+        if waiting.isEmpty { busy = false } else { waiting.removeFirst().resume() }
     }
 }

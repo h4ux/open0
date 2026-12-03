@@ -360,6 +360,7 @@ struct AddMacView: View {
     @State private var busy = false
     @State private var showPaste = false
     @State private var pairingCode: String?
+    @StateObject private var finder = MacFinder()
 
     var body: some View {
         NavigationStack {
@@ -392,6 +393,7 @@ struct AddMacView: View {
                 Spacer()
             }
             .padding()
+            .task { if initial == nil { await finder.search(hosts) } }
             .navigationTitle("Add a Mac")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
@@ -400,12 +402,51 @@ struct AddMacView: View {
     }
 
     // Tailscale: type the Mac's name. Access is decided by the tailnet ACL.
+    private var foundMacs: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Found on your tailnet").font(.subheadline.weight(.semibold))
+                Spacer()
+                if finder.searching { ProgressView() } else {
+                    Button("Search again") { Task { await finder.search(hosts) } }.font(.footnote)
+                }
+            }
+            if !finder.searching, finder.found.isEmpty {
+                Text("No other Macs with Porthole found. Macs need Porthole 0.3.3 or later from GitHub to find others.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            ScrollView {
+                VStack(spacing: 8) {
+                    ForEach(finder.found) { mac in
+                        Button {
+                            run("Connecting to \(mac.name)…") { try await hosts.addTailnetMac(name: mac.endpoint) }
+                        } label: {
+                            HStack {
+                                Label(mac.name, systemImage: "desktopcomputer").lineLimit(1)
+                                Spacer()
+                                Image(systemName: "plus.circle.fill").foregroundStyle(.tint)
+                            }
+                            .padding(12)
+                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(busy)
+                        .accessibilityLabel("Add \(mac.name)")
+                    }
+                }
+            }
+            .frame(maxHeight: finder.found.isEmpty ? 0 : min(CGFloat(finder.found.count) * 56, 224))
+        }
+        .padding(.bottom, 6)
+    }
+
     private var tailscaleForm: some View {
         VStack(alignment: .leading, spacing: 12) {
             if TailscaleInterface.tailnetIPv4() == nil {
                 Label("Turn on Tailscale on this device first.", systemImage: "exclamationmark.circle")
                     .font(.callout).foregroundStyle(.orange)
             }
+            if finder.searching || finder.canSearch { foundMacs }
             Text("Mac name or Tailscale IP").font(.subheadline.weight(.semibold))
             TextField("studio  or  studio.example.ts.net", text: $macName)
                 .textFieldStyle(.roundedBorder)

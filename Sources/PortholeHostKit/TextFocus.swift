@@ -46,6 +46,7 @@ final class TextFocus: @unchecked Sendable {
     func stop() { queue.async { self.generation += 1; self.onChange = nil } }
 
     private func check(_ point: CGPoint) -> Bool? {
+        if LockScreen.isLocked { onChange?(true); return true }      // the password box
         guard Self.available else { return nil }
         let system = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(system, 0.4)

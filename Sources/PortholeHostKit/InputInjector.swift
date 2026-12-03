@@ -43,7 +43,16 @@ public final class InputInjector {
         queue.async { self.perform(event) }
     }
 
+    private var wokeAt = DispatchTime(uptimeNanoseconds: 0)
+    /// Kept only while the lock screen is up.
+    private var lockKeys: [Character: KeyStrokes.Stroke]?
+
     private func perform(_ event: InputEvent) {
+        if event != .releaseAll, DispatchTime.now().uptimeNanoseconds &- wokeAt.uptimeNanoseconds > 2_000_000_000 {
+            wokeAt = .now()
+            if Display.isAsleep { Display.wake() }
+            if !LockScreen.isLocked { lockKeys = nil }
+        }
         switch event {
         case let .pointerMove(x, y):
             let b = CGDisplayBounds(displayID)
@@ -175,7 +184,43 @@ public final class InputInjector {
         if down { flags.insert(flag) } else { flags.remove(flag) }
     }
 
+    /// The lock screen's password box needs real keys. False = not all of them exist here.
+    private func typeOnLockScreen(_ text: String) -> Bool {
+        let keys = lockKeys ?? KeyStrokes.current()
+        lockKeys = keys
+        let strokes = text.compactMap { keys[$0] }
+        guard strokes.count == text.count else { return false }
+        for s in strokes {
+            var held: [(CGKeyCode, CGEventFlags)] = []
+            if s.shift { held.append((0x38, .maskShift)) }
+            if s.option { held.append((0x3A, .maskAlternate)) }
+            var mask = CGEventFlags()
+            for (code, flag) in held {
+                mask.insert(flag)
+                modifier(code, down: true, mask)
+            }
+            for down in [true, false] {
+                let e = CGEvent(keyboardEventSource: source, virtualKey: s.code, keyDown: down)
+                e?.flags = mask
+                e?.post(tap: .cghidEventTap)
+            }
+            for (code, flag) in held.reversed() {
+                mask.remove(flag)
+                modifier(code, down: false, mask)
+            }
+        }
+        return true
+    }
+
+    private func modifier(_ code: CGKeyCode, down: Bool, _ mask: CGEventFlags) {
+        guard let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else { return }
+        e.type = .flagsChanged
+        e.flags = mask
+        e.post(tap: .cghidEventTap)
+    }
+
     private func postText(_ text: String) {
+        if LockScreen.isLocked, typeOnLockScreen(text) { return }
         let units = Array(text.utf16)
         var i = 0
         while i < units.count {

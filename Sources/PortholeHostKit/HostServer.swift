@@ -58,6 +58,7 @@ public final class HostServer: @unchecked Sendable {
 
     private let store: HostStore
     private let push: PushSender
+    private let keepAwake = KeepAwake()
     private let lock = NSLock()
     private var tailscale = TailscaleStatus.unknown
     private var useTailscale = false
@@ -141,6 +142,7 @@ public final class HostServer: @unchecked Sendable {
         useTailcat = wantTailcat
         lock.unlock()
 
+        keepAwake.apply(settings.keepAwake)
         if wantTailscale { try startTailscale(ip: ts.ipv4!, port: settings.port) }
         if wantTailcat { try await startTailcat() }
 
@@ -157,6 +159,7 @@ public final class HostServer: @unchecked Sendable {
     }
 
     public func stop() async {
+        keepAwake.apply(.never)
         sweepTask?.cancel()
         await cancelPairing()
         lock.lock()
@@ -194,6 +197,7 @@ public final class HostServer: @unchecked Sendable {
         if !new.tailnetTerminal { endTerminal { $0.deviceID == nil } keys: { $0.hasPrefix("tailnet:") } }
         lock.lock(); let isRunning = running; lock.unlock()
         guard isRunning else { return }          // applied on start()
+        keepAwake.apply(new.keepAwake)
         if new.mode != old.mode || new.port != old.port {
             try await restart()
         } else {
@@ -598,6 +602,8 @@ public final class HostServer: @unchecked Sendable {
         var terminalAllowed = false
         /// Nil = not sure enough who this is to hand a shell back to them later.
         var shellKey: String?
+        /// Proven to be signed in to Tailscale as this Mac's owner.
+        var isOwner = false
 
         switch via {
         case .tailscale:
@@ -614,6 +620,10 @@ public final class HostServer: @unchecked Sendable {
                     // Never name the owner's login: the peer is by definition someone else.
                     return refuse(channel, "This Mac only accepts devices signed in to Tailscale as its owner.")
                 }
+            }
+            if let theirs = peer?.loginName, theirs.contains("@") || theirs.contains("/") {
+                lock.lock(); let mine = tailscale.loginName; lock.unlock()
+                isOwner = mine?.caseInsensitiveCompare(theirs) == .orderedSame
             }
             let name = peer.map(\.description).flatMap { $0.isEmpty ? nil : $0 } ?? "\(HelpCode.safeName(hello.deviceName)) (unverified name)"
             info = SessionInfo(peerName: name, via: .tailscale, deviceID: nil)
@@ -641,9 +651,11 @@ public final class HostServer: @unchecked Sendable {
 
         if hello.probe == true {
             // "Add this Mac" check from a device: identify ourselves, no session.
+            // Only the owner's own devices, which Tailscale shows the same list, get the Macs.
+            let macs = hello.findMacs == true && isOwner ? await TailscaleDetector.myMacs() : nil
             channel.send(.authOK, json: AuthOK(hostID: snap.hostID, hostName: hostName, via: via,
                                                peerDescription: info.peerName, displays: [],
-                                               hostsTerminal: TerminalShell.available))
+                                               hostsTerminal: TerminalShell.available, macs: macs))
             channel.close()
             return
         }
