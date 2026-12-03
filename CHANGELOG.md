@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
-- Porthole is now Open0. The website moved to https://open0.dev, and the old address and install command forward there.
+- Porthole is now Open0. The website is https://open0.dev and the source is https://github.com/h4ux/open0.
+- Mac: copies of 0.3.x don't find this update by themselves, because the repository moved. Download it once; later versions update as before.
 - iPhone, iPad and Mac: the apps are called Open0, with a new icon and menu bar symbol. Pairings, saved Macs and settings carry over.
-- Mac: the download installs Open0.app and replaces Porthole.app. Updating from 0.3.x renames it the same way.
+- Mac: the app is now Open0.app. The install script replaces Porthole.app; if you drag Open0 from the DMG instead, quit and delete Porthole.app.
 - Help: email support@open0.dev, linked from Settings › About on every device and from https://open0.dev/support.
 - Command line: `porthole-host` is now `open0-host`.
 - iPhone, iPad and Mac: copy and paste between your device and the Mac, and send files both ways. Nothing moves until you ask.
