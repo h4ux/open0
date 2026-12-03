@@ -43,3 +43,32 @@ final class HostPinTests: XCTestCase {
         XCTAssertThrowsError(try hosts.upsert(mac), "re-adding it with another key")
     }
 }
+
+@MainActor
+final class DuplicateMacTests: XCTestCase {
+    private func mac(_ id: String, _ endpoint: String?, used: TimeInterval) -> PairedHost {
+        var h = PairedHost(id: id, name: "Studio", deviceID: nil, deviceSecret: nil,
+                           routes: HostRoutes(tailcatAddress: nil, tailscaleEndpoint: endpoint), port: 7300,
+                           pairedAt: Date(timeIntervalSinceReferenceDate: 0))
+        h.lastConnected = Date(timeIntervalSinceReferenceDate: used)
+        return h
+    }
+
+    func testTheEntryUsedLastStays() {
+        let old = mac("old", "Studio.example.ts.net.:7300", used: 10)
+        let new = mac("new", "studio.example.ts.net:7300", used: 20)
+        let other = mac("other", "den.example.ts.net:7300", used: 5)
+        XCTAssertEqual(HostsModel.staleDuplicates([old, new, other]).map(\.id), ["old"])
+        XCTAssertTrue(HostsModel.staleDuplicates([other, mac("tc", nil, used: 1), mac("tc2", nil, used: 2)]).isEmpty)
+    }
+
+    func testAddingAgainReplacesTheOldEntry() throws {
+        let hosts = HostsModel()
+        let a = mac("dup-a-\(UUID().uuidString)", "studio.example.ts.net:7300", used: 10)
+        let b = mac("dup-b-\(UUID().uuidString)", "studio.example.ts.net:7300", used: 20)
+        defer { hosts.remove(a); hosts.remove(b) }
+        try hosts.upsert(a)
+        try hosts.upsert(b)
+        XCTAssertEqual(hosts.hosts.filter { HostsModel.sameAddress($0.routes.tailscaleEndpoint, a.routes.tailscaleEndpoint) }.map(\.id), [b.id])
+    }
+}

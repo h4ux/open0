@@ -196,7 +196,7 @@ struct HomeView: View {
             }) { PaywallView() }
             .onChange(of: incomingLink?.id, initial: true) { openLink() }
             .fullScreenCover(item: $active) { open in
-                let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host, device: $0, hostKey: $1) },
+                let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host, device: $0, hostKey: $1, answeredAs: $2) },
                                              onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) }) }
                 switch open.kind {
                 case .screen: SessionView(model: model()).environmentObject(clipboard)
