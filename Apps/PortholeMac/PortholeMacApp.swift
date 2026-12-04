@@ -65,7 +65,7 @@ struct PortholeMacApp: App {
     }
 
     private var menuIcon: Image {
-        if model.snapshot?.session != nil { return Image("MenuActive") }
+        if model.snapshot?.session != nil || model.snapshot?.ai != nil { return Image("MenuActive") }
         if !model.permissionsOK || model.startError != nil { return Image(systemName: "exclamationmark.circle") }
         return Image("Menu")
     }

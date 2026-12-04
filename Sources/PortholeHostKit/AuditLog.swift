@@ -51,6 +51,10 @@ public final class AuditLog: @unchecked Sendable {
         case .sessionEnded(let s): return "\(s.peerName) disconnected"
         case .refused(let why): return "Refused a connection (\(why))"
         case .error(let message): return "Error: \(message)"
+        case .aiRequested(let r): return "AI: \(r.peer.detail) asked to \(r.scope.phrase)"
+        case .aiStarted(let s): return "AI: \(s.peer.detail) connected"
+        case .aiEnded(let s): return "AI: \(s.peer.detail) disconnected"
+        case .aiAction(let name, let what): return "AI: \(name): \(what)"
         }
     }
 

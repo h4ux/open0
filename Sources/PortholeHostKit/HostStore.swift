@@ -40,6 +40,9 @@ public struct HostSettings: Codable, Equatable, Sendable {
     public var shareAudio = true
     public var allowResize = true
 
+    /// AI apps on this Mac, through the local MCP socket. Off by default.
+    public var ai = AISettings()
+
     public init() {}
 
     public init(from decoder: Decoder) throws {
@@ -59,6 +62,7 @@ public struct HostSettings: Codable, Equatable, Sendable {
         shareClipboard = try c.decodeIfPresent(Bool.self, forKey: .shareClipboard) ?? d.shareClipboard
         shareAudio = try c.decodeIfPresent(Bool.self, forKey: .shareAudio) ?? d.shareAudio
         allowResize = try c.decodeIfPresent(Bool.self, forKey: .allowResize) ?? d.allowResize
+        ai = (try? c.decodeIfPresent(AISettings.self, forKey: .ai)) ?? d.ai
     }
 
     var streamConfig: ScreenStreamer.Config {
@@ -99,6 +103,8 @@ struct HostState: Codable {
     var devices: [PairedDevice] = []
     var pushGrants: [StoredPushGrant] = []
     var unlockKeys: [StoredUnlockKey] = []
+    /// AI apps the person chose "Always Allow" for.
+    var aiApps: [AIApp] = []
     /// The secrets above are blanked in the file and kept in the Keychain.
     var secretsInKeychain = false
 
@@ -114,6 +120,7 @@ struct HostState: Codable {
         devices = try c.decodeIfPresent([PairedDevice].self, forKey: .devices) ?? []
         pushGrants = try c.decodeIfPresent([StoredPushGrant].self, forKey: .pushGrants) ?? []
         unlockKeys = (try? c.decodeIfPresent([StoredUnlockKey].self, forKey: .unlockKeys)) ?? []
+        aiApps = (try? c.decodeIfPresent([AIApp].self, forKey: .aiApps)) ?? []
         secretsInKeychain = try c.decodeIfPresent(Bool.self, forKey: .secretsInKeychain) ?? false
     }
 }

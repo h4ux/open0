@@ -8,14 +8,23 @@ import PortholeHostKit
 
 setvbuf(stdout, nil, _IOLBF, 0)
 
+// What an MCP client (Claude Code, Cowork, …) starts: a pipe to the running host's AI socket.
+// Checked first: it must not load or lock the host's state, which the running host owns.
+if CommandLine.arguments.dropFirst().first == "mcp" { AIRelay.run() }
+
 let usage = """
-usage: open0-host [--pair] [--mode auto|tailscale|tailcat|both] [--port N]
+usage: open0-host mcp            relay for AI apps (MCP over stdio) to the running Open0 host
+       open0-host [--pair] [--mode auto|tailscale|tailcat|both] [--port N]
                      [--auto-revoke-days N] [--only-my-user on|off]
                      [--bitrate MBPS] [--fps N] [--max-width PX]
 
   --tailnet-terminal on|off     let devices on the tailnet open a terminal (default off)
   --allow-terminal NAME         let this paired device open a terminal
   --deny-terminal NAME          take that back
+
+  --ai on|off                   let AI apps on this Mac see the screen through `open0-host mcp` (default off)
+  --ai-control on|off           also let them use the mouse and keyboard (default off)
+  --ai-clipboard on|off         also let them read and write the clipboard (default off)
 
   --pair      show a pairing QR code at start (also: type p + Return any time)
   Settings given here are saved and shared with the menu bar app.
@@ -52,6 +61,9 @@ while let arg = it.next() {
     case "--tailnet-terminal": settings.tailnetTerminal = next { ["on": true, "off": false][$0] }
     case "--allow-terminal": setTerminal(true)
     case "--deny-terminal": setTerminal(false)
+    case "--ai": settings.ai.enabled = next { ["on": true, "off": false][$0] }
+    case "--ai-control": settings.ai.allowControl = next { ["on": true, "off": false][$0] }
+    case "--ai-clipboard": settings.ai.allowClipboard = next { ["on": true, "off": false][$0] }
     case "--bitrate": settings.bitrateMbps = next { Int($0).flatMap { $0 > 0 ? $0 : nil } }
     case "--fps": settings.fps = next { Int($0).flatMap { (1...120).contains($0) ? $0 : nil } }
     case "--max-width": settings.maxWidth = next { Int($0).flatMap { $0 >= 320 ? $0 : nil } }
@@ -77,6 +89,14 @@ final class PendingPairing: @unchecked Sendable {
 }
 let pendingPairing = PendingPairing()
 
+final class PendingAI: @unchecked Sendable {
+    private let lock = NSLock()
+    private var request: AIRequest?
+    func set(_ r: AIRequest) { lock.withLock { request = r } }
+    func take() -> AIRequest? { lock.withLock { defer { request = nil }; return request } }
+}
+let pendingAI = PendingAI()
+
 server.onEvent = { event in
     switch event {
     case .pairingOpened(let info):
@@ -96,6 +116,13 @@ server.onEvent = { event in
     case .sessionEnded(let s): print("■ \(s.peerName) disconnected")
     case .refused(let reason): print("! Refused a connection: \(reason)")
     case .error(let message): print("! \(message)")
+    case .aiRequested(let r):
+        pendingAI.set(r)
+        let says = r.says.map { " (it says it is \($0))" } ?? ""
+        print("\n\(r.peer.detail)\(says) wants to \(r.scope.phrase).\nType y + Return to allow this time, a to always allow \(r.peer.name), n to refuse.")
+    case .aiStarted(let s): print("▶︎ AI: \(s.peer.detail) connected. Type s + Return to stop it.")
+    case .aiEnded(let s): print("■ AI: \(s.peer.detail) disconnected")
+    case .aiAction(let name, let what): print("  AI: \(name) \(what)")
     case .pairingClosed, .stateChanged: break
     }
 }
@@ -118,6 +145,9 @@ if snap.tailcatActive {
     let revoke = snap.settings.autoRevokeDays > 0 ? "unused devices are revoked after \(snap.settings.autoRevokeDays) days" : "devices never expire"
     print("✓ Tailcat: ready, \(snap.devices.count) paired device(s); \(revoke)")
 }
+if snap.aiListening {
+    print("✓ AI: apps on this Mac can connect with `open0-host mcp`" + (snap.settings.ai.allowControl ? " and may ask to use the mouse and keyboard" : " (seeing only)"))
+}
 if pairAtStart || (snap.tailcatActive && snap.devices.isEmpty) {
     _ = try? await server.openPairing()
 } else {
@@ -127,6 +157,11 @@ if pairAtStart || (snap.tailcatActive && snap.devices.isEmpty) {
 Thread.detachNewThread {
     while let line = readLine() {
         let answer = line.trimmingCharacters(in: .whitespaces).lowercased()
+        if ["y", "a", "n"].contains(answer), let r = pendingAI.take() {
+            server.answerAI(r, answer == "a" ? .always : answer == "y" ? .once : .deny)
+            continue
+        }
+        if answer == "s" { server.stopAI(); continue }
         if ["y", "n"].contains(answer), let r = pendingPairing.take() {
             server.answerPairing(r, allow: answer == "y")
             continue
