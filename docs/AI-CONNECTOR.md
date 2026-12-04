@@ -16,7 +16,7 @@ What Open0 adds over a generic "computer use" server is what it already does for
 sees that someone is in control, can stop it at once, and gets a record. The plan keeps that promise for an AI.
 
 Non-goals for this plan: ChatGPT (see above), the Mac App Store build, the iPhone/iPad apps, and controlling *other*
-Macs on the tailnet (listed as a later option, decision 5).
+Macs on the tailnet (listed as a later option, open decision 2).
 
 ## 1. Architecture
 
@@ -64,12 +64,15 @@ About 40 lines, no dependencies, readable, in the plugin: connect to the socket,
 socket → stdout, exit when either side closes. If the socket is missing it answers `initialize` itself with a clear
 error ("Open0 isn't running, or AI access is off in Open0 › Settings › AI. Get Open0 at open0.dev").
 
-Language **(owner, decision 2)**: Node (`node ${CLAUDE_PLUGIN_ROOT}/relay/open0-relay.mjs`, the form the checklist
-shows) is the recommendation; the catch is that Node must be installed. A 5-line `/bin/sh` + `nc -U` script needs
-nothing extra but `nc`'s half-close behaviour is fragile and "a shell" may be held for review.
+**Decided: a small compiled Swift helper**, `${CLAUDE_PLUGIN_ROOT}/bin/open0-relay`, with no runtime dependencies
+(the owner ruled out Node, and `sh` + `nc` is too fragile). Universal (arm64 + x86_64), written against Darwin only so it
+stays well under the directory's 256 KiB per-file limit, Developer ID signed and notarized. Its source (about 100 lines)
+sits next to it in the plugin repo, and CI builds the binary from that source so a reviewer can check they match. The
+directory always holds compiled executables for a human reviewer ([checklist][checklist]): expect that, and say in the
+submission notes what the binary is and where its source is.
 
 For people outside the directory, the same relay is built into the CLI: `open0-host mcp` (embedded in Open0.app),
-so any stdio client can use it with no Node:
+so any stdio client can use it without the plugin:
 `claude mcp add open0 -- /Applications/Open0.app/Contents/MacOS/open0-host mcp` (or Cursor, Codex, etc.).
 
 ### Which Claude surfaces it reaches
@@ -100,7 +103,7 @@ are separate, as the [connector review criteria][review] ask. Results carry text
 | `key` | Control | write, destructive | A key or combination, such as `cmd+shift+t`, `return`, `escape`. Names map to HID usages. | `.key`, `KeyMap` |
 | `clipboard_read` | Clipboard | read-only | Text on the clipboard. Concealed items (password managers) are never returned. | `MacClipboard.read`, `isSecret` |
 | `clipboard_write` | Clipboard | write | Put text on the clipboard. | `MacClipboard.write` |
-| `run_command` | Commands | write, destructive | **Only if decision 1 says so.** Run one non-interactive command with `/bin/zsh -lc`, a working directory, a timeout (default 30 s, cap 10 min) and an output cap (64 KB). Direct build only. | `posix_spawn` with the same clean environment as `TerminalShell` |
+| `run_command` | Commands | write, destructive | Opt-in (§2, "The terminal question"). Run one non-interactive command with `/bin/zsh -lc`, a working directory, a timeout (default 30 s, cap 10 min) and an output cap (64 KB). Direct build only. | `posix_spawn` with the same clean environment as `TerminalShell` |
 
 Input tools take an optional `screenshot_after` (default false) so the model can act and look in one call.
 
@@ -111,12 +114,12 @@ streamer's display lookup and wake helpers.
 Why `run_command` and not `terminal`: an AI works best with "run this, give me the output", not a PTY it has to read
 back. The interactive PTY (`TerminalShell`) stays for people.
 
-### The terminal question (owner, decision 1)
+### The terminal question
 
-Recommendation: **no command tool in the first release.** Claude Code and Cowork already run commands with their own
-permission prompts and sandbox, so for Claude this tool adds risk and little value. It matters for clients without a
-shell (ChatGPT), and the ChatGPT plan can decide it there. If it exists: its own switch, off by default, direct build only
-(`TerminalShell.available`), every command in the log, and never allowed with "always" consent (see §3).
+**Decided: an opt-in `run_command`.** It has its own switch (Settings › AI › Commands), off by default, direct build
+only (`TerminalShell.available`), every command in the log, and never covered by "always" consent: each connection that
+wants it asks on the Mac (see §3). Claude Code and Cowork have their own shell, so the README says this tool is for
+clients without one. It ships in phase 3, after See and Control.
 
 ## 3. Safety
 
@@ -131,7 +134,7 @@ shell (ChatGPT), and the ChatGPT plan can decide it there. If it exists: its own
 
 The first time an app connects, Open0 shows a prompt (a window like `PairingView`):
 
-> **Claude wants to see this Mac's screen.** It asked through Open0 from *Terminal → node*. 
+> **Claude wants to see this Mac's screen.** It asked through Open0 from *Terminal → open0-relay*. 
 > [Don't Allow] [Allow Once] [Always Allow Claude]
 
 - *Allow Once* lasts for that connection. *Always* is remembered per app (by its code-signing identity) and can be
@@ -166,14 +169,13 @@ The first time an app connects, Open0 shows a prompt (a window like `PairingView
   window under the point via Accessibility, as `TextFocus` already does).
 - **Rate limits:** 10 input actions per second, 2 screenshots per second, 1000 characters per `type`, one AI
   connection at a time. A phone session and an AI session can't control at once: whoever is second is refused
-  (decision 6 can change this to "phone wins").
+  (open decision 3 can change this to "phone wins").
 
 ### Record
 
 Every AI event goes to the existing `AuditLog` (0600, on this Mac only) as new `HostEvent` cases: connected (app, scopes),
 consent given or refused, each action (`click 812,440 in Safari`, `typed 23 characters`, `key cmd+w`, `screenshot`),
-stopped, refused (reason). Typed text and clipboard contents are **never** logged, only their length. Commands, if
-decision 1 adds them, are logged in full; their output isn't.
+stopped, refused (reason). Typed text and clipboard contents are **never** logged, only their length. Commands are logged in full; their output isn't.
 
 ### Prompt injection
 
@@ -247,9 +249,10 @@ to its provider under that provider's terms), README, CHANGELOG, open0.dev page.
 open0/                              (plugin root)
 ├── .claude-plugin/plugin.json      name "open0", displayName "Open0", version, description, author,
 │                                   homepage, repository, license "Apache-2.0", keywords, privacyPolicyUrl, supportUrl
-├── .mcp.json                       { "mcpServers": { "open0": { "command": "node",
-│                                     "args": ["${CLAUDE_PLUGIN_ROOT}/relay/open0-relay.mjs"] } } }
-├── relay/open0-relay.mjs           the relay, readable, no dependencies
+├── .mcp.json                       { "mcpServers": { "open0": {
+│                                     "command": "${CLAUDE_PLUGIN_ROOT}/bin/open0-relay" } } }
+├── bin/open0-relay                 the relay, universal, signed and notarized, < 256 KiB
+├── relay/                          its Swift source and a build script; CI rebuilds and compares
 ├── skills/use-open0/SKILL.md       how to work with the tools: screenshot first, coordinates come from the last
 │                                   screenshot, re-look after acting, ask the person before anything irreversible
 ├── README.md                       the listing text (≥ 40 words): what it does, needs Open0 0.5+, what it runs and sends
@@ -260,16 +263,17 @@ No hooks and no commands: nothing runs except the relay, which keeps the securit
 layout per the [plugin manifest reference][manifest]; marketplace file per the [marketplace reference][marketplace]. The
 name avoids reserved words (`claude`, `anthropic`, `mcp`, `plugin`, …) ([checklist][checklist]).
 
-**Where it lives (owner, decision 3).** Recommendation: a small separate public repo, `open0dev/claude-plugin`,
+**Where it lives (decided: a separate repo).** A small separate public repo, `open0dev/claude-plugin`,
 with `.claude-plugin/marketplace.json` so `/plugin marketplace add open0dev/claude-plugin` also works without the
 directory. Reasons: the directory scans and revalidates on every commit of the submitted repo
 ([submit][submit]); a repo with only the plugin keeps that scan, the 50 MiB and 512-file limits, and update noise away
 from the app. The alternative is `integrations/claude-plugin/` in this repo plus a root `marketplace.json`.
 
 **Versioning.** The plugin has its own semver, raised on every change (the directory requires it). The relay doesn't
-change when tools change, because tools live in the app. The app reports its version in `initialize`; the relay's error
-says which Open0 version is needed. Nothing in the plugin needs signing; the app stays Developer ID signed and
-notarized, and the relay is plain text.
+change when tools change, because tools live in the app. Nothing new needs signing except the relay binary, which is
+signed and notarized with the same Developer ID as the app. The app reports its version in `initialize`; the relay's error
+says which Open0 version is needed. A `git clone` doesn't quarantine files, so Gatekeeper
+doesn't block the relay; notarizing it anyway keeps it valid if someone downloads it as a zip.
 
 **With the direct download.** The DMG and install script are unchanged apart from the embedded `open0-host`. The site
 gets a page: install Open0, turn on Settings › AI, then `/plugin install open0` (or the directory's Add button).
@@ -304,13 +308,12 @@ do and what it needs.
 
 | Phase | What | Effort |
 | --- | --- | --- |
-| 1. See | Socket, MCP server, `list_displays`, `screenshot`, settings switch, consent, indicator, log, `open0-host mcp`, tests | ~1 week |
-| 2. Control | Input tools, key names, hard limits, blocked apps, "person wins" pause, hotkey, rate limits, clipboard | ~1 week |
-| 3. Plugin | Plugin repo, relay, skill, README, validate, site page, submission | 2–3 days, then review time |
-| 4. Commands | Only if decision 1 says so | 2–3 days |
+| 1 + 2. See and Control (**first PR**) | Socket, MCP server, `list_displays`, `screenshot`, input tools, key names, clipboard, settings, consent, indicator, hard limits, blocked apps, "person wins" pause, hotkey, rate limits, log, `open0-host mcp`, tests | ~2 weeks |
+| 3. Commands | `run_command`, its switch and per-connection consent | 2–3 days |
+| 4. Plugin | `open0dev/claude-plugin` repo, signed relay, CI, skill, README, validate, site page, submission | 3–4 days, then review time |
 
-About 2½–3 engineer-weeks to a submitted plugin, more than the earlier 1–2 week estimate because consent, the
-indicator and the hard limits are most of the work. Phase 1 is useful by itself and is the suggested first slice.
+About 3 engineer-weeks to a submitted plugin, more than the earlier 1–2 week estimate because consent, the
+indicator and the hard limits are most of the work. The owner chose See and Control as one first PR.
 
 **Risks**
 
@@ -320,7 +323,8 @@ indicator and the hard limits are most of the work. Phase 1 is useful by itself 
   one tool across MCP clients. If that isn't enough, Phase 1 still costs only a week.
 - **Directory rules move fast.** Desktop extension listings were deprecated within about a year. Keeping the plugin a
   relay with tools in the app means a rule change touches a few files.
-- **Node.** Not every Mac has it. The error says so, and `open0-host mcp` works without it.
+- **A binary in the plugin** means a human review on every release that changes it. The relay should almost never
+  change, since the tools live in the app.
 - **Local IPC as a permission proxy.** Covered in §3; a security review of the socket and consent code before release.
 - **App Store review.** The Mac App Store build leaves the feature out in v1, so its metadata says nothing about AI
   control. Adding it there later means a sandboxed socket in the app container, a review note explaining consent, and
@@ -330,14 +334,15 @@ indicator and the hard limits are most of the work. Phase 1 is useful by itself 
 
 ## Open decisions (owner)
 
-1. **Command tool:** none in the first release (recommended), or an opt-in `run_command`.
-2. **Relay:** Node script (recommended), or `sh` + `nc`, or a compiled helper (held for review).
-3. **Plugin home:** a separate `open0dev/claude-plugin` repo (recommended), or a folder in this repo.
-4. **"Always allow" for Control:** allowed with the 30-minute lapse (proposed), or per connection only.
-5. **Other Macs:** later, an AI on one Mac could control another Mac on the tailnet through the existing Open0
+Decided on Dec 4, 2026: an opt-in `run_command` (phase 3); a compiled, signed Swift relay (no Node, no `sh` + `nc`);
+a separate `open0dev/claude-plugin` repo; See and Control together as the first implementation PR.
+
+Still open:
+
+1. **"Always allow" for Control:** allowed with the 30-minute lapse (proposed), or per connection only.
+2. **Other Macs:** later, an AI on one Mac could control another Mac on the tailnet through the existing Open0
    protocol, with that Mac's own consent. Out of scope now; worth doing?
-6. **Phone vs AI at once:** second one refused (proposed), or the phone always takes over.
-7. **First slice:** Phase 1 (See) as the first implementation PR (recommended).
+3. **Phone vs AI at once:** second one refused (proposed), or the phone always takes over.
 
 ## Sources
 
@@ -367,5 +372,5 @@ indicator and the hard limits are most of the work. Phase 1 is useful by itself 
 - MCPB manifest: <https://github.com/modelcontextprotocol/mcpb/blob/main/MANIFEST.md>
 - Claude vision (image sizing): <https://docs.claude.com/en/docs/build-with-claude/vision>
 
-Not verified: the exact image size limits for tool results in Claude Code; the MCP annotation defaults; whether the
-directory treats a `node` relay that talks to a separately installed app any differently.
+Not verified: the exact image size limits for tool results in Claude Code; the MCP annotation defaults; how the
+directory treats a plugin that needs a separately installed app.
