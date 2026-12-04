@@ -8,6 +8,7 @@
 #   fastlane ios archive_mac  Build and sign the Mac App Store app
 #   fastlane ios beta_mac     The same, and upload it to TestFlight
 #   fastlane ios direct       Build, sign (Developer ID) and notarize the direct Mac download. Publishes nothing.
+#                             prerelease:rc1 makes a release candidate (tag it v<version>-rc1, mark it a pre-release).
 #   fastlane ios beta       Build, sign and upload to TestFlight (never submits for review)
 require "tmpdir"
 default_platform(:ios)
@@ -120,7 +121,9 @@ platform :ios do
   end
 
   desc "Build, sign and notarize the direct Mac download"
-  lane :direct do
+  lane :direct do |options|
+    pre = options[:prerelease].to_s
+    UI.user_error!("prerelease must look like rc1") unless pre.empty? || pre.match?(/\Arc[1-9][0-9]{0,2}\z/)
     key = connect_key
     Dir.chdir("../Apps") { sh("xcodegen", "generate", "--quiet") }
     p8 = File.join(File.dirname(key_path), "AuthKey_#{key[:key_id]}.p8")
@@ -131,7 +134,7 @@ platform :ios do
             "-authenticationKeyIssuerID", key[:issuer_id]]
     sh("xcodebuild", "archive", "-quiet", "-project", "../Apps/Porthole.xcodeproj", "-scheme", "PortholeMac",
        "-destination", "generic/platform=macOS", "-archivePath", "#{out}/Porthole.xcarchive", *auth,
-       "CURRENT_PROJECT_VERSION=#{Time.now.utc.strftime('%Y%m%d%H%M')}", log: false)
+       "CURRENT_PROJECT_VERSION=#{Time.now.utc.strftime('%Y%m%d%H%M')}", "OPEN0_PRERELEASE=#{pre}", log: false)
     refuse_home_paths("../.build/direct/Porthole.xcarchive")
     File.write("#{out}/export.plist", { method: "developer-id", signingStyle: "automatic", teamID: team }.to_plist)
     # Developer ID: a certificate on this Mac, or cloud signing with the account signed in to Xcode.
@@ -145,6 +148,7 @@ platform :ios do
     sh("ditto", "-c", "-k", "--keepParent", app, zip)
     sh("spctl", "--assess", "--type", "execute", "--verbose", app)
     version = sh("plutil", "-extract", "CFBundleShortVersionString", "raw", "#{app}/Contents/Info.plist", log: false).strip
+    version += "-#{pre}" unless pre.empty?
     # Release assets: Open0-<v>-mac.zip for the updater, and Porthole-<v>-mac.zip with the same app named
     # Porthole.app, which is what 0.3.x copies look for to update themselves. They rename it to Open0.app next time.
     FileUtils.mv(zip, "#{out}/Open0-#{version}-mac.zip")

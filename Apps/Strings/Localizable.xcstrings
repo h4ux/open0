@@ -2615,6 +2615,46 @@
         }
       }
     },
+    "Also offers release candidates: newer versions that are still being tested.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bietet auch Release Candidates an: neuere Versionen, die noch getestet werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También ofrece versiones candidatas: versiones más nuevas que aún se están probando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propose aussi les versions candidates : des versions plus récentes encore en test."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Propone anche le release candidate: versioni più recenti ancora in fase di test."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リリース候補版も提供します。テスト中の新しいバージョンです。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Também oferece versões candidatas: versões mais novas que ainda estão em teste."
+          }
+        }
+      }
+    },
     "Also require my own Tailscale user": {
       "localizations": {
         "de": {
@@ -8697,6 +8737,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Obter Ajuda continua grátis"
+          }
+        }
+      }
+    },
+    "Get beta updates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beta-Updates erhalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibir actualizaciones beta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recevoir les mises à jour bêta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricevi gli aggiornamenti beta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ベータ版のアップデートを受け取る"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receber atualizações beta"
           }
         }
       }

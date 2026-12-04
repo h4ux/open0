@@ -8,6 +8,7 @@
   fields, the lock screen, password managers and Open0 itself are off-limits; everything is in the connection log.
   GitHub version only.
 - Command line: `open0-host mcp`, and `--ai`, `--ai-control` and `--ai-clipboard`.
+- Mac (download from GitHub): Settings › About › Updates has "Get beta updates". With it on, the Mac also updates to release candidates (tags like v0.5.0-rc1); a release candidate comes before its final release.
 
 ## 0.4.2
 
