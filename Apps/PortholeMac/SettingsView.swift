@@ -9,6 +9,9 @@ struct SettingsView: View {
         TabView {
             GeneralSettings().tabItem { Label("General", systemImage: "gearshape") }
             AccessSettings().tabItem { Label("Access", systemImage: "lock.shield") }
+            if !Sandbox.active {
+                AISettingsView().tabItem { Label("AI", systemImage: "sparkles") }
+            }
             QualitySettings().tabItem { Label("Quality", systemImage: "sparkles.tv") }
             AboutSettings().tabItem { Label("About", systemImage: "info.circle") }
         }
@@ -150,7 +153,7 @@ private struct AccessSettings: View {
                     LabeledContent("Connection log") {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([log]) }
                     }
-                    Text("Open0 keeps a record on this Mac of when devices connect, pair or are turned away. It stays on this Mac and is never sent anywhere.")
+                    Text("Open0 keeps a record on this Mac of when devices and AI apps connect, pair, act or are turned away. It stays on this Mac and is never sent anywhere.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
