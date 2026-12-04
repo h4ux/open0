@@ -197,6 +197,18 @@ final class AIConnection: MCPToolProvider, @unchecked Sendable {
 
     // MARK: Control
 
+    /// Right after the person approves (Touch ID or password), the approval sheet is still in front for a moment.
+    /// Within a few seconds of an answer, give it up to two seconds to go away before refusing.
+    private func settled(_ check: () -> String?) async -> String? {
+        var why = check()
+        let deadline = Date().addingTimeInterval(2)
+        while why != nil, Date().timeIntervalSince(answeredAt) < 4, Date() < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(100))
+            why = check()
+        }
+        return why
+    }
+
     private func control(_ host: AIHost, _ name: String, _ a: [String: JSONValue]) async throws -> MCPToolResult {
         // Without it macOS drops posted events silently, and every action would claim to be done.
         guard InputInjector.hasAccessibility(prompt: false) else {
@@ -227,7 +239,7 @@ final class AIConnection: MCPToolProvider, @unchecked Sendable {
 
         case "click":
             let (shot, p) = try target(a, "x", "y")
-            if let why = AIGuard.refusal(at: p, blocked: blocked) { throw Refusal(message: why) }
+            if let why = await settled({ AIGuard.refusal(at: p, blocked: blocked) }) { throw Refusal(message: why) }
             let button: MouseButton
             switch a["button"]?.string ?? "left" {
             case "left": button = .left
@@ -252,7 +264,7 @@ final class AIConnection: MCPToolProvider, @unchecked Sendable {
         case "drag":
             let (shot, from) = try target(a, "from_x", "from_y")
             let (_, to) = try target(a, "to_x", "to_y")
-            for p in [from, to] { if let why = AIGuard.refusal(at: p, blocked: blocked) { throw Refusal(message: why) } }
+            for p in [from, to] { if let why = await settled({ AIGuard.refusal(at: p, blocked: blocked) }) { throw Refusal(message: why) } }
             injector.displayID = shot.display
             let f = shot.normalized(from), t = shot.normalized(to)
             send([.pointerMove(x: f.x, y: f.y), .button(.left, down: true, clickCount: 1)])
@@ -267,7 +279,7 @@ final class AIConnection: MCPToolProvider, @unchecked Sendable {
 
         case "scroll":
             let (shot, p) = try target(a, "x", "y")
-            if let why = AIGuard.refusal(at: p, blocked: blocked) { throw Refusal(message: why) }
+            if let why = await settled({ AIGuard.refusal(at: p, blocked: blocked) }) { throw Refusal(message: why) }
             let dx = min(max(a["dx"]?.double ?? 0, -100), 100), dy = min(max(a["dy"]?.double ?? 0, -100), 100)
             let n = shot.normalized(p)
             injector.displayID = shot.display
@@ -280,14 +292,14 @@ final class AIConnection: MCPToolProvider, @unchecked Sendable {
         case "type":
             guard let text = a["text"]?.string else { throw Refusal(message: "text is required.") }
             guard text.count <= AIPolicy.maxTypeLength else { throw Refusal(message: "At most \(AIPolicy.maxTypeLength) characters per call.") }
-            if let why = AIGuard.typingRefusal(blocked: blocked) { throw Refusal(message: why) }
+            if let why = await settled({ AIGuard.typingRefusal(blocked: blocked) }) { throw Refusal(message: why) }
             send([.text(text)])
             // Never what was typed: it could be anything.
             what = "typed \(text.count) characters\(Self.frontApp)"
 
         case "key":
             guard let keys = a["keys"]?.string else { throw Refusal(message: "keys is required.") }
-            if let why = AIGuard.typingRefusal(blocked: blocked) { throw Refusal(message: why) }
+            if let why = await settled({ AIGuard.typingRefusal(blocked: blocked) }) { throw Refusal(message: why) }
             let combo: AIKeys.Combo
             do { combo = try AIKeys.parse(keys, layout: AIKeys.layoutKey(KeyStrokes.current())) } catch {
                 throw Refusal(message: "Unknown key in “\(keys)”. Use names such as cmd, shift, option, control, return, escape, tab, space, up, f5, or one character.")
