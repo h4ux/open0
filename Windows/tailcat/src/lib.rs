@@ -446,27 +446,4 @@ mod tests {
             assert!(generate_keys().is_err());
         }
     }
-
-    /// Needs a built library and the network: `TAILCAT_LIB=/path/libtailcat.dylib cargo test -- --ignored`.
-    #[test]
-    #[ignore]
-    fn starts_a_server() {
-        load(std::env::var_os("TAILCAT_LIB").as_deref().map(Path::new)).unwrap();
-        let keys = generate_keys().unwrap();
-        assert!(keys.public_key.starts_with("nodekey:"));
-        let throwaway = generate_keys().unwrap();
-        let server = Server::new(&ServerConfig {
-            private_key: Some(keys.private_key),
-            preshared_key: Some(keys.preshared_key),
-            allowed_clients: Some(vec![throwaway.public_key]),
-            ..Default::default()
-        })
-        .unwrap();
-        let listener = server.listen(7300).unwrap();
-        server.start().unwrap();
-        let address = server.address().unwrap();
-        assert!(parse_address(&address).unwrap().get("region_id").is_some());
-        server.close();
-        assert!(listener.accept().is_err());
-    }
 }

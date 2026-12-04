@@ -139,6 +139,8 @@ follow-up) and ARM64 builds.
 ## Risks
 
 - **SmartScreen and antivirus.** See above. This is the largest non-code risk.
+- **Manifest.** Any exe that loads `libtailcat.dll` needs a manifest that declares Windows 10+ support, or Tailcat's
+  Go code sees an old Windows version and panics (found by CI). The app embeds one, and so do the test binaries.
 - **UAC.** While a UAC prompt is up, the helper sees a black screen and input is blocked. Tell the
   user, and show "Waiting for the person to answer a Windows prompt".
 - **Per-monitor DPI.** The process is per-monitor-v2 aware. Pointer positions are normalized to the

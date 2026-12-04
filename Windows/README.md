@@ -40,7 +40,7 @@ With a `libtailcat` built for your system (`go build -buildmode=c-shared` in `ve
 these run over real Tailcat relays:
 
 ```sh
-TAILCAT_LIB=/path/to/libtailcat.dylib cargo test -p open0-tailcat -- --ignored
+TAILCAT_LIB=/path/to/libtailcat.dylib cargo test -p open0-tailcat --test real -- --ignored
 TAILCAT_LIB=/path/to/libtailcat.dylib cargo test -p open0-host --test real_tailcat -- --ignored
 ```
 

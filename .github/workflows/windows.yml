@@ -41,7 +41,7 @@ jobs:
       - name: Tailcat end to end
         run: |
           $env:TAILCAT_LIB = (Resolve-Path target/release/libtailcat.dll).Path
-          cargo test -p open0-tailcat -- --ignored
+          cargo test -p open0-tailcat --test real -- --ignored
           cargo test -p open0-host --test real_tailcat -- --ignored --nocapture
       - name: Installer
         run: |
