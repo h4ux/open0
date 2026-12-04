@@ -6,7 +6,7 @@ reach from a phone are servers with no screen. Screen sharing and input come lat
 protocol v1 ([PROTOCOL.md](PROTOCOL.md)) and, to a client, looks like a Mac host that offers a
 terminal and no screen yet.
 
-Status (Dec 4, 2026): plan only. Nothing is built. Open decisions are at the end.
+Status (Dec 4, 2026): plan agreed (decisions at the end). Milestone 0 is in progress.
 
 ## What the user sees
 
@@ -281,14 +281,15 @@ Terminal MVP ≈ **7 weeks**; the screen is a separate, larger project.
 Windows can pick up terminals (ConPTY behind the same trait) and Tailscale mode after milestones 1 and 3
 for roughly a week.
 
-## Open decisions
+## Decisions (agreed Dec 4, 2026)
 
-1. **Workspace:** rename `Windows/` to a shared workspace (name?) inside PR #21 before it merges, or right after.
-2. **Terminal defaults:** on for Connect and Get Help, off for Tailscale mode (table above)?
-3. **Login model:** v1 runs as one user and refuses root by default; per-device user mapping as a later
-   root service. OK?
-4. **Get Help on Linux v1 is terminal-only.** Keep Get Help in v1, or Connect only until the screen ships?
-5. **Tailcat linking:** static single binary (recommended) or `libtailcat.so` beside it.
-6. **Channels for v1:** install.sh + tarball and .deb/.rpm repos (recommended); AppImage/Flatpak with the desktop app.
-7. **Client PR now** (`hostsScreen`, `linux`/`pc` kinds), or rely on the refusal message for a while.
-8. **tmux opt-in** for shells that survive service restarts: v1 or later?
+1. **Workspace:** `Windows/` becomes the shared workspace `native/`, in a PR stacked on PR #21
+   (milestone 0), so #21 itself doesn't change.
+2. **Terminal defaults:** on for Connect and Get Help, off for Tailscale mode (table above).
+3. **Login model:** v1 runs as one user and refuses root by default; per-device user mapping is a later
+   root service.
+4. **Get Help stays in v1**, terminal-only until the screen ships.
+5. **Tailcat linking:** a static single binary (Go `c-archive`), with `libtailcat.so` as the fallback.
+6. **Channels for v1:** install.sh + tarball and .deb/.rpm repositories; AppImage/Flatpak with the desktop app.
+7. **Client PR now:** `hostsScreen` and the `linux`/`pc` kinds, in one small PR.
+8. **tmux opt-in:** later, not v1.
