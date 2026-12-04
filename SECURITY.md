@@ -15,7 +15,9 @@ Only the latest code on `main` is supported while Open0 is pre-alpha.
 
 Every Mac release is signed with a Developer ID and notarized by Apple, and lists its
 checksums in `SHA256SUMS`. To check a download, put it next to that file and run
-`shasum -a 256 -c SHA256SUMS --ignore-missing`, then `spctl -a -vv /Applications/Open0.app`,
+`shasum -a 256 -c SHA256SUMS --ignore-missing`. `SHA256SUMS.sig` signs that file: check it with
+`ssh-keygen -Y verify -f docs/keys/allowed_signers -I open0-release -n file -s SHA256SUMS.sig < SHA256SUMS`
+(using this repository's `docs/keys/allowed_signers`). Then run `spctl -a -vv /Applications/Open0.app`,
 which should say `Notarized Developer ID`. The install script on open0.dev checks the
 disk image's checksum before installing.
 

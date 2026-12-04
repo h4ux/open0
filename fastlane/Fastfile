@@ -157,10 +157,13 @@ platform :ios do
     sh("../scripts/make-dmg.sh", app, dmg)
     sh("xcrun", "notarytool", "submit", dmg, "--wait", "--key", p8, "--key-id", key[:key_id], "--issuer", key[:issuer_id], log: false)
     sh("xcrun", "stapler", "staple", dmg)
-    # Checksums for the release page: upload SHA256SUMS with the other three files.
+    # Checksums for the release page: upload SHA256SUMS and SHA256SUMS.sig with the other three files.
     Dir.chdir(out) do
       sums = sh("shasum", "-a", "256", "Open0-#{version}.dmg", "Open0-#{version}-mac.zip", "Porthole-#{version}-mac.zip", log: false)
       File.write("SHA256SUMS", sums)
+      # Signed with the release key in docs/keys/allowed_signers (OPEN0_SIGNING_KEY, default below).
+      key = File.expand_path(ENV.fetch("OPEN0_SIGNING_KEY", "~/.ssh/id_ed25519_open0_signing"))
+      sh("ssh-keygen", "-Y", "sign", "-f", key, "-n", "file", "SHA256SUMS") if File.exist?(key)
       UI.message(sums)
     end
   end
