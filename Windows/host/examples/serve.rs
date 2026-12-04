@@ -2,10 +2,15 @@
 //! Runs the engine with real Tailcat on any OS, with no screen or input: for trying pairing
 //! and sessions from the Open0 apps before the Windows app can.
 //!
-//!   cargo run -p open0-host --example serve -- /path/to/libtailcat.(dylib|so|dll) [help|connect]
+//!   cargo run -p open0-host --example serve -- /path/to/libtailcat.(dylib|so|dll) [help|connect] [--yes]
 //!
 //! It prints a pairing link (secret: anyone with it can ask to pair), asks before allowing a
-//! device, and logs the input it receives. State is kept in memory only.
+//! device (`--yes` allows the first one without asking, for scripted tests), and logs the input
+//! it receives. State is kept in memory only. `OPEN0_DEBUG=1` also logs each accepted connection.
+//!
+//! To try it from the iOS Simulator, build the app signed (ad hoc is enough): an unsigned build
+//! can't use the Keychain, so it dials with a new Tailcat key each time and the host's allowlist
+//! never lets the session in.
 
 use open0_host::engine::Snapshot;
 use open0_host::{net::Tailcat, store::Store, Access, Desktop, Event, Host, NoVideo, Timing, Video, VideoOut};
@@ -28,9 +33,10 @@ impl Desktop for LogDesktop {
 }
 
 fn main() {
-    let mut args = std::env::args().skip(1);
-    let lib = args.next().expect("usage: serve <libtailcat path> [help|connect]");
-    let access = if args.next().as_deref() == Some("connect") { Access::Trusted } else { Access::Help };
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let lib = args.first().expect("usage: serve <libtailcat path> [help|connect] [--yes]");
+    let access = if args.iter().any(|a| a == "connect") { Access::Trusted } else { Access::Help };
+    let mut auto_allow = args.iter().any(|a| a == "--yes");
     open0_tailcat::load(Some(lib.as_ref())).expect("load libtailcat");
 
     let (tx, rx) = mpsc::channel();
@@ -53,6 +59,12 @@ fn main() {
     for e in rx {
         match e {
             Event::PairingRequest(p) => {
+                if auto_allow {
+                    println!("{} wants to connect. Code {}. Allowed (--yes)", p.name, p.code);
+                    auto_allow = false; // the link is single-use anyway
+                    host.answer_pairing(p.id, true);
+                    continue;
+                }
                 println!("{} wants to connect. Code {}. Allow? [y/N]", p.name, p.code);
                 let mut line = String::new();
                 let _ = stdin.lock().read_line(&mut line);

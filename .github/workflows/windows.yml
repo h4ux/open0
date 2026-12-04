@@ -43,6 +43,9 @@ jobs:
           $env:TAILCAT_LIB = (Resolve-Path target/release/libtailcat.dll).Path
           cargo test -p open0-tailcat --test real -- --ignored
           cargo test -p open0-host --test real_tailcat -- --ignored --nocapture
+      # SendInput on the runner's desktop: pointer, keys, Command as Ctrl, releaseAll.
+      - name: Input on the desktop
+        run: cargo test --release -p open0-helper -- --ignored --nocapture
       - name: Installer
         run: |
           $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source

@@ -179,3 +179,54 @@ impl Desktop for WinDesktop {
         Box::new(NoVideo)
     }
 }
+
+/// Real input on this PC's desktop. Ignored by default because it moves the pointer and presses
+/// keys; CI runs it on the Windows runner, whose session has a desktop.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use open0_proto::keymap::hid;
+
+    fn cursor() -> (i32, i32) {
+        let mut p = POINT::default();
+        unsafe {
+            let _ = GetCursorPos(&mut p);
+        }
+        (p.x, p.y)
+    }
+
+    fn is_down(vk: VIRTUAL_KEY) -> bool {
+        unsafe { GetAsyncKeyState(vk.0 as i32) as u16 & 0x8000 != 0 }
+    }
+
+    #[test]
+    #[ignore]
+    fn input_reaches_the_desktop() {
+        let d = WinDesktop::default();
+        let (w, h) = primary_size();
+        eprintln!("primary display {w}x{h}");
+
+        d.input(&InputEvent::PointerMove { x: 0.25, y: 0.5 }, true);
+        let (x, y) = cursor();
+        let (ex, ey) = (((w - 1) as f64 * 0.25).round() as i32, ((h - 1) as f64 * 0.5).round() as i32);
+        assert!((x - ex).abs() <= 1 && (y - ey).abs() <= 1, "pointer at {x},{y}, expected {ex},{ey}");
+
+        d.input(&InputEvent::PointerDelta { dx: 10.0, dy: 0.0 }, true);
+        let (x2, y2) = cursor();
+        assert!(x2 > x && (y2 - y).abs() <= 1, "delta moved the pointer to {x2},{y2} from {x},{y}");
+
+        // Command is Ctrl by default.
+        d.input(&InputEvent::Key { hid_usage: hid::LEFT_GUI, down: true }, true);
+        assert!(is_down(VK_CONTROL), "Command should hold Ctrl");
+        d.input(&InputEvent::Key { hid_usage: 0x04, down: true }, true); // a
+        assert!(is_down(VK_A), "a should be down");
+        d.input(&InputEvent::ReleaseAll {}, true);
+        assert!(!is_down(VK_CONTROL) && !is_down(VK_A), "releaseAll should lift every key");
+
+        // Shift alone has no effect on whatever window has focus.
+        d.input(&InputEvent::Key { hid_usage: hid::LEFT_SHIFT, down: true }, false);
+        assert!(is_down(VK_SHIFT));
+        d.input(&InputEvent::Key { hid_usage: hid::LEFT_SHIFT, down: false }, false);
+        assert!(!is_down(VK_SHIFT));
+    }
+}

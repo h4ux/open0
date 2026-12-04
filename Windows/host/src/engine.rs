@@ -512,6 +512,9 @@ impl Inner {
         let inner = self.clone();
         thread::spawn(move || {
             while let Ok(stream) = listener.accept() {
+                if std::env::var_os("OPEN0_DEBUG").is_some() {
+                    eprintln!("open0: accepted ({via:?})");
+                }
                 let inner = inner.clone();
                 thread::spawn(move || inner.handle(stream, via));
             }
@@ -621,6 +624,7 @@ impl Inner {
     }
 
     fn refuse(tx: &Sender, reason: &str) -> io::Result<()> {
+        eprintln!("open0: refused: {reason}");
         tx.send_json(MessageType::Refused, &Refused::new(reason))
     }
 

@@ -5,7 +5,9 @@ Mac or iPhone can help a Windows user. It speaks wire protocol v1 ([PROTOCOL.md]
 Tailcat only. To a client, it looks like a Mac host with most extras turned off.
 
 Status (Dec 4, 2026): skeleton in `Windows/` (see [its README](../Windows/README.md)). No video yet.
-Nothing has run on Windows yet: see "What is verified" below.
+It builds, tests and packages on a Windows runner, and today's iPhone app pairs and controls the engine
+(on a Mac, without a picture). The app itself hasn't been run by a person on a Windows PC yet: see
+"What is verified" below.
 
 ## What the user sees
 
@@ -157,7 +159,11 @@ follow-up) and ARM64 builds.
    devices, sessions, auto-revoke), DPAPI store, window with the two buttons, tray, sign-in prompt,
    SendInput, installer script, CI job on a Windows runner.
 2. Run it on Windows: the first session from an iPhone and a Mac, with input but no picture.
-   Fix what the Windows CI job and real use turn up.
+   Fix what the Windows CI job and real use turn up. *Done so far:* the CI job passes (build, tests,
+   real Tailcat from Windows, installer) and checks `SendInput` on the runner's desktop; the iPhone app
+   (with the client PR) pairs, connects and sends input to the engine for Get Help and Connect, and
+   forgets the Get Help entry when the session ends. *Left:* a person running the installed app on a
+   Windows PC, and a session from the Mac app.
 3. Capture + H.264 (Windows Graphics Capture → Media Foundation), quality levels, DPI and
    several monitors. `docs/SPIKE.md` rows for Windows.
 4. Signing (SignPath), release builds, download page.
@@ -171,6 +177,9 @@ Effort: about 6–8 weeks to a usable MVP, as estimated before.
 | Wire framing, JSON messages, video payloads, pairing link, pairing code, session HMAC, HostProof, key map | `cargo test` on macOS. Golden values come from the Swift code (`JSONEncoder`, `URLComponents`, CryptoKit) |
 | Engine: pairing, the code prompt, single-use links, Get Help end and grace time, trusted devices, removal, terminal refusal | `cargo test` with an in-memory network, and a client that speaks like the apps |
 | Tailcat wrapper and engine over real relays: Get Help pairs, connects, authenticates, keeps a stranger out, and ends | Ignored tests, run on macOS against `libtailcat.dylib` built from the pinned commit |
-| Windows app (window, tray, DPAPI, Run key, SendInput) | **Type-checked only** (`cargo check`/`clippy --target x86_64-pc-windows-msvc`). Not linked or run yet. The CI job builds, tests and packages it on `windows-2025` |
-| Installer | Script only, until the CI job runs it |
-| Today's iPhone/Mac apps against this host | Not yet. Needs milestone 2 |
+| Tailcat DLL on Windows | CI on `windows-2025`: builds `libtailcat.dll` from the pinned commit and runs the real-relay tests with it |
+| `SendInput` (pointer, keys, Command as Ctrl, releaseAll) | CI: an ignored test run on the runner's desktop, checked with `GetCursorPos` and `GetAsyncKeyState` |
+| Windows app (window, tray, DPAPI, Run key) | Built in release by CI. **Not run by a person yet** |
+| Installer | Built by CI (`iscc`, uploaded unsigned). Not installed by hand yet |
+| Today's iPhone app against this host | iOS Simulator, client PR build, against `examples/serve` on a Mac over real relays: Get Help and Connect pair (code shown), connect with HostProof, show a blank picture, send pointer, clicks and keys; the Get Help entry is removed when the session closes, the trusted one stays |
+| Today's Mac app against this host | Not yet |
