@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import Combine
 import PortholeCore
 import UIKit
 import XCTest
@@ -17,9 +18,9 @@ final class DemoTests: XCTestCase {
     }
     override func tearDown() async throws { model.stop() }
 
-    private func until(_ what: String = "", _ test: @escaping () -> Bool) async throws {
+    private func until(_ what: String = "", seconds: Int = 20, _ test: @escaping () -> Bool) async throws {
         // Generous so a loaded CI machine doesn't flake on the demo's streaming pipeline.
-        for _ in 0..<400 { if test() { return }; try await Task.sleep(for: .milliseconds(50)) }
+        for _ in 0..<(seconds * 20) { if test() { return }; try await Task.sleep(for: .milliseconds(50)) }
         XCTFail("timed out \(what)")
     }
 
@@ -62,8 +63,14 @@ final class DemoTests: XCTestCase {
     func testFilesAreRefusedPolitely() async throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("a.txt")
         try Data("hi".utf8).write(to: url)
+        // A notice shows for only 4 seconds, and file work runs on a low-priority queue, so a busy
+        // machine can miss it by polling: keep every notice, and allow time for the round trip.
+        let seen = Notices()
+        let watch = model.extras.$notice.sink { if let n = $0 { seen.add(n) } }
+        defer { watch.cancel() }
+        try await until("files") { self.model.extras.hasClipboard }
         model.extras.send([url])
-        try await until("refusal") { self.model.extras.notice?.contains("a.txt") == true }
+        try await until("refusal", seconds: 60) { seen.contains("a.txt") }
         XCTAssertNil(model.extras.progress)
     }
 
@@ -98,4 +105,11 @@ final class DemoTests: XCTestCase {
         try await until("end") { if case .ended = t.state { return true }; return false }
         t.stop()
     }
+}
+
+private final class Notices: @unchecked Sendable {
+    private let lock = NSLock()
+    private var all: [String] = []
+    func add(_ n: String) { lock.withLock { all.append(n) } }
+    func contains(_ text: String) -> Bool { lock.withLock { all.contains { $0.contains(text) } } }
 }
