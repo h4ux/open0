@@ -128,6 +128,33 @@ that switch is on; limit it with the ACL or "Also require my own Tailscale user"
 - The other end can't read or write the phone's clipboard or open links by itself.
 - The App Store version is sandboxed and can't host a terminal.
 
+## AI apps (Mac)
+
+Settings › AI lets AI apps on the same Mac, such as Claude Code, see the screen and, if allowed, use the mouse and
+keyboard through `open0-host mcp` (plan: `docs/AI-CONNECTOR.md`). It is off by default, and the App Store version
+doesn't have it.
+
+- **No network listener.** AI apps reach Open0 through a Unix socket in Open0's folder, created 0600 only while
+  Settings › AI is on. Connections from another user are refused.
+- **A local door is still a door.** Elsewhere Open0 refuses programs on the Mac itself; this socket is the exception.
+  Any program running as you could connect, and Open0 holds Screen Recording and Accessibility, so it must not become a
+  way around macOS's own prompts. Every app needs the person's *Allow* on the Mac, scope by scope (seeing,
+  control, clipboard), each behind its own switch in Settings. The prompt names the app found by walking up the
+  connecting process's parents. "Always Allow" is remembered by the app's code-signing team and identifier, or its path
+  if it has none, never by the name a client gives itself, which is shown only as "it says it is …". With the app lock
+  on, "Always Allow" and control ask for it.
+- **Visible and stoppable.** A bar that can't be hidden shows the connected app, with Stop; ⌃⌥⌘. stops it too. Stop
+  releases every key and button and makes the app ask again. Real mouse use pauses AI input, and the AI has to take a
+  new screenshot before acting again. A connected device always comes first, and only one AI app acts at a time.
+- **Out of reach, in code:** the lock screen (no screenshots, no input, and never the saved-password unlock), password
+  fields (secure input), Open0's own windows, system approval dialogs, and apps on the blocked list (password managers
+  to start with), which are also left out of screenshots. A control grant lapses after 30 minutes without use.
+- **Limits:** 10 actions and 2 screenshots a second, 1000 characters per `type`.
+- **Log:** connections, answers, refusals and every action go to the connection log, without typed text or clipboard
+  contents. Screenshots are logged at most once a minute.
+- **What it can't stop:** with control on, an AI app that is fooled by something on screen (prompt injection) can do in
+  other apps whatever you could do with the mouse and keyboard. Keep control off unless you need it, and watch the bar.
+
 ## App lock
 
 Optional, off by default. iPhone and iPad: opening the app asks for Face ID, Touch ID or the passcode.

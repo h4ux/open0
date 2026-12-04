@@ -33,6 +33,10 @@ final class HostModel: ObservableObject {
         didSet { UserDefaults.standard.set(showInUseBar, forKey: "inUseBar"); updateInUseBar() }
     }
     private let inUseBar = InUseBarController()
+    /// An AI app's bar sits under a device's and can't be turned off.
+    private let aiBar = InUseBarController(row: 1)
+    private let aiConsent = AIConsentController()
+    private let aiHotKey = AIHotKey()
     private var askedAccessibility = false
     private var lastRefusalNotice = Date.distantPast
 
@@ -55,6 +59,7 @@ final class HostModel: ObservableObject {
         server?.onEvent = { [weak self] event in
             Task { @MainActor in self?.handle(event) }
         }
+        aiHotKey.action = { [weak self] in self?.stopAI() }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         startPermissionPolling()
         followScreenLock()
@@ -107,6 +112,47 @@ final class HostModel: ObservableObject {
     func refresh() {
         snapshot = server?.snapshot()
         updateInUseBar()
+        updateAI()
+    }
+
+    // MARK: AI apps
+
+    private func updateAI() {
+        let ai = snapshot?.ai
+        aiBar.show(key: ai?.barKey) { AIInUseBar(status: ai!) { [weak self] in self?.stopAI() } }
+        aiConsent.show(snapshot?.aiRequest) { [weak self] request, consent in self?.answerAI(request, consent) }
+        aiHotKey.set(snapshot?.aiListening == true)
+    }
+
+    func stopAI() {
+        server?.stopAI()
+        refresh()
+    }
+
+    func answerAI(_ request: AIRequest, _ consent: AIConsent) {
+        Task {
+            // Remembering an app, or letting one use the mouse and keyboard, is more access: it asks like the rest.
+            if consent == .always || request.scope == .control,
+               !(await AppLock.shared.require(String(localized: "let \(request.peer.name) \(request.scope.ask)"))) {
+                server?.answerAI(request, .deny)
+                return refresh()
+            }
+            server?.answerAI(request, consent)
+            refresh()
+        }
+    }
+
+    func forgetAIApp(_ id: String) {
+        server?.forgetAIApp(id: id)
+        refresh()
+    }
+
+    /// Turning something on asks first; turning it off never does.
+    func setAI(_ key: WritableKeyPath<AISettings, Bool>, _ on: Bool) {
+        Task {
+            if on, !(await AppLock.shared.require(String(localized: "let AI apps use this Mac"))) { return }
+            update { $0.ai[keyPath: key] = on }
+        }
     }
 
     private func updateInUseBar() {
@@ -151,7 +197,13 @@ final class HostModel: ObservableObject {
                 lastRefusalNotice = Date()
                 notify(String(localized: "Connection refused"), reason)
             }
-        case .stateChanged:
+        case .aiStarted(let s):
+            notify(String(localized: "\(s.peer.name) connected to Open0"), String(localized: "An AI app can now use this Mac as you allowed. Press ⌃⌥⌘. to stop it."))
+        case .aiEnded(let s):
+            notify(String(localized: "\(s.peer.name) disconnected"), String(localized: "It can no longer use this Mac until it connects again."))
+        case .aiRequested:
+            NSApp.activate(ignoringOtherApps: true)
+        case .aiAction, .stateChanged:
             break
         }
         refresh()

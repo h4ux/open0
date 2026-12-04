@@ -174,8 +174,8 @@ The first time an app connects, Open0 shows a prompt (a window like `PairingView
 ### Record
 
 Every AI event goes to the existing `AuditLog` (0600, on this Mac only) as new `HostEvent` cases: connected (app, scopes),
-consent given or refused, each action (`click 812,440 in Safari`, `typed 23 characters`, `key cmd+w`, `screenshot`),
-stopped, refused (reason). Typed text and clipboard contents are **never** logged, only their length. Commands are logged in full; their output isn't.
+consent given or refused, each action (`click 812,440 in Safari`, `typed 23 characters`, `key cmd+w`), screenshots
+at most once a minute (so a busy session doesn't push everything else out of the capped log), stopped, refused (reason). Typed text and clipboard contents are **never** logged, only their length. Commands are logged in full; their output isn't.
 
 ### Prompt injection
 

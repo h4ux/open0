@@ -22,6 +22,9 @@ receive your screen, input, keys, Mac names or the addresses of your Macs.
 - **Saved Mac passwords (only if you save one)** stay in this device's Keychain behind Face ID, Touch ID or Optic ID, and are never
   synced. When you log in, the password goes encrypted to that Mac only, which types it on its lock screen and doesn't keep it.
 - **On your Mac:** settings, keys and paired devices are kept in a file only your user can read.
+- **AI apps (Mac, off by default):** when you allow an AI app such as Claude Code in Settings › AI, Open0 gives it
+  screenshots, and clipboard text if you allowed that, over a local connection on the Mac. That app sends what it
+  gets to its AI service under that provider's terms; Open0 itself sends nothing and its developers receive nothing.
 - **Camera** is used only to scan a pairing code. Images are not saved.
 - **Local network** access is used to connect directly to your Macs.
 

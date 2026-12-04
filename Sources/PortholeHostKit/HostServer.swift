@@ -29,6 +29,12 @@ public enum HostEvent: Sendable {
     case sessionEnded(SessionInfo)
     case refused(String)
     case error(String)
+    /// An AI app asks for a scope. Answer with `answerAI`.
+    case aiRequested(AIRequest)
+    case aiStarted(AIStatus)
+    case aiEnded(AIStatus)
+    /// Something an AI app did, or was refused, in words for the log. Never typed text or clipboard contents.
+    case aiAction(name: String, what: String)
 }
 
 public struct PairingInfo: Sendable, Equatable {
@@ -52,6 +58,14 @@ public struct HostSnapshot: Sendable {
     public var running: Bool
     /// Devices that saved this Mac's password.
     public var savedLogins: [String] = []
+    /// The AI app connected through the local socket, if any.
+    public var ai: AIStatus?
+    /// An AI app waiting for the person's answer.
+    public var aiRequest: AIRequest?
+    /// Apps the person chose "Always Allow" for.
+    public var aiApps: [AIApp] = []
+    /// The AI socket exists (Settings › AI is on and the host is running).
+    public var aiListening = false
 }
 
 public final class HostServer: @unchecked Sendable {
@@ -85,6 +99,8 @@ public final class HostServer: @unchecked Sendable {
     /// Asks the person at this Mac about a device that has the pairing code.
     public struct PairingRequest: Sendable, Equatable { public let id: UUID; public let name: String; public let code: String }
     private var awaiting: (request: PairingRequest, answer: CheckedContinuation<Bool, Never>)?
+    /// AI apps on this Mac, over a local socket. See docs/AI-CONNECTOR.md.
+    private var ai: AIHost!
 
     private struct PairingWindow {
         let id = UUID()
@@ -101,6 +117,9 @@ public final class HostServer: @unchecked Sendable {
         audit = AuditLog(directory: store.url.deletingLastPathComponent())
         push = PushSender(store: store)
         hostName = Host.current().localizedName ?? "Mac"
+        ai = AIHost(directory: store.url.deletingLastPathComponent(), store: store,
+                    phoneInControl: { [weak self] in self?.phoneInControl ?? false },
+                    emit: { [weak self] in self?.emit($0) })
     }
 
     public var hostID: String { store.snapshot.hostID }
@@ -108,12 +127,14 @@ public final class HostServer: @unchecked Sendable {
 
     public func snapshot() -> HostSnapshot {
         let state = store.snapshot
+        let (aiStatus, aiRequest, aiListening) = (ai.status, ai.request, ai.isListening)
         lock.lock(); defer { lock.unlock() }
         return HostSnapshot(hostName: hostName, settings: state.settings, tailscale: tailscale,
                             tailscaleActive: useTailscale, tailscaleEndpoint: endpointLocked,
                             tailcatActive: useTailcat && tailcatServer != nil, devices: state.devices,
                             session: activeSession?.info, pairing: pairing?.info, running: running,
-                            savedLogins: state.unlockKeys.map(\.name))
+                            savedLogins: state.unlockKeys.map(\.name), ai: aiStatus, aiRequest: aiRequest,
+                            aiApps: state.aiApps, aiListening: aiListening)
     }
 
     private var endpointLocked: String? {
@@ -154,6 +175,7 @@ public final class HostServer: @unchecked Sendable {
         if wantTailcat { try await startTailcat() }
 
         lock.lock(); running = true; lock.unlock()
+        syncAI()
         await sweepExpired()
         sweepTask?.cancel()
         sweepTask = Task { [weak self] in
@@ -179,6 +201,7 @@ public final class HostServer: @unchecked Sendable {
         lock.unlock()
         session?.stop()
         endShells { _ in true }
+        ai.stop()
         listener?.cancel()
         await server?.close()
         lock.lock(); restartingTailcat = false; lock.unlock()
@@ -202,6 +225,8 @@ public final class HostServer: @unchecked Sendable {
             endShells { $0.hasPrefix("tailnet:") }
         }
         if !new.tailnetTerminal { endTerminal { $0.deviceID == nil } keys: { $0.hasPrefix("tailnet:") } }
+        if old.ai.allowControl, !new.ai.allowControl { ai.controlTurnedOff() }
+        if new.ai.enabled != old.ai.enabled { syncAI() }
         lock.lock(); let isRunning = running; lock.unlock()
         guard isRunning else { return }          // applied on start()
         keepAwake.apply(new.keepAwake)
@@ -213,8 +238,41 @@ public final class HostServer: @unchecked Sendable {
         }
     }
 
+    // MARK: AI apps
+
+    /// The socket exists exactly while Settings › AI is on and the host runs. Never in the App Store build.
+    private func syncAI() {
+        let want = store.snapshot.settings.ai.enabled && !Sandbox.active && lock.withLock({ running })
+        if want {
+            do { try ai.start() } catch { emit(.error("Open0 couldn't open its AI socket: \(error.localizedDescription)")) }
+        } else {
+            ai.stop()
+        }
+    }
+
+    /// A device's screen session is on: it wins over an AI app.
+    private var phoneInControl: Bool {
+        lock.withLock { activeSession.map { $0.info.kind == .screen } ?? false }
+    }
+
+    /// The person's answer to an `aiRequested` event.
+    public func answerAI(_ request: AIRequest, _ consent: AIConsent) { ai.answer(request, consent) }
+
+    /// The kill switch: ends the AI connection and lets go of every key and button.
+    public func stopAI() { ai.stopActive() }
+
+    /// Takes back "Always Allow" for an app.
+    public func forgetAIApp(id: String) {
+        ai.forget(appID: id)
+        emit(.stateChanged)
+    }
+
+    /// Where AI apps connect: `open0-host mcp` relays stdio to it.
+    public var aiSocketPath: String { ai.socketURL.path }
+
     /// Someone is connected or left a terminal running.
     public var isInUse: Bool {
+        if ai.status != nil { return true }
         lock.lock(); defer { lock.unlock() }
         return activeSession != nil || shells.values.contains { $0.isRunning }
     }
@@ -741,6 +799,7 @@ public final class HostServer: @unchecked Sendable {
         // The permission may have been withdrawn while the shell was starting.
         if info.kind == .terminal, !terminalStillAllowed(info) { session.stop(); endShells { $0 == shellKey ?? temporaryKey } }
         previous?.stop()                 // one controller at a time; newest wins
+        if info.kind == .screen { ai.phoneTookOver() }   // a device wins over an AI app
         emit(.sessionStarted(info))
         // Wait for the peer's own grant, so it isn't told about itself.
         Task { [push] in
