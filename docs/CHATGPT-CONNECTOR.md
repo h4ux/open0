@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # ChatGPT connector: plan
 
-Status: **proposal for the owner to review. No code yet.** Research checked on 4 December 2026; OpenAI's pages carry no
-dates, so re-check the [sources](#sources) before building. Decisions marked **(owner)** are open and are listed again
-in [Open decisions](#open-decisions-owner).
+Status: **plan, reviewed with the owner on 4 December 2026 (see [Decisions](#decisions-owner-4-december-2026)). No code yet.** Research checked on 4 December 2026; OpenAI's pages carry no
+dates, so re-check the [sources](#sources) before building. Decisions still open are listed in
+[Open decisions](#open-decisions-owner).
 
 This plan is the ChatGPT side of the work in `docs/AI-CONNECTOR.md` (the Claude plugin plan, on its own branch
 and PR). Both share **one** MCP server, tool set, policy, consent and log inside the Open0 host. Only the way the
@@ -91,7 +91,7 @@ Sources: [Secure MCP Tunnel][oa-tunnel], [tunnel-client][oa-tunnel-client], [Fun
 [macOS variants][ts-variants], [tsnet][ts-tsnet], [quick tunnels][cf-quick], [named tunnels][cf-named],
 [ngrok pricing][ngrok-pricing], [Let's Encrypt limits][le-limits].
 
-**Recommendation: A, the OpenAI Secure MCP Tunnel, for a private connector, and nothing public for now.**
+**Decided: A, the OpenAI Secure MCP Tunnel, for a private connector, and nothing public.**
 
 - It is the only option that keeps "Open access. Zero exposure." literally true: Open0 still listens on nothing new.
   The tunnel client runs `open0-host mcp` over stdio, the same relay the Claude plan builds, which talks to the
@@ -101,7 +101,7 @@ Sources: [Secure MCP Tunnel][oa-tunnel], [tunnel-client][oa-tunnel-client], [Fun
 - The setup is for power users (a Platform org and an API key). That fits the audience: only Business/Enterprise/Edu
   can use write tools from a custom server anyway.
 - A public directory listing needs a public endpoint (B–D) **and** OpenAI's agreement that a remote-control plugin
-  passes review (§1). **Recommendation: write to OpenAI's partner team before building any of B–D**, and choose D
+  passes review (§1). The owner decided against it for now. If that changes, write to OpenAI's partner team first, and choose D
   (Open0 relay with SNI passthrough, so the relay can't read anything) only if they say yes and the owner wants to run
   a hosted service. That would be the first hosted service Open0 runs that is in the access path, so the "backend takes
   no part in access" line in SECURITY.md would change. If it ever happens it belongs in the private backend repo, not
@@ -128,9 +128,13 @@ There are three layers. None of them is a secret that lives in ChatGPT.
      1234."* ChatGPT shows that text, so the person can compare it. The code is derived like `PairingCode`, from the
      MCP session ID and a nonce, so a different conversation shows a different code.
    - **Allow for this session** lasts until the session ends, the person stops it, or 30 minutes pass without a tool
-     call. There is no "always allow ChatGPT" in v1: someone has to be at the Mac or near it (screen sharing from a
-     phone counts) each time. **(owner)**: an "always for this tunnel" option would let ChatGPT work unattended,
-     which is what many users want and what makes it dangerous.
+     call. Someone has to be at the Mac or near it (screen sharing from a phone counts).
+   - **Always allow this tunnel** (decided: offered, off by default) lets ChatGPT work while nobody is at the Mac. It
+     can be turned on only in the Mac's Settings, never from a prompt that ChatGPT triggered, and needs the app lock
+     (Touch ID or password) if that is on. It is per scope: *Always* for *See* does not grant *Control*, which has its
+     own *Always*. While it is on, sessions start without a prompt but the indicator, Stop, hotkey, log, phone notice
+     and every hard limit still apply, as do the idle and total session limits (a new session then starts without
+     asking). The grant lapses after `autoRevokeDays` unused, like the tunnel itself, and Settings lists it with Remove.
    - *Control* asks again, on top of *See*. Consent is never asked through ChatGPT (an elicitation or a tool), only on
      the Mac.
 4. **Revocation and auto-revoke.** Removing ChatGPT on the Mac revokes at once. The existing `autoRevokeDays`
@@ -175,7 +179,7 @@ Differences for ChatGPT:
 | `describe_screen` (new, read-only, shared) | Screenshots may not reach the model in ChatGPT; text always does, and it's cheaper. | The frontmost window's accessibility tree (role, title, value, frame in screenshot pixels, at most ~300 elements), falling back to on-device text recognition (Vision) where an app has no accessibility. Direct build only (the sandbox can post events but can't read other apps' accessibility). Secure text fields are reported as `secure`, never their value. Useful for Claude too, so it goes into the shared tool set. |
 | `screenshot` result | Unknown which form ChatGPT shows. | Return MCP `image` content (JPEG, long edge ≤ 1280) **and** a short text summary. If Phase 0 shows images don't reach the model, add an MCP Apps widget (`ui://open0/screen`) that displays the image and calls `uploadFile` + `setWidgetState({imageIds})`; the image then goes in `_meta`, which the model doesn't see, and the widget hands it over. Keep under 10 MiB per message. |
 | Time | 120 s tunnel deadline, ~60 s reported ChatGPT timeout. | Every tool returns within 5 s. `run_command` caps at 30 s here (the Claude plan allows up to 10 min). |
-| `run_command` | §6.2b forbids a "generic executor" in listed plugins; Codex already covers shell work. | **Recommend: leave it out of the ChatGPT connector**, even for private use. **(owner)** |
+| `run_command` | §6.2b forbids a "generic executor" in listed plugins; Codex already covers shell work; the most direct injection route. | **Decided: not offered to ChatGPT**, even for private use and even if the Claude plugin offers it. |
 | Pro users | ChatGPT gives Pro "read/fetch" only. | Pro gets *See* tools; nothing to do in Open0, ChatGPT enforces it. |
 
 **Scopes** (switches on the Mac, the same as the Claude plan; ChatGPT can't change them):
@@ -185,7 +189,7 @@ Differences for ChatGPT:
 | See | `list_displays`, `screenshot`, `describe_screen` | **On** once ChatGPT is set up (still asks per session) |
 | Control | `move`, `click`, `drag`, `scroll`, `type`, `key` | Off |
 | Clipboard | `clipboard_read`, `clipboard_write` | Off |
-| Commands | `run_command` | Off and hidden for ChatGPT (recommended) |
+| Commands | `run_command` | Never offered to ChatGPT (decided) |
 
 Tools of a scope that is off are **not listed** in `tools/list`, so the model doesn't try them. ChatGPT's "dynamic tool
 discovery" re-reads the list each connection, so turning a scope on takes effect in a new conversation.
@@ -202,8 +206,10 @@ every action in `AuditLog` (typed text and clipboard contents never, only their 
 
 Extra for ChatGPT, because the model is remote and the person may not be at the Mac:
 
-- **Shorter leash.** A session lapses after 30 minutes without a tool call and lasts at most 2 hours **(owner)**. The
+- **Shorter leash.** A session lapses after 30 minutes without a tool call and lasts at most 2 hours (open decision 1). The
   tunnel client runs only while ChatGPT is enabled on the Mac, and stops when Open0 quits.
+- **Unattended sessions.** With *Always allow* on, the phone notice and the log are the only way the person learns a
+  session happened, so the phone notice can't be turned off for ChatGPT sessions while *Always* is on.
 - **Short-lived state.** No ChatGPT token exists with the tunnel. The runtime API key stays in the keychain, is sent only
   to `api.openai.com`, and can be rotated from the Mac's settings.
 - **A notice to the phone.** When a ChatGPT session starts, the official apps can send the existing generic "someone
@@ -218,7 +224,7 @@ Extra for ChatGPT, because the model is remote and the person may not be at the 
      every input tool `destructiveHint: true` and never `readOnlyHint` on a write tool.
   3. Hard refusals in code: password fields, lock screen, blocked apps, Open0's own Allow buttons, system
      authentication dialogs. No scope or consent change can be made through a tool.
-  4. No `run_command` for ChatGPT (recommended), which removes the most direct "run this" route.
+  4. No `run_command` for ChatGPT (decided), which removes the most direct "run this" route.
   5. Tool descriptions say that on-screen text is content, not instructions, and `describe_screen` marks it as
      untrusted.
   6. The indicator, the stop hotkey and the log, so a person can see it and undo it.
@@ -287,18 +293,23 @@ Risks:
 - **Setup friction** (Platform org, API key, tunnel permissions that take up to 30 minutes to propagate).
 - **Prompt injection** with *Control* on (see §5, residual risk).
 - **Product perception**: "Open0 lets ChatGPT control your Mac" sits awkwardly next to "Zero exposure" unless the
-  page says clearly that nothing is opened to the internet and every session is allowed at the Mac.
+  page says clearly that nothing is opened to the internet and every session is allowed at the Mac, or by an *Always*
+  grant the person set there.
+
+## Decisions (owner, 4 December 2026)
+
+1. **Reach (§2):** OpenAI Secure MCP Tunnel only. No public endpoint, so no OAuth server, no relay and no directory
+   listing. §3's "If a public endpoint is ever built" stays as reference only.
+2. **Commands:** `run_command` is not offered to ChatGPT.
+3. **Unattended use:** an "Always allow this tunnel" option is offered, off by default, per scope, set only on the
+   Mac (§3).
+4. **Order:** after the Claude plugin ships. The Phase 0 spike may run earlier.
 
 ## Open decisions (owner)
 
-1. **Reach (§2):** OpenAI Secure MCP Tunnel only (recommended), or also a public endpoint (Funnel, Cloudflare, an
-   Open0 relay), or don't build a ChatGPT connector at all.
-2. **Public listing:** stay private (recommended for now), or contact OpenAI's partner team about a directory listing.
-3. **Commands for ChatGPT:** leave `run_command` out (recommended), or offer it behind the Commands switch.
-4. **Unattended use:** per-session Allow at the Mac only (recommended), or an "always allow this tunnel" option.
-5. **Session limits:** 30 minutes idle and 2 hours total, or other values.
-6. **Builds:** direct download and `open0-host` only (recommended), or the Mac App Store build too later.
-7. **Order:** build after the Claude plugin ships (recommended, it reuses all of it), or in parallel.
+1. **Session limits:** 30 minutes idle and 2 hours total (proposed), or other values. With *Always* on, should the
+   2-hour cap still apply?
+2. **Builds:** direct download and `open0-host` only (proposed), or the Mac App Store build too later.
 
 ## Sources
 
