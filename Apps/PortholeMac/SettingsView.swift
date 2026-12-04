@@ -300,6 +300,9 @@ private struct AboutSettings: View {
                     Toggle("Update automatically", isOn: $updater.automatic)
                     Text("Checks GitHub once a day and installs when nobody is connected and no terminal is open. Only versions signed by Open0's developer and checked by Apple are installed.")
                         .font(.caption).foregroundStyle(.secondary)
+                    Toggle("Get beta updates", isOn: $updater.betas)
+                    Text("Also offers release candidates: newer versions that are still being tested.")
+                        .font(.caption).foregroundStyle(.secondary)
                 case .built:
                     Text("This copy wasn't signed for download, so it can't replace itself. Update Now opens the releases on GitHub.")
                         .font(.caption).foregroundStyle(.secondary)
