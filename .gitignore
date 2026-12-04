@@ -38,3 +38,4 @@ fastlane/test_output/
 # Other tools may add machine-specific hooks here
 .githooks/*
 !.githooks/pre-commit
+Fuzz/crash-*
