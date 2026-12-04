@@ -91,5 +91,11 @@ final class HardeningTests: XCTestCase {
         let json = "[" + [release("v0.2.1"), release("v0.3.0"), release("v9.0", draft: true), release("v8.0", host: "example.com/x/y")].joined(separator: ",") + "]"
         let found = GitHubRelease.newest(in: try JSONDecoder().decode([GitHubRelease].self, from: Data(json.utf8)))
         XCTAssertEqual(found?.version.description, "0.3.0")
+
+        // After the move to the organization, releases link to the new owner. Other owners are still refused.
+        let moved = "[" + [release("v0.4.1"), release("v0.4.2", host: "github.com/open0dev/open0"), release("v0.5.0", host: "github.com/someone/open0")].joined(separator: ",") + "]"
+        let newest = GitHubRelease.newest(in: try JSONDecoder().decode([GitHubRelease].self, from: Data(moved.utf8)))
+        XCTAssertEqual(newest?.version.description, "0.4.2")
+        XCTAssertEqual(newest?.download.absoluteString, "https://github.com/open0dev/open0/releases/download/v0.4.2/Open0-0.4.2-mac.zip")
     }
 }

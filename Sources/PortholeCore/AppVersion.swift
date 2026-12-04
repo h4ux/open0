@@ -36,6 +36,9 @@ public struct GitHubRelease: Decodable, Sendable {
     public var assets: [Asset]
 
     public static let repository = "h4ux/open0"
+    /// Where a release may live. The repo is moving to the open0dev organization; GitHub then
+    /// redirects `repository`, and the releases it lists link to the new owner.
+    public static let repositories = [repository, "open0dev/open0"]
     public static let list = URL(string: "https://api.github.com/repos/\(repository)/releases?per_page=20")!
     public static let page = URL(string: "https://github.com/\(repository)/releases")!
 
@@ -43,8 +46,9 @@ public struct GitHubRelease: Decodable, Sendable {
     public static func newest(in releases: [GitHubRelease]) -> (version: AppVersion, download: URL)? {
         releases.compactMap { r -> (version: AppVersion, download: URL)? in
             guard !r.draft, let v = AppVersion(r.tag_name) else { return nil }
-            let expected = "https://github.com/\(repository)/releases/download/\(r.tag_name)/Open0-\(v)-mac.zip"
-            guard r.assets.contains(where: { $0.browser_download_url == expected }), let u = URL(string: expected) else { return nil }
+            let expected = repositories.map { "https://github.com/\($0)/releases/download/\(r.tag_name)/Open0-\(v)-mac.zip" }
+            guard let found = r.assets.first(where: { expected.contains($0.browser_download_url) }),
+                  let u = URL(string: found.browser_download_url) else { return nil }
             return (version: v, download: u)
         }.max { $0.version < $1.version }
     }
