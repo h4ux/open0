@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 # Builds libtailcat.dll from the Tailcat commit pinned in scripts/bootstrap.sh, with the same
 # trimmed build tags as the Apple builds. Needs Go and MinGW-w64 gcc (cgo can't use MSVC).
-#   pwsh Windows/scripts/build-dll.ps1 [-Out Windows/target/release]
+#   pwsh native/scripts/build-dll.ps1 [-Out native/target/release]
 param([string]$Out = "")
 $ErrorActionPreference = "Stop"
 
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
-if (-not $Out) { $Out = Join-Path $root "Windows/target/release" }
+if (-not $Out) { $Out = Join-Path $root "native/target/release" }
 $commit = (Select-String -Path (Join-Path $root "scripts/bootstrap.sh") -Pattern 'TAILCAT_COMMIT="([0-9a-f]{40})"').Matches[0].Groups[1].Value
 $vendor = Join-Path $root "vendor/tailcat"
 

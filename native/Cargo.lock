@@ -266,6 +266,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "open0-linux"
+version = "0.1.0"
+dependencies = [
+ "open0-proto",
+]
+
+[[package]]
 name = "open0-proto"
 version = "0.1.0"
 dependencies = [

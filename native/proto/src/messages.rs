@@ -20,6 +20,32 @@ pub enum SessionKind {
     Terminal,
 }
 
+/// `{cols, rows}` of a terminal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TerminalSize {
+    pub cols: i64,
+    pub rows: i64,
+}
+
+impl TerminalSize {
+    /// The same size, forced into a range every shell can handle (as `TerminalSize.clamped`).
+    pub fn clamped(self) -> TerminalSize {
+        TerminalSize { cols: self.cols.clamp(10, 500), rows: self.rows.clamp(4, 300) }
+    }
+}
+
+impl Default for TerminalSize {
+    fn default() -> Self {
+        TerminalSize { cols: 80, rows: 24 }
+    }
+}
+
+/// `terminalExit`: the shell ended with this code.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TerminalExit {
+    pub code: i32,
+}
+
 /// `{kind, model?, os?}`. `kind` is text: receivers keep only kinds they know.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DeviceInfo {
@@ -39,7 +65,8 @@ impl DeviceInfo {
             let t = kept.trim();
             (!t.is_empty()).then(|| t.to_string())
         }
-        const KINDS: [&str; 8] = ["macbook", "macmini", "macstudio", "macpro", "imac", "mac", "iphone", "ipad"];
+        const KINDS: [&str; 10] =
+            ["macbook", "macmini", "macstudio", "macpro", "imac", "mac", "iphone", "ipad", "linux", "pc"];
         DeviceInfo {
             kind: if KINDS.contains(&self.kind.as_str()) { self.kind.clone() } else { String::new() },
             model: self.model.as_deref().and_then(clean),
@@ -59,6 +86,8 @@ pub struct Hello {
     pub probe: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<SessionKind>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub terminal_size: Option<TerminalSize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub find_macs: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -113,6 +142,9 @@ pub struct AuthOk {
     pub accepts_quality: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hosts_terminal: Option<bool>,
+    /// False on a host with no screen to share (a server): newer clients hide Screen. Left out otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hosts_screen: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device: Option<DeviceInfo>,
     #[serde(default, skip_serializing_if = "Option::is_none", with = "b64::opt_data")]
@@ -159,6 +191,9 @@ pub struct PairResponse {
     pub port: u16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hosts_terminal: Option<bool>,
+    /// False on a host with no screen to share (a server): newer clients hide Screen. Left out otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hosts_screen: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub device: Option<DeviceInfo>,
     /// Get Help: the client forgets this host when the session ends. Older clients ignore it.
@@ -344,6 +379,7 @@ mod tests {
             routes: HostRoutes { tailcat_address: Some("tc".into()), tailscale_endpoint: None },
             port: 7300,
             hosts_terminal: Some(false),
+            hosts_screen: None,
             device: None,
             one_time: None,
         };

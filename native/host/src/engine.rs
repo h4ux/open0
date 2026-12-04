@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-//! The host engine: pairing, Get Help, trusted devices and screen sessions. The same
-//! protocol as the Mac's `HostServer`, over Tailcat only.
+//! The host engine: pairing, Get Help, trusted devices, and screen and terminal sessions. The
+//! same protocol as the Mac's `HostServer`, over Tailcat only. A computer offers a screen
+//! (`Desktop`), terminals (`Terminals`), or both; it refuses what it doesn't offer.
 //!
 //! - **Trusted (Connect):** one long-lived Tailcat server whose allowlist holds the trusted
 //!   devices' keys. Its identity and relay region are kept, so its address never changes.
@@ -48,7 +49,7 @@ pub enum Event {
     Error(String),
 }
 
-/// Screen and input on this PC.
+/// Screen and input on this computer.
 pub trait Desktop: Send + Sync {
     fn displays(&self) -> Vec<DisplayInfo>;
     fn input(&self, event: &InputEvent, command_as_control: bool);
@@ -57,7 +58,53 @@ pub trait Desktop: Send + Sync {
     fn start_video(&self, out: VideoOut) -> Box<dyn Video>;
 }
 
-pub type VideoOut = Arc<dyn Fn(MessageType, Vec<u8>) -> bool + Send + Sync>;
+/// Sends one message to the session. Returns false once the session is gone. May block while
+/// the client is slow, which is how a busy terminal slows down instead of filling memory.
+pub type Out = Arc<dyn Fn(MessageType, Vec<u8>) -> bool + Send + Sync>;
+pub type VideoOut = Out;
+
+/// Shells on this computer (a PTY on Linux). A shell outlives the session that opened it: a
+/// device that drops and comes back re-attaches to the shell it left, under the same key.
+pub trait Terminals: Send + Sync {
+    /// Opens the shell for `key`, or re-attaches to it. Through `out` it sends `terminalReplay`
+    /// (earlier output) on re-attach, then `terminalData`, and `terminalExit` when the shell ends.
+    /// A newer attach replaces an older one for the same key.
+    fn attach(&self, key: &str, size: TerminalSize, out: Out) -> io::Result<Box<dyn Terminal>>;
+    /// Ends the shell for `key`, if any: its device was removed or its help ended.
+    fn end(&self, key: &str);
+    /// Ends every shell. Called on shut down.
+    fn end_all(&self);
+}
+
+/// One session's hold on a shell. Dropping it without `detach` is the same as `detach`.
+pub trait Terminal: Send {
+    fn write(&self, data: &[u8]);
+    fn resize(&self, size: TerminalSize);
+    /// The session ended. The shell keeps running for the device to come back to.
+    fn detach(&self);
+}
+
+/// What this computer offers. A server has terminals and no desktop; the Windows app has a
+/// desktop and (for now) no terminals.
+#[derive(Clone, Default)]
+pub struct Features {
+    pub desktop: Option<Arc<dyn Desktop>>,
+    pub terminals: Option<Arc<dyn Terminals>>,
+}
+
+impl Features {
+    pub fn screen(desktop: Arc<dyn Desktop>) -> Self {
+        Features { desktop: Some(desktop), terminals: None }
+    }
+    pub fn terminal(terminals: Arc<dyn Terminals>) -> Self {
+        Features { desktop: None, terminals: Some(terminals) }
+    }
+}
+
+/// The key a device's shell lives under.
+pub fn terminal_key(device_id: &str) -> String {
+    format!("device:{device_id}")
+}
 
 pub trait Video: Send {
     fn request_keyframe(&self);
@@ -125,6 +172,7 @@ pub struct PairingView {
 pub struct SessionView {
     pub device_name: String,
     pub access: Access,
+    pub kind: SessionKind,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -134,7 +182,10 @@ pub struct Snapshot {
     pub pairing: Option<PairingView>,
     /// Name of the helper while a Get Help is active.
     pub helper: Option<String>,
+    /// The screen session, else the first terminal session.
     pub session: Option<SessionView>,
+    /// Every open session, screen first.
+    pub sessions: Vec<SessionView>,
     pub trusted_listening: bool,
 }
 
@@ -166,6 +217,7 @@ struct ActiveSession {
     device_id: String,
     name: String,
     access: Access,
+    kind: SessionKind,
     sender: Sender,
 }
 
@@ -176,7 +228,8 @@ struct State {
     pairing: Option<PairingWindow>,
     prompt: Option<(u64, mpsc::Sender<bool>)>,
     help: Option<Help>,
-    session: Option<ActiveSession>,
+    /// At most one screen session, and one terminal session per device.
+    sessions: Vec<ActiveSession>,
     next_id: u64,
 }
 
@@ -189,7 +242,9 @@ impl State {
 
 struct Inner {
     net: Arc<dyn Net>,
-    desktop: Arc<dyn Desktop>,
+    features: Features,
+    /// "PC" on Windows, "computer" elsewhere, for messages the other end shows.
+    noun: &'static str,
     events: Box<dyn Fn(Event) + Send + Sync>,
     host_name: String,
     device: DeviceInfo,
@@ -229,7 +284,7 @@ pub fn safe_name(name: &str) -> String {
 impl Host {
     pub fn new(
         net: Arc<dyn Net>,
-        desktop: Arc<dyn Desktop>,
+        features: Features,
         store: Store,
         host_name: String,
         device: DeviceInfo,
@@ -243,13 +298,14 @@ impl Host {
             pairing: None,
             prompt: None,
             help: None,
-            session: None,
+            sessions: Vec::new(),
             next_id: 0,
         };
         Host {
             inner: Arc::new(Inner {
                 net,
-                desktop,
+                noun: if device.kind == "pc" { "PC" } else { "computer" },
+                features,
                 events: Box::new(events),
                 host_name,
                 device,
@@ -273,7 +329,12 @@ impl Host {
 
     pub fn snapshot(&self) -> Snapshot {
         let s = self.inner.lock();
-        let connected = s.session.as_ref().map(|a| a.device_id.clone());
+        let mut sessions: Vec<&ActiveSession> = s.sessions.iter().collect();
+        sessions.sort_by_key(|a| (a.kind != SessionKind::Screen, a.id));
+        let sessions: Vec<SessionView> = sessions
+            .into_iter()
+            .map(|a| SessionView { device_name: a.name.clone(), access: a.access, kind: a.kind })
+            .collect();
         Snapshot {
             host_name: self.inner.host_name.clone(),
             trusted: s
@@ -286,7 +347,7 @@ impl Host {
                     name: d.name.clone(),
                     kind: d.info.as_ref().map(|i| i.kind.clone()).unwrap_or_default(),
                     last_used: d.last_used,
-                    connected: connected.as_deref() == Some(d.id.as_str()),
+                    connected: s.sessions.iter().any(|a| a.device_id == d.id),
                 })
                 .collect(),
             pairing: s.pairing.as_ref().and_then(|p| {
@@ -294,7 +355,8 @@ impl Host {
                 Some(PairingView { access: p.access, url: p.url.clone(), seconds_left: left.as_secs() })
             }),
             helper: s.help.as_ref().map(|h| h.name.clone()),
-            session: s.session.as_ref().map(|a| SessionView { device_name: a.name.clone(), access: a.access }),
+            session: sessions.first().cloned(),
+            sessions,
             trusted_listening: s.trusted.is_some(),
         }
     }
@@ -377,14 +439,14 @@ impl Host {
         self.inner.end_help_if(None);
     }
 
-    /// Ends the current session. For Get Help that also ends the help.
+    /// Ends every session. For Get Help that also ends the help. Shells keep running.
     pub fn disconnect(&self) {
         let help = {
             let s = self.inner.lock();
-            if let Some(a) = &s.session {
+            for a in &s.sessions {
                 a.sender.close();
             }
-            s.session.as_ref().is_some_and(|a| a.access == Access::Help)
+            s.sessions.iter().any(|a| a.access == Access::Help)
         };
         if help {
             self.end_help();
@@ -401,11 +463,12 @@ impl Host {
             if s.store.state.devices.len() == before {
                 return;
             }
-            if let Some(a) = s.session.as_ref().filter(|a| a.device_id == id) {
+            for a in s.sessions.iter().filter(|a| a.device_id == id) {
                 a.sender.close();
             }
             self.inner.save(&s);
         }
+        self.inner.end_terminal(id);
         self.inner.emit(Event::Changed);
         self.inner.restart_trusted();
     }
@@ -422,6 +485,9 @@ impl Host {
         if let Some(t) = trusted {
             t.close();
         }
+        if let Some(t) = &self.inner.features.terminals {
+            t.end_all();
+        }
     }
 
     /// The trusted server's address, for tests and diagnostics. Secret.
@@ -437,6 +503,12 @@ impl Inner {
 
     fn emit(&self, e: Event) {
         (self.events)(e)
+    }
+
+    fn end_terminal(&self, device_id: &str) {
+        if let Some(t) = &self.features.terminals {
+            t.end(&terminal_key(device_id));
+        }
     }
 
     fn save(&self, s: &State) {
@@ -545,14 +617,16 @@ impl Inner {
                 return;
             }
             let help = s.help.take();
-            if let (Some(h), Some(a)) = (&help, &s.session) {
-                if a.device_id == h.device_id {
+            if let Some(h) = &help {
+                for a in s.sessions.iter().filter(|a| a.device_id == h.device_id) {
                     a.sender.close();
                 }
             }
             help
         };
         if let Some(h) = help {
+            // The helper's shell ends with the help.
+            self.end_terminal(&h.device_id);
             // Closing the server drops its key and any stream on it: nothing is left to revoke.
             // A moment first, so the end of the session reaches the helper.
             std::thread::spawn(move || {
@@ -576,16 +650,21 @@ impl Inner {
             let mut s = self.lock();
             let days = s.store.state.settings.auto_revoke_days;
             let now = now_secs();
-            let in_use = s.session.as_ref().map(|a| a.device_id.clone());
-            let before = s.store.state.devices.len();
-            s.store.state.devices.retain(|d| Some(&d.id) == in_use.as_ref() || !d.expired(days, now));
-            let removed = s.store.state.devices.len() != before;
-            if removed {
+            let in_use: Vec<String> = s.sessions.iter().map(|a| a.device_id.clone()).collect();
+            let (kept, gone): (Vec<_>, Vec<_>) = std::mem::take(&mut s.store.state.devices)
+                .into_iter()
+                .partition(|d| in_use.contains(&d.id) || !d.expired(days, now));
+            s.store.state.devices = kept;
+            if !gone.is_empty() {
                 self.save(&s);
             }
-            removed && s.trusted.is_some()
+            (gone, s.trusted.is_some())
         };
-        if removed {
+        let (gone, listening) = removed;
+        for d in &gone {
+            self.end_terminal(&d.id);
+        }
+        if !gone.is_empty() && listening {
             self.restart_trusted();
         }
     }
@@ -631,7 +710,7 @@ impl Inner {
     fn handle_pairing(self: &Arc<Self>, tx: &Sender, rx: &mut FrameReader, window_id: u64) -> io::Result<()> {
         let Some(frame) = rx.next_frame()? else { return Ok(()) };
         if frame.kind != MessageType::PairRequest {
-            return Self::refuse(tx, "Open a pairing link to add this PC.");
+            return Self::refuse(tx, &format!("Open a pairing link to add this {}.", self.noun));
         }
         let req: PairRequest = frame.json().map_err(|e| other(e.to_string()))?;
         if req.protocol_version != PROTOCOL_VERSION {
@@ -668,7 +747,7 @@ impl Inner {
         let name = safe_name(&req.device_name);
         let code = crypto::pairing_code(&window.token, &key);
         if !self.ask(window.access, &name, &code) {
-            return Self::refuse(tx, "This PC didn't allow this device.");
+            return Self::refuse(tx, &format!("This {} didn't allow this device.", self.noun));
         }
 
         let device_id = uuid::Uuid::new_v4().to_string().to_uppercase();
@@ -691,7 +770,8 @@ impl Inner {
                 device_secret: secret,
                 routes: HostRoutes { tailcat_address: Some(address), tailscale_endpoint: None },
                 port,
-                hosts_terminal: Some(false),
+                hosts_terminal: Some(self.features.terminals.is_some()),
+                hosts_screen: self.features.desktop.is_none().then_some(false),
                 device: Some(self.device.clone()),
                 one_time,
             },
@@ -793,16 +873,24 @@ impl Inner {
         if hello.protocol_version != PROTOCOL_VERSION {
             return Self::refuse(tx, "Version mismatch: update Open0 on both devices.");
         }
-        if hello.kind == Some(SessionKind::Terminal) {
-            return tx.send_json(
-                MessageType::Refused,
-                &Refused { reason: "This PC doesn't offer a terminal.".into(), no_terminal: Some(true) },
-            );
-        }
+        let probe = hello.probe == Some(true);
+        let kind = match (hello.kind.unwrap_or(SessionKind::Screen), &self.features) {
+            (SessionKind::Terminal, Features { terminals: None, .. }) => {
+                let reason = format!("This {} doesn't offer a terminal.", self.noun);
+                return tx.send_json(MessageType::Refused, &Refused { reason, no_terminal: Some(true) });
+            }
+            // A probe only checks the way in, so it is answered with what this computer has.
+            (SessionKind::Screen, Features { desktop: None, .. }) if probe => SessionKind::Terminal,
+            (SessionKind::Screen, Features { desktop: None, .. }) => {
+                return Self::refuse(tx, &format!("This {} doesn't share its screen yet. Use Terminal.", self.noun));
+            }
+            (kind, _) => kind,
+        };
+        let not_paired = format!("This device isn't paired with this {}. Add it again.", self.noun);
         let access = if via == Via::Help { Access::Help } else { Access::Trusted };
         let device = hello.device_id.as_deref().and_then(|id| self.device_secret(id, access));
         let Some((device_id, name, secret)) = device else {
-            return Self::refuse(tx, "This device isn't paired with this PC. Add it again.");
+            return Self::refuse(tx, &not_paired);
         };
 
         let nonce = crypto::random_bytes(32);
@@ -814,7 +902,7 @@ impl Inner {
         let auth: Option<Auth> = (frame.kind == MessageType::Auth).then(|| frame.json().ok()).flatten();
         let ok = auth.is_some_and(|a| a.device_id == device_id && session_auth::verify(&a.mac, &secret, &nonce));
         if !ok {
-            return Self::refuse(tx, "This device isn't paired with this PC. Add it again.");
+            return Self::refuse(tx, &not_paired);
         }
         proven.store(true, Ordering::SeqCst);
         rx.set_limit(MAX_FRAME);
@@ -824,7 +912,10 @@ impl Inner {
             (self.host_id(&s, access), s.store.state.signing_key(), s.store.state.settings.auto_revoke_days)
         };
         let host_proof = hello.host_nonce.as_deref().and_then(|n| host_proof::sign(&key, n, &host_id));
-        let displays = self.desktop.displays();
+        let displays = match (&self.features.desktop, kind) {
+            (Some(d), SessionKind::Screen) => d.displays(),
+            _ => Vec::new(),
+        };
         tx.send_json(
             MessageType::AuthOk,
             &AuthOk {
@@ -835,19 +926,21 @@ impl Inner {
                 displays,
                 auto_revoke_days: (access == Access::Trusted && auto_revoke_days > 0)
                     .then_some(i64::from(auto_revoke_days)),
-                kind: Some(SessionKind::Screen),
-                accepts_quality: Some(true),
-                hosts_terminal: Some(false),
+                kind: Some(kind),
+                accepts_quality: (kind == SessionKind::Screen).then_some(true),
+                hosts_terminal: Some(self.features.terminals.is_some()),
+                hosts_screen: self.features.desktop.is_none().then_some(false),
                 device: Some(self.device.clone()),
                 host_key: host_proof.is_some().then(|| host_proof::public_key(&key).to_vec()),
                 host_proof,
             },
         )?;
         self.touch(&device_id);
-        if hello.probe == Some(true) {
+        if probe {
             return Ok(());
         }
-        self.run_session(tx, rx, device_id, name, access)
+        let size = hello.terminal_size.unwrap_or_default().clamped();
+        self.run_session(tx, rx, device_id, name, access, kind, size)
     }
 
     /// The host ID a device of this kind sees: the help's own, or this PC's.
@@ -885,6 +978,7 @@ impl Inner {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn run_session(
         self: &Arc<Self>,
         tx: &Sender,
@@ -892,16 +986,21 @@ impl Inner {
         device_id: String,
         name: String,
         access: Access,
+        kind: SessionKind,
+        size: TerminalSize,
     ) -> io::Result<()> {
-        // One session at a time: a new one replaces the old, as on the Mac.
+        // One screen session at a time, and one terminal per device: a new one replaces the old, as on the Mac.
         let session_id = {
             let mut s = self.lock();
             let id = s.id();
-            if let Some(old) =
-                s.session.replace(ActiveSession { id, device_id: device_id.clone(), name, access, sender: tx.clone() })
-            {
-                old.sender.close();
-            }
+            s.sessions.retain(|a| {
+                let replaced = a.kind == kind && (kind == SessionKind::Screen || a.device_id == device_id);
+                if replaced {
+                    a.sender.close();
+                }
+                !replaced
+            });
+            s.sessions.push(ActiveSession { id, device_id: device_id.clone(), name, access, kind, sender: tx.clone() });
             if access == Access::Help {
                 if let Some(h) = s.help.as_mut() {
                     h.generation = id; // cancels pending end timers
@@ -915,6 +1014,7 @@ impl Inner {
         let started = Instant::now();
         let done = Arc::new(AtomicBool::new(false));
         {
+            // Liveness ends the session, never the shell.
             let (tx, last, done, idle) = (tx.clone(), last.clone(), done.clone(), self.timing.idle);
             thread::spawn(move || {
                 while !done.load(Ordering::SeqCst) {
@@ -927,46 +1027,24 @@ impl Inner {
                 }
             });
         }
-        let out: VideoOut = {
+        let heard = || last.store(started.elapsed().as_millis() as u64, Ordering::SeqCst);
+        let out: Out = {
             let tx = tx.clone();
             Arc::new(move |kind, payload| tx.send(kind, &payload).is_ok())
         };
-        let video = self.desktop.start_video(out);
-        let command_as_control = self.lock().store.state.settings.command_as_control;
-
-        let result = (|| -> io::Result<()> {
-            while let Some(frame) = rx.next_frame()? {
-                last.store(started.elapsed().as_millis() as u64, Ordering::SeqCst);
-                match frame.kind {
-                    MessageType::Ping if frame.payload.len() <= MAX_PING => {
-                        tx.send(MessageType::Pong, &frame.payload)?
-                    }
-                    MessageType::RequestKeyframe => video.request_keyframe(),
-                    MessageType::Quality => {
-                        if let Ok(q) = frame.json::<QualityRequest>() {
-                            video.set_quality(q.level);
-                        }
-                    }
-                    MessageType::Input => {
-                        if let Ok(e) = frame.json::<InputEvent>() {
-                            self.desktop.input(&e, command_as_control);
-                        }
-                    }
-                    _ => {} // features this host doesn't offer
-                }
+        let result = match (kind, &self.features.desktop, &self.features.terminals) {
+            (SessionKind::Screen, Some(desktop), _) => self.screen_loop(tx, rx, desktop, out, heard),
+            (SessionKind::Terminal, _, Some(terminals)) => {
+                Self::terminal_loop(tx, rx, terminals, &terminal_key(&device_id), size, out, heard)
             }
-            Ok(())
-        })();
+            _ => Ok(()), // checked in handle_session
+        };
 
         done.store(true, Ordering::SeqCst);
-        video.stop();
-        self.desktop.input(&InputEvent::ReleaseAll {}, command_as_control);
         let help_generation = {
             let mut s = self.lock();
-            if s.session.as_ref().is_some_and(|a| a.id == session_id) {
-                s.session = None;
-            }
-            let still_on = s.session.as_ref().is_some_and(|a| a.device_id == device_id);
+            s.sessions.retain(|a| a.id != session_id);
+            let still_on = s.sessions.iter().any(|a| a.device_id == device_id);
             let ends_help =
                 access == Access::Help && !still_on && s.help.as_ref().is_some_and(|h| h.device_id == device_id);
             if ends_help {
@@ -982,6 +1060,84 @@ impl Inner {
             self.schedule_help_end(g, self.timing.help_grace);
         }
         self.emit(Event::Changed);
+        result
+    }
+
+    fn screen_loop(
+        &self,
+        tx: &Sender,
+        rx: &mut FrameReader,
+        desktop: &Arc<dyn Desktop>,
+        out: Out,
+        heard: impl Fn(),
+    ) -> io::Result<()> {
+        let video = desktop.start_video(out);
+        let command_as_control = self.lock().store.state.settings.command_as_control;
+        let result = (|| -> io::Result<()> {
+            while let Some(frame) = rx.next_frame()? {
+                heard();
+                match frame.kind {
+                    MessageType::Ping if frame.payload.len() <= MAX_PING => {
+                        tx.send(MessageType::Pong, &frame.payload)?
+                    }
+                    MessageType::RequestKeyframe => video.request_keyframe(),
+                    MessageType::Quality => {
+                        if let Ok(q) = frame.json::<QualityRequest>() {
+                            video.set_quality(q.level);
+                        }
+                    }
+                    MessageType::Input => {
+                        if let Ok(e) = frame.json::<InputEvent>() {
+                            desktop.input(&e, command_as_control);
+                        }
+                    }
+                    _ => {} // features this host doesn't offer
+                }
+            }
+            Ok(())
+        })();
+        video.stop();
+        desktop.input(&InputEvent::ReleaseAll {}, command_as_control);
+        result
+    }
+
+    /// The Mac's `runTerminal`: authOK has gone out, so attach and pass bytes both ways.
+    fn terminal_loop(
+        tx: &Sender,
+        rx: &mut FrameReader,
+        terminals: &Arc<dyn Terminals>,
+        key: &str,
+        size: TerminalSize,
+        out: Out,
+        heard: impl Fn(),
+    ) -> io::Result<()> {
+        let shell = match terminals.attach(key, size, out) {
+            Ok(shell) => shell,
+            Err(e) => {
+                eprintln!("open0: couldn't open a shell: {e}");
+                tx.send_json(MessageType::TerminalExit, &TerminalExit { code: -1 })?;
+                return Ok(());
+            }
+        };
+        let result = (|| -> io::Result<()> {
+            while let Some(frame) = rx.next_frame()? {
+                heard();
+                match frame.kind {
+                    MessageType::Ping if frame.payload.len() <= MAX_PING => {
+                        tx.send(MessageType::Pong, &frame.payload)?
+                    }
+                    MessageType::TerminalData => shell.write(&frame.payload),
+                    MessageType::TerminalResize => {
+                        if let Ok(s) = frame.json::<TerminalSize>() {
+                            shell.resize(s.clamped());
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Ok(())
+        })();
+        shell.detach();
         result
     }
 }
