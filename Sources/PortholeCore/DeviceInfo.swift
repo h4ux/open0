@@ -3,7 +3,9 @@
 // Nothing that tells two devices of the same model apart.
 
 import Foundation
+#if canImport(UniformTypeIdentifiers)
 import UniformTypeIdentifiers
+#endif
 
 public struct DeviceInfo: Codable, Sendable, Hashable {
     /// A `Kind`, as text: a newer version may send one this version doesn't know.
@@ -54,6 +56,8 @@ public struct DeviceInfo: Codable, Sendable, Hashable {
         return t.isEmpty ? nil : t
     }
 
+    // Apple platforms only. Linux builds the decoding part, for the fuzz target in Fuzz/.
+    #if canImport(UniformTypeIdentifiers)
     /// From a model code: "Mac16,12" or "iPhone18,1".
     public static func describe(code: String) -> (kind: Kind, model: String?) {
         let type = UTType(tag: code, tagClass: UTTagClass(rawValue: "com.apple.device-model-code"), conformingTo: nil)
@@ -91,4 +95,5 @@ public struct DeviceInfo: Codable, Sendable, Hashable {
         guard sysctlbyname(name, &b, &n, nil, 0) == 0 else { return nil }
         return String(cString: b)
     }
+    #endif
 }
