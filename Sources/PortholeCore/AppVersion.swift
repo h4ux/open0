@@ -35,10 +35,9 @@ public struct GitHubRelease: Decodable, Sendable {
     public var draft: Bool
     public var assets: [Asset]
 
-    public static let repository = "h4ux/open0"
-    /// Where a release may live. The repo is moving to the open0dev organization; GitHub then
-    /// redirects `repository`, and the releases it lists link to the new owner.
-    public static let repositories = [repository, "open0dev/open0"]
+    public static let repository = "open0dev/open0"
+    /// Where a release may live: the repo moved here from h4ux/open0, whose address GitHub redirects.
+    public static let repositories = [repository, "h4ux/open0"]
     public static let list = URL(string: "https://api.github.com/repos/\(repository)/releases?per_page=20")!
     public static let page = URL(string: "https://github.com/\(repository)/releases")!
 

@@ -1,7 +1,7 @@
 # CLAUDE.md: Porthole
 
 Screen sharing or a terminal from iPhone/iPad/Mac to Macs over **Tailscale**
-or the built-in **Tailcat**. No VNC. Owner: h4ux. Plan doc (decisions,
+or the built-in **Tailcat**. No VNC. Owner: the open0dev organization (h4ux). Plan doc (decisions,
 roadmap, risks) lives in Claude Docs: "Mac Remote — iOS screen sharing +
 terminal over Tailscale/Tailcat: plan".
 
@@ -10,8 +10,8 @@ terminal over Tailscale/Tailcat: plan".
 The package, tests and both apps build (Xcode 27.2). Both apps launch on a Mac and
 the iPhone Duo simulator. A full session and the `docs/SPIKE.md` matrix are still untested.
 
-Repo: github.com/h4ux/open0 (renamed from h4ux/porthole; GitHub redirects the old URLs, which 0.3.x updaters use,
-so never create a repo named `porthole` again).
+Repo: github.com/open0dev/open0 (was h4ux/porthole, then h4ux/open0; GitHub redirects both, and 0.3.x/0.4.x
+updaters use them, so never create a repo named `porthole` or `open0` under h4ux again).
 
 Public repo: never commit real hostnames, tailnet names, IPs, emails, home paths,
 team IDs or pairing links. Run `./scripts/check-leaks.sh --all`.

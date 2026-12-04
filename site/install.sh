@@ -7,7 +7,7 @@ set -eu
 VERSION=0.4.1
 SHA256=3d57b077a4fd1ddb7f8fff04424c1587f4f5cc7fa42062fdb71b29ec088abcc8
 NAME=Open0
-URL="https://github.com/h4ux/open0/releases/download/v$VERSION/$NAME-$VERSION.dmg"
+URL="https://github.com/open0dev/open0/releases/download/v$VERSION/$NAME-$VERSION.dmg"
 REQUIREMENT='identifier "app.porthole.mac" and anchor apple generic and notarized'
 
 tmp='' mounted='' staged='' old='' legacy=''
