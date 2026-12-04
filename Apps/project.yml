@@ -132,6 +132,11 @@ targets:
         embed: true
         copy: { destination: executables }
         codeSign: true
+      # open0-host in Contents/MacOS: `open0-host mcp` is what AI apps start (docs/AI-CONNECTOR.md).
+      - target: PortholeHostTool
+        embed: true
+        copy: { destination: executables }
+        codeSign: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.porthole.mac
@@ -204,6 +209,30 @@ targets:
         CREATE_INFOPLIST_SECTION_IN_BINARY: YES
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SKIP_INSTALL: YES
+  # The open0-host CLI, embedded in the direct-download app only (not the App Store build).
+  PortholeHostTool:
+    type: tool
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: ../Sources/PortholeHost
+    dependencies:
+      - package: Porthole
+        product: PortholeHostKit
+      - package: Porthole
+        product: PortholeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.porthole.mac.host
+        PRODUCT_NAME: open0-host
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        GENERATE_INFOPLIST_FILE: YES
+        MARKETING_VERSION: "0.4.2"
         CURRENT_PROJECT_VERSION: "1"
         SKIP_INSTALL: YES
   PortholeWatcherStore:

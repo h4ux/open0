@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Mac: AI apps on the same Mac, such as Claude Code, can see the screen and, if you allow it, use the mouse, keyboard and
+  clipboard through Open0 (`open0-host mcp`, the Model Context Protocol). Off by default, in Settings › AI. You approve each
+  app on the Mac; a bar shows while one is connected; Stop or ⌃⌥⌘. ends it; moving the mouse pauses it; password
+  fields, the lock screen, password managers and Open0 itself are off-limits; everything is in the connection log.
+  GitHub version only.
+- Command line: `open0-host mcp`, and `--ai`, `--ai-control` and `--ai-clipboard`.
+
 ## 0.4.2
 
 - iPhone, iPad and Mac: Mission Control and App Windows buttons in a screen session, and an option to pin the session controls so they stay open.

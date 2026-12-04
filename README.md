@@ -165,6 +165,11 @@ next to a paired device. Terminals need the GitHub version on that Mac.
 **Getting help:** tap **Get help** on the iPhone or iPad and share the link with someone who has Open0 on a Mac.
 Compare the code with them, then allow it. They can see the screen but can't touch it.
 
+**AI apps (Mac, GitHub version):** turn on Settings › AI to let an AI app on the same Mac, such as Claude Code, see the
+screen and, if you allow it, use the mouse and keyboard. You approve each app on the Mac, a bar shows while one is
+connected, and ⌃⌥⌘. stops it. Connect Claude Code with
+`claude mcp add open0 -- /Applications/Open0.app/Contents/MacOS/open0-host mcp`. Details: `docs/AI-CONNECTOR.md`.
+
 **Updates:** Settings › About shows your version and where it came from, checks for updates, and can install them.
 
 ## Build

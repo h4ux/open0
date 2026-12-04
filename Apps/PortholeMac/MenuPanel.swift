@@ -20,6 +20,7 @@ struct MenuPanel: View {
             if let error = model.startError { errorCard(error) }
 
             sessionCard
+            aiCard
             if clipboard.enabled { clipboardCard }
             connectionCard
             if model.snapshot?.tailcatActive == true { devicesCard }
@@ -144,6 +145,27 @@ struct MenuPanel: View {
                     Spacer()
                     Button("Disconnect", role: .destructive) { model.disconnect() }
                         .controlSize(.small)
+                }
+            }
+        }
+    }
+
+    // MARK: AI app
+
+    @ViewBuilder
+    private var aiCard: some View {
+        if let s = model.snapshot?.ai {
+            Card {
+                HStack(spacing: 10) {
+                    Image(systemName: "sparkles").font(.title2).foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.peer.name).font(.callout.weight(.semibold)).lineLimit(1)
+                        TimelineView(.periodic(from: .now, by: 1)) { _ in
+                            Text("\(s.activity) · \(s.elapsed)").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        }
+                    }
+                    Spacer()
+                    Button("Stop", role: .destructive) { model.stopAI() }.controlSize(.small)
                 }
             }
         }
