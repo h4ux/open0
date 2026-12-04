@@ -36,6 +36,8 @@ struct PairedHost: Codable, Identifiable, Hashable {
     /// The Mac's signing key, pinned when it was added or first answered (see `HostProof`).
     /// Stays on this device.
     var hostKey: Data?
+    /// Paired for one session only (Get Help on a PC): forgotten when that session closes, never synced.
+    var oneTime: Bool?
     var symbol: String { device?.symbol ?? "desktopcomputer" }
 
     /// Synced from a device that pairs with it: this device has no way in yet.
@@ -187,7 +189,7 @@ final class HostsModel: ObservableObject {
             forgotten = forgotten.filter { f in !hosts.contains { $0.id == f.key } }
             UserDefaults.standard.set(forgotten, forKey: Self.forgottenKey)
 
-            let local = hosts.map { h in
+            let local = hosts.filter { $0.oneTime != true }.map { h in
                 MacSync.Local(mac: h.synced, paired: h.deviceSecret != nil, fromSync: h.fromSync == true)
             }
             let result = MacSync.merge(local: local, remote: remote, unreadable: unreadable)
@@ -323,7 +325,7 @@ final class HostsModel: ObservableObject {
     func remove(_ host: PairedHost) {
         drop(host)
         save()
-        guard syncOn else { return }
+        guard syncOn, host.oneTime != true else { return }
         var forgotten = UserDefaults.standard.dictionary(forKey: Self.forgottenKey) as? [String: Date] ?? [:]
         forgotten[host.id] = Date()
         UserDefaults.standard.set(forgotten, forKey: Self.forgottenKey)
@@ -339,10 +341,16 @@ final class HostsModel: ObservableObject {
         hosts.removeAll { $0.id == host.id }
     }
 
-    /// Siri, Spotlight and widgets follow the list.
+    /// After a session window closes: a one-time host's access has ended, so it goes.
+    func sessionClosed(_ host: PairedHost) {
+        guard let h = hosts.first(where: { $0.id == host.id }), h.oneTime == true else { return }
+        remove(h)
+    }
+
+    /// Siri, Spotlight and widgets follow the list, without one-time hosts.
     func publish() {
         #if os(iOS)
-        SystemLinks.update(hosts)
+        SystemLinks.update(hosts.filter { $0.oneTime != true })
         #endif
     }
 
@@ -458,7 +466,7 @@ enum Connector {
         let r = try await channel.expect(.pairResponse, as: PairResponse.self, timeout: .seconds(100))
         return PairedHost(id: r.hostID, name: r.hostName, deviceID: r.deviceID, deviceSecret: r.deviceSecret,
                           routes: r.routes, port: r.port, pairedAt: Date(), noTerminal: r.hostsTerminal == false ? true : nil,
-                          device: r.device?.checked)
+                          device: r.device?.checked, oneTime: r.oneTime == true ? true : nil)
     }
 
     /// Tailscale: no pairing. Connect once to learn the Mac's ID and name.

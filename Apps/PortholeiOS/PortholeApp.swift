@@ -198,10 +198,13 @@ struct HomeView: View {
             .fullScreenCover(item: $active) { open in
                 let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host, device: $0, hostKey: $1, answeredAs: $2) },
                                              onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) }) }
-                switch open.kind {
-                case .screen: SessionView(model: model()).environmentObject(clipboard)
-                case .terminal: TerminalSessionView(model: model())
+                Group {
+                    switch open.kind {
+                    case .screen: SessionView(model: model()).environmentObject(clipboard)
+                    case .terminal: TerminalSessionView(model: model())
+                    }
                 }
+                .onDisappear { hosts.sessionClosed(open.host) }
             }
             .task {
                 #if DEBUG

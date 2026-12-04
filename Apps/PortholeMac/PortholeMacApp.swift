@@ -51,6 +51,7 @@ struct PortholeMacApp: App {
                                                           onHostsTerminal: { hosts.setHostsTerminal($0, for: host) }))
                         .environmentObject(clipboard)
                 }
+                .onDisappear { hosts.sessionClosed(host) }
                 .id(open)
                 .themed()
             }
