@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- iPhone, iPad and Mac: Mission Control and App Windows buttons in a screen session, and an option to pin the session controls so they stay open.
+- Mac: Control with the arrow keys, Home, End and the function keys now trigger the Mac's own shortcuts (Mission Control, switching Spaces) when sent from another device.
+- Mac: the source is moving to the open0dev organization on GitHub. This version keeps finding updates after the move; update to it before then.
+
 ## 0.4.1
 
 - Mac: over Tailscale, the Mac refused other devices with "Tailscale on the Mac couldn't identify this device." when Open0 was started from the Finder, at login or after an update. It now asks Tailscale correctly, so devices connect again, and "Only my Tailscale user" and finding your other Macs work.
