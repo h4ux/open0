@@ -198,6 +198,8 @@ struct ClientSessionView: View {
     @EnvironmentObject private var clipboard: ClipboardHistory
     @Environment(\.dismissWindow) private var dismissWindow
     @AppStorage(TrackpadLayout.key) private var showTrackpad = false
+    /// In full screen, keep the toolbar showing instead of hiding it with the menu bar.
+    @AppStorage("pinSessionToolbar") private var pinToolbar = false
 
     var body: some View {
         ZStack {
@@ -234,10 +236,22 @@ struct ClientSessionView: View {
                 MacExtras(extras: model.extras)
                 Toggle(isOn: $showTrackpad) { Label("Trackpad", systemImage: "computermouse") }
                     .help("Show an on-screen trackpad")
+                // Control-Up and Control-Down here would open this Mac's Mission Control.
+                Button { model.send(.missionControl) } label: { Label("Mission Control", systemImage: "rectangle.3.group") }
+                    .help("Show Mission Control on \(model.host.name)")
+                    .disabled(model.state != .connected)
+                Button { model.send(.appWindows) } label: { Label("App Windows", systemImage: "macwindow.on.rectangle") }
+                    .help("Show the front app's windows on \(model.host.name)")
+                    .disabled(model.state != .connected)
+            }
+            if #available(macOS 15, *) {
+                Toggle(isOn: $pinToolbar) { Label(pinToolbar ? "Unpin Toolbar" : "Pin Toolbar", systemImage: pinToolbar ? "pin.fill" : "pin") }
+                    .help("Keep the toolbar showing in full screen")
             }
             Button { model.stop(); dismissWindow() } label: { Label("Disconnect", systemImage: "xmark.circle") }
                 .help("Disconnect from \(model.host.name)")
         }
+        .modifier(PinnedToolbar(pinned: pinToolbar))
         .preferredColorScheme(.dark)
         .onAppear { ClientWindows.appeared(); model.extras.history = clipboard; model.start() }
         .onDisappear { model.stop(); ClientWindows.disappeared() }
@@ -267,6 +281,19 @@ struct ClientSessionView: View {
             }
             .padding(20)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+}
+
+/// A pinned toolbar stays in full screen; otherwise it hides with the menu bar, as before.
+private struct PinnedToolbar: ViewModifier {
+    let pinned: Bool
+
+    func body(content: Content) -> some View {
+        if #available(macOS 15, *) {
+            content.windowToolbarFullScreenVisibility(pinned ? .visible : .automatic)
+        } else {
+            content
         }
     }
 }

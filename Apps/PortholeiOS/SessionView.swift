@@ -27,11 +27,13 @@ struct SessionView: View {
     @State private var spaceInsets = EdgeInsets()
     /// Opened by a click on the Mac, so a click elsewhere closes it again.
     @State private var keyboardWasAutomatic = false
-    static let autoKeyboardKey = "autoKeyboard", laptopKey = "laptopLayout", hingeKey = "hasHinge"
+    static let autoKeyboardKey = "autoKeyboard", laptopKey = "laptopLayout", hingeKey = "hasHinge", pinKey = "pinSessionControls"
     @AppStorage(autoKeyboardKey) private var autoKeyboard = true
     @AppStorage(laptopKey) private var laptopAllowed = true
     @AppStorage(TrackpadLayout.key) private var showTrackpad = false
     @AppStorage(hingeKey) private var hasHinge = false
+    /// Keep the controls open instead of tucking them away after connecting.
+    @AppStorage(pinKey) private var pinControls = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityDifferentiateWithoutColor) private var noColor
     private let tip = ExtrasTip()
@@ -113,6 +115,7 @@ struct SessionView: View {
         .task {
             // Collapse the controls a few seconds after connecting.
             try? await Task.sleep(for: .seconds(4))
+            guard !pinControls else { return }
             // Controls that vanish are hard to use with these.
             guard !UIAccessibility.isVoiceOverRunning, !UIAccessibility.isSwitchControlRunning else { return }
             expanded = false
@@ -315,11 +318,11 @@ struct SessionView: View {
                 zoomButton
             }
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { pointerButtons; Spacer(minLength: 0); endButtons }
-                HStack(spacing: 6) { pointerButtons; Spacer(minLength: 0); endButtons }
+                HStack(spacing: 10) { pointerButtons; macButtons; Spacer(minLength: 0); endButtons }
+                HStack(spacing: 6) { pointerButtons; macButtons; Spacer(minLength: 0); endButtons }
                 VStack(spacing: 4) {        // small phones
                     HStack(spacing: 10) { pointerButtons; Spacer(minLength: 0) }
-                    HStack(spacing: 10) { Spacer(minLength: 0); endButtons }
+                    HStack(spacing: 10) { macButtons; Spacer(minLength: 0); endButtons }
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xLarge)         // the large content viewer has their names
@@ -367,7 +370,17 @@ struct SessionView: View {
         round("questionmark", "Practice gestures") { surface?.releaseModifiers(); held.removeAll(); showTutorial = true }
     }
 
+    /// Shortcuts that are hard to press from here: Control-Up and Control-Down on the Mac.
+    @ViewBuilder private var macButtons: some View {
+        round("rectangle.3.group", "Mission Control") { sendShortcut(.missionControl) }
+            .disabled(model.state != .connected)
+        round("macwindow.on.rectangle", "App Windows") { sendShortcut(.appWindows) }
+            .disabled(model.state != .connected)
+    }
+
     @ViewBuilder private var endButtons: some View {
+        round(pinControls ? "pin.fill" : "pin", pinControls ? "Unpin controls" : "Pin controls", active: pinControls) { pinControls.toggle() }
+            .accessibilityAddTraits(pinControls ? .isSelected : [])
         round("chevron.up", "Hide controls") { expanded = false }
         round("xmark", "Disconnect", tint: .red) { close() }
     }
@@ -470,6 +483,13 @@ struct SessionView: View {
 
     private func toggleHeld(_ usage: UInt16) {
         if surface?.toggleModifier(usage) == true { held.insert(usage) } else { held.remove(usage) }
+    }
+
+    private func sendShortcut(_ shortcut: MacShortcut) {
+        // Held toolbar modifiers would turn Control-Up into another shortcut.
+        surface?.releaseModifiers()
+        held.removeAll()
+        model.send(shortcut)
     }
 
     private func toggleKeyboard() {

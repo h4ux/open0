@@ -174,6 +174,11 @@ final class SessionModel: ObservableObject {
         session?.channel.send(.input, json: event)
     }
 
+    /// Mission Control or App Exposé on the other Mac.
+    func send(_ shortcut: MacShortcut) {
+        shortcut.events.forEach(send)
+    }
+
     // MARK: Saved password
 
     /// A password is saved, not yet tried in this session, and the Mac has its key.
