@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Mac: AI apps on the same Mac, such as Claude Code, can see the screen and, if you allow it, use the mouse, keyboard and
+  clipboard through Open0 (`open0-host mcp`, the Model Context Protocol). Off by default, in Settings › AI. You approve each
+  app on the Mac; a bar shows while one is connected; Stop or ⌃⌥⌘. ends it; moving the mouse pauses it; password
+  fields, the lock screen, password managers and Open0 itself are off-limits; everything is in the connection log.
+  GitHub version only.
+- Command line: `open0-host mcp`, and `--ai`, `--ai-control` and `--ai-clipboard`.
 - Mac (download from GitHub): Settings › About › Updates has "Get beta updates". With it on, the Mac also updates to release candidates (tags like v0.5.0-rc1); a release candidate comes before its final release.
 
 ## 0.4.2
