@@ -163,10 +163,19 @@ public final class InputInjector {
             e.post(tap: .cghidEventTap)
         } else {
             guard let e = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else { return }
-            e.flags = flags
+            e.flags = flags.union(Self.keyFlags(macCode: code))
             e.post(tap: .cghidEventTap)
         }
         if down { keysDown.insert(code) } else { keysDown.remove(code) }
+    }
+
+    /// The flags a real keyboard adds to this key. Without them Control-Up (Mission
+    /// Control), Control-Down (App Exposé) and Control-Left/Right (Spaces) do nothing.
+    static func keyFlags(macCode: UInt16) -> CGEventFlags {
+        var extra: CGEventFlags = []
+        if KeyMap.carriesFnFlag(macKeyCode: macCode) { extra.insert(.maskSecondaryFn) }
+        if KeyMap.isArrow(macKeyCode: macCode) { extra.insert(.maskNumericPad) }
+        return extra
     }
 
     private func updateFlags(macCode: UInt16, down: Bool) {

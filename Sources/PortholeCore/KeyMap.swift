@@ -34,6 +34,23 @@ public enum KeyMap {
         public static let leftCommand: UInt16 = 0xE3
     }
 
+    /// Arrow keys (mac codes). A real keyboard sends them with the Fn and keypad flags,
+    /// and macOS shortcuts such as Control-Up (Mission Control) only match with those.
+    public static func isArrow(macKeyCode code: UInt16) -> Bool {
+        (0x7B...0x7E).contains(code)
+    }
+
+    /// Keys a real keyboard sends with the Fn flag: arrows, Home, End, Page Up/Down,
+    /// Forward Delete, Help and F1–F15.
+    public static func carriesFnFlag(macKeyCode code: UInt16) -> Bool {
+        isArrow(macKeyCode: code) || fnKeys.contains(code)
+    }
+    private static let fnKeys: Set<UInt16> = [
+        0x72, 0x73, 0x74, 0x75, 0x77, 0x79,                                     // Help Home PgUp FwdDel End PgDn
+        0x7A, 0x78, 0x63, 0x76, 0x60, 0x61, 0x62, 0x64, 0x65, 0x6D, 0x67, 0x6F, // F1–F12
+        0x69, 0x6B, 0x71,                                                       // F13–F15
+    ]
+
     static let table: [UInt16: UInt16] = [
         // Letters a–z
         0x04: 0x00, 0x05: 0x0B, 0x06: 0x08, 0x07: 0x02, 0x08: 0x0E, 0x09: 0x03,
@@ -70,4 +87,23 @@ public enum KeyMap {
         0xE0: 0x3B, 0xE1: 0x38, 0xE2: 0x3A, 0xE3: 0x37,
         0xE4: 0x3E, 0xE5: 0x3C, 0xE6: 0x3D, 0xE7: 0x36,
     ]
+}
+
+/// Mac-wide shortcuts the session toolbars send, as plain key presses the host
+/// already understands (so older hosts work too).
+public enum MacShortcut: String, CaseIterable, Sendable {
+    /// Every window and Space: Control-Up Arrow.
+    case missionControl
+    /// The front app's windows (App Exposé): Control-Down Arrow.
+    case appWindows
+
+    public var events: [InputEvent] {
+        let key = self == .missionControl ? KeyMap.HID.up : KeyMap.HID.down
+        return [
+            .key(hidUsage: KeyMap.HID.leftControl, down: true),
+            .key(hidUsage: key, down: true),
+            .key(hidUsage: key, down: false),
+            .key(hidUsage: KeyMap.HID.leftControl, down: false),
+        ]
+    }
 }

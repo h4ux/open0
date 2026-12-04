@@ -191,6 +191,34 @@ final class MiscTests: XCTestCase {
         XCTAssertTrue(KeyMap.isModifier(hidUsage: 0xE1))
     }
 
+    func testMacShortcutsAreControlArrows() {
+        func macCodes(_ s: MacShortcut) -> [UInt16?] {
+            s.events.map { (e: InputEvent) -> UInt16? in if case let .key(usage, _) = e { return KeyMap.macKeyCode(forHIDUsage: usage) } else { return nil } }
+        }
+        XCTAssertEqual(macCodes(.missionControl), [0x3B, 0x7E, 0x7E, 0x3B])     // Control, Up
+        XCTAssertEqual(macCodes(.appWindows), [0x3B, 0x7D, 0x7D, 0x3B])         // Control, Down
+        for s in MacShortcut.allCases {
+            let downs = s.events.map { (e: InputEvent) -> Bool? in if case let .key(_, down) = e { return down } else { return nil } }
+            XCTAssertEqual(downs, [true, true, false, false])                   // nothing left held
+        }
+    }
+
+    func testArrowsAndFunctionKeysCarryFnFlag() {
+        for usage: UInt16 in [0x4F, 0x50, 0x51, 0x52] {                         // arrows
+            let code = try! XCTUnwrap(KeyMap.macKeyCode(forHIDUsage: usage))
+            XCTAssertTrue(KeyMap.isArrow(macKeyCode: code))
+            XCTAssertTrue(KeyMap.carriesFnFlag(macKeyCode: code))
+        }
+        for usage: UInt16 in [0x3A, 0x45, 0x4A, 0x4C, 0x4E] {                   // F1, F12, Home, Fwd Delete, Page Down
+            let code = try! XCTUnwrap(KeyMap.macKeyCode(forHIDUsage: usage))
+            XCTAssertFalse(KeyMap.isArrow(macKeyCode: code))
+            XCTAssertTrue(KeyMap.carriesFnFlag(macKeyCode: code))
+        }
+        for usage: UInt16 in [0x04, 0x28, 0x2C, 0xE0] {                         // a, Return, Space, Control
+            XCTAssertFalse(KeyMap.carriesFnFlag(macKeyCode: KeyMap.macKeyCode(forHIDUsage: usage)!))
+        }
+    }
+
     func testTerminalSupportIsOptionalOnTheWire() throws {
         let old = try JSONDecoder().decode(Refused.self, from: Data(#"{"reason":"no"}"#.utf8))
         XCTAssertNil(old.noTerminal)
