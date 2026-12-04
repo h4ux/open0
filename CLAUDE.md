@@ -76,6 +76,7 @@ docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/f
 - macOS 14+, iOS 17+. Apple frameworks only, plus TailcatKit and later SwiftTerm (MIT).
 - `PortholeCore` re-exports TailcatKit (`@_exported import`).
 - Every file starts with `// SPDX-License-Identifier: Apache-2.0`.
+- `site/privacy.html` (open0.dev/privacy) is made from PRIVACY.md: after editing PRIVACY.md run `scripts/privacy-page.py` (CI checks it).
 - Host state: `~/Library/Application Support/Porthole/host.json` (0600). Its secrets live in
   one login-keychain item (`HostSecrets.swift`); the file has them blanked.
 - Never drop *encoded* video frames (that breaks the P-frame chain). Back-pressure skips
