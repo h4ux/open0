@@ -12,6 +12,7 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 [![CI](https://github.com/open0dev/open0/actions/workflows/ci.yml/badge.svg)](https://github.com/open0dev/open0/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/open0dev/open0/actions/workflows/codeql.yml/badge.svg)](https://github.com/open0dev/open0/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/open0dev/open0/badge)](https://scorecard.dev/viewer/?uri=github.com/open0dev/open0)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17476/badge)](https://www.bestpractices.dev/projects/17476)
 [![Downloads](https://img.shields.io/github/downloads/open0dev/open0/total?color=006B47)](https://github.com/open0dev/open0/releases)
 [![Stars](https://img.shields.io/github/stars/open0dev/open0?style=flat&color=006B47)](https://github.com/open0dev/open0/stargazers)
 <br>
