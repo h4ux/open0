@@ -2,8 +2,7 @@
 # ChatGPT connector: plan
 
 Status: **plan, reviewed with the owner on 4 December 2026 (see [Decisions](#decisions-owner-4-december-2026)). No code yet.** Research checked on 4 December 2026; OpenAI's pages carry no
-dates, so re-check the [sources](#sources) before building. Decisions still open are listed in
-[Open decisions](#open-decisions-owner).
+dates, so re-check the [sources](#sources) before building. No decisions are open.
 
 This plan is the ChatGPT side of the work in `docs/AI-CONNECTOR.md` (the Claude plugin plan, on its own branch
 and PR). Both share **one** MCP server, tool set, policy, consent and log inside the Open0 host. Only the way the
@@ -206,7 +205,7 @@ every action in `AuditLog` (typed text and clipboard contents never, only their 
 
 Extra for ChatGPT, because the model is remote and the person may not be at the Mac:
 
-- **Shorter leash.** A session lapses after 30 minutes without a tool call and lasts at most 2 hours (open decision 1). The
+- **Shorter leash.** A session lapses after 30 minutes without a tool call and lasts at most 2 hours (decided). The
   tunnel client runs only while ChatGPT is enabled on the Mac, and stops when Open0 quits.
 - **Unattended sessions.** With *Always allow* on, the phone notice and the log are the only way the person learns a
   session happened, so the phone notice can't be turned off for ChatGPT sessions while *Always* is on.
@@ -259,7 +258,7 @@ log lines, `open0-host mcp` relay) are a **prerequisite**, built once. On top of
   from a tagged source in CI, not a downloaded binary) in `PortholeMac` only. Add it to `NOTICE`.
 - Strings via `scripts/strings.py`.
 
-**Mac App Store build (`PortholeMacStore`): none in v1.** The Claude plan hides AI there; the sandbox can't read
+**Mac App Store build (`PortholeMacStore`): none (decided).** The Claude plan hides AI there; the sandbox can't read
 accessibility (`describe_screen`), and a bundled helper complicates review.
 
 **iOS and iPadOS: none.** (The phone could later show "ChatGPT is controlling *Mac name*" in a Live Activity; not in v1.)
@@ -304,12 +303,9 @@ Risks:
 3. **Unattended use:** an "Always allow this tunnel" option is offered, off by default, per scope, set only on the
    Mac (§3).
 4. **Order:** after the Claude plugin ships. The Phase 0 spike may run earlier.
-
-## Open decisions (owner)
-
-1. **Session limits:** 30 minutes idle and 2 hours total (proposed), or other values. With *Always* on, should the
-   2-hour cap still apply?
-2. **Builds:** direct download and `open0-host` only (proposed), or the Mac App Store build too later.
+5. **Session limits:** a session ends after 30 minutes without a tool call and after 2 hours in all, also with *Always*
+   on (a new session then starts without asking).
+6. **Builds:** direct download and `open0-host` only. Not the Mac App Store build.
 
 ## Sources
 
