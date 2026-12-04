@@ -64,6 +64,7 @@ Apps/project.yml          XcodeGen spec for both apps → Apps/Porthole.xcodepro
 vendor/tailcat            (gitignored) pinned github.com/tailscale/tailcat; TailcatKit
                           Swift package at vendor/tailcat/swift
 site/                     open0.dev (Vercel project open0-site, root site/, builds on site/ changes)
+Fuzz/                     libFuzzer target for the wire decoder (scripts/fuzz.sh, Linux)
 docs/PROTOCOL.md          wire protocol v1;  docs/SPIKE.md  test matrix + pass/fail gate
 ```
 
