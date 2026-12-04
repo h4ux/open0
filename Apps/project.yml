@@ -144,9 +144,11 @@ targets:
         CURRENT_PROJECT_VERSION: "2"
         ENABLE_HARDENED_RUNTIME: YES
         CODE_SIGN_ENTITLEMENTS: "$(PORTHOLE_MAC_ENTITLEMENTS)"
+        OPEN0_PRERELEASE: ""   # "rc1" for a release candidate: fastlane ios direct prerelease:rc1
     info:
       path: PortholeMac/Info.plist
       properties:
+        Open0Prerelease: "$(OPEN0_PRERELEASE)"
         PortholeBackendHost: "$(PORTHOLE_BACKEND_HOST)"
         PortholeSyncGroup: "$(PORTHOLE_SYNC_GROUP)"
         CFBundleDisplayName: Open0

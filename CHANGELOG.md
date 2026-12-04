@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Mac (download from GitHub): Settings › About › Updates has "Get beta updates". With it on, the Mac also updates to release candidates (tags like v0.5.0-rc1); a release candidate comes before its final release.
+
 ## 0.4.2
 
 - iPhone, iPad and Mac: Mission Control and App Windows buttons in a screen session, and an option to pin the session controls so they stay open.
