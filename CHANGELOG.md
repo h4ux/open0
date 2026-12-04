@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Mac: over Tailscale, the Mac refused other devices with "Tailscale on the Mac couldn't identify this device." when Open0 was started from the Finder, at login or after an update. It now asks Tailscale correctly, so devices connect again, and "Only my Tailscale user" and finding your other Macs work.
+
 ## 0.4.0
 
 - Porthole is now Open0. The website is https://open0.dev and the source is https://github.com/h4ux/open0.

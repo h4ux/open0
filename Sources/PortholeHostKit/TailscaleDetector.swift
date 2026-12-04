@@ -171,6 +171,11 @@ public enum TailscaleDetector {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: path)
         p.arguments = args
+        // The Tailscale app's binary acts as the CLI only when it sees a terminal (TERM or a tty).
+        // Without one, as from an app or login item, it tries to open its GUI and prints no JSON.
+        var env = ProcessInfo.processInfo.environment
+        env["TAILSCALE_BE_CLI"] = "1"
+        p.environment = env
         let out = Pipe()
         p.standardOutput = out
         p.standardError = FileHandle.nullDevice
