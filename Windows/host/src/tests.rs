@@ -281,6 +281,8 @@ fn get_help_is_one_time() {
     assert_eq!(p.response.one_time, Some(true));
     assert_ne!(p.response.routes.tailcat_address, r.host.trusted_address());
     assert!(r.host.snapshot().trusted.is_empty(), "a helper is never trusted");
+    let trusted = pair(&r, Access::Trusted, "nodekey:phone").unwrap();
+    assert_ne!(p.response.host_id, trusted.response.host_id, "each help has its own host ID");
     assert_eq!(r.host.snapshot().helper.as_deref(), Some("Ann's iPhone"));
 
     // Only the helper's key gets through.

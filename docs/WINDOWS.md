@@ -48,6 +48,8 @@ identity and relay region are pinned, so its address never changes, as on the Ma
 session gets **its own** Tailcat server, with a new identity and only that device on its allowlist.
 `pairResponse.routes.tailcatAddress` points at it. Ending help closes that server and discards its
 key. So revoking help never restarts the trusted listener, and a leaked help address is dead.
+Each Get Help also answers with **its own host ID**, so on the helper's device it never merges with this
+PC's trusted entry, and a leftover entry from an older client can't clash with the next help.
 (Tailcat has no `disallow`, so the Mac restarts its listener to revoke. This avoids that for the
 common case.) Removing a trusted device restarts the trusted listener, as on the Mac.
 

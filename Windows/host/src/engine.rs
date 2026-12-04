@@ -150,6 +150,9 @@ struct PairingWindow {
 }
 
 struct Help {
+    /// Each help answers with its own host ID, so the helper's list never mixes it up with
+    /// this PC's trusted entry, or with an earlier help an older client didn't forget.
+    host_id: String,
     device_id: String,
     name: String,
     secret: Vec<u8>,
@@ -673,7 +676,7 @@ impl Inner {
         };
         let (host_id, port) = {
             let s = self.lock();
-            (s.store.state.host_id.clone(), s.store.state.settings.port)
+            (self.host_id(&s, window.access), s.store.state.settings.port)
         };
         tx.send_json(
             MessageType::PairResponse,
@@ -754,6 +757,7 @@ impl Inner {
             let mut s = self.lock();
             let id_ = s.id();
             if let Some(old) = s.help.replace(Help {
+                host_id: uuid::Uuid::new_v4().to_string().to_uppercase(),
                 device_id: id.into(),
                 name: name.into(),
                 secret: secret.to_vec(),
@@ -813,7 +817,7 @@ impl Inner {
 
         let (host_id, key, auto_revoke_days) = {
             let s = self.lock();
-            (s.store.state.host_id.clone(), s.store.state.signing_key(), s.store.state.settings.auto_revoke_days)
+            (self.host_id(&s, access), s.store.state.signing_key(), s.store.state.settings.auto_revoke_days)
         };
         let host_proof = hello.host_nonce.as_deref().and_then(|n| host_proof::sign(&key, n, &host_id));
         let displays = self.desktop.displays();
@@ -840,6 +844,14 @@ impl Inner {
             return Ok(());
         }
         self.run_session(tx, rx, device_id, name, access)
+    }
+
+    /// The host ID a device of this kind sees: the help's own, or this PC's.
+    fn host_id(&self, s: &State, access: Access) -> String {
+        match (access, &s.help) {
+            (Access::Help, Some(h)) => h.host_id.clone(),
+            _ => s.store.state.host_id.clone(),
+        }
     }
 
     /// (id, name, secret) of a device allowed on this kind of listener.
