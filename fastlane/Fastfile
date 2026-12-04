@@ -157,6 +157,11 @@ platform :ios do
     sh("../scripts/make-dmg.sh", app, dmg)
     sh("xcrun", "notarytool", "submit", dmg, "--wait", "--key", p8, "--key-id", key[:key_id], "--issuer", key[:issuer_id], log: false)
     sh("xcrun", "stapler", "staple", dmg)
-    sh("shasum", "-a", "256", dmg)
+    # Checksums for the release page: upload SHA256SUMS with the other three files.
+    Dir.chdir(out) do
+      sums = sh("shasum", "-a", "256", "Open0-#{version}.dmg", "Open0-#{version}-mac.zip", "Porthole-#{version}-mac.zip", log: false)
+      File.write("SHA256SUMS", sums)
+      UI.message(sums)
+    end
   end
 end

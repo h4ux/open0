@@ -11,6 +11,14 @@ If you can't use GitHub, email support@open0.dev. Email is not encrypted, so ask
 private channel first and leave exploit details out of that first message.
 Only the latest code on `main` is supported while Open0 is pre-alpha.
 
+## Verifying a download
+
+Every Mac release is signed with a Developer ID and notarized by Apple, and lists its
+checksums in `SHA256SUMS`. To check a download, put it next to that file and run
+`shasum -a 256 -c SHA256SUMS --ignore-missing`, then `spctl -a -vv /Applications/Open0.app`,
+which should say `Notarized Developer ID`. The install script on open0.dev checks the
+disk image's checksum before installing.
+
 ## Keeping this repository clean
 
 A commit hook and CI run `scripts/check-leaks.sh`, which looks for keys, pairing links,

@@ -3,3 +3,9 @@ contact_links:
   - name: Report a vulnerability
     url: https://github.com/h4ux/open0/security
     about: Please don't open a public issue. See SECURITY.md.
+  - name: Ask a question or share an idea
+    url: https://github.com/h4ux/open0/discussions
+    about: Questions, setups and ideas go in Discussions.
+  - name: Get help by email
+    url: https://open0.dev/support
+    about: support@open0.dev

@@ -10,6 +10,8 @@ Over Tailscale, or the built-in Tailcat. No VNC, no port forwarding, nothing exp
 [![License](https://img.shields.io/github/license/h4ux/open0?color=006B47)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/h4ux/open0?include_prereleases&color=006B47)](https://github.com/h4ux/open0/releases)
 [![CI](https://github.com/h4ux/open0/actions/workflows/ci.yml/badge.svg)](https://github.com/h4ux/open0/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/h4ux/open0/actions/workflows/codeql.yml/badge.svg)](https://github.com/h4ux/open0/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/h4ux/open0/badge)](https://scorecard.dev/viewer/?uri=github.com/h4ux/open0)
 [![Downloads](https://img.shields.io/github/downloads/h4ux/open0/total?color=006B47)](https://github.com/h4ux/open0/releases)
 [![Stars](https://img.shields.io/github/stars/h4ux/open0?style=flat&color=006B47)](https://github.com/h4ux/open0/stargazers)
 <br>
