@@ -198,6 +198,10 @@ final class AIConnection: MCPToolProvider, @unchecked Sendable {
     // MARK: Control
 
     private func control(_ host: AIHost, _ name: String, _ a: [String: JSONValue]) async throws -> MCPToolResult {
+        // Without it macOS drops posted events silently, and every action would claim to be done.
+        guard InputInjector.hasAccessibility(prompt: false) else {
+            throw Refusal(message: "Open0 needs the Accessibility permission on this Mac to use the mouse and keyboard. The person at the Mac can allow it in System Settings › Privacy & Security › Accessibility.")
+        }
         if host.phoneInControl() {
             throw Refusal(message: "A device is using this Mac through Open0. AI input waits until it disconnects.")
         }
