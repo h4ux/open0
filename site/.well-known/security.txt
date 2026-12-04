@@ -1,0 +1,6 @@
+Contact: https://github.com/h4ux/open0/security/advisories/new
+Contact: mailto:support@open0.dev
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://open0.dev/.well-known/security.txt
+Policy: https://github.com/h4ux/open0/blob/main/SECURITY.md
