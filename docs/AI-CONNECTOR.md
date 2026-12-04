@@ -1,7 +1,6 @@
 # AI connector for Claude: plan
 
-Status: **proposal, not approved.** Nothing here is built yet. Decisions marked **(owner)** need the
-owner's answer before implementation starts. Research date: December 2026.
+Status: **approved Dec 4, 2026.** See and Control are being built first; see "Open decisions" for what was decided. Research date: December 2026.
 
 The ChatGPT connector is planned separately in `docs/CHATGPT-CONNECTOR.md`. It reuses the tools
 and the safety model below; how ChatGPT reaches the Mac (public endpoint, OAuth, review) is covered there only.
@@ -16,7 +15,7 @@ What Open0 adds over a generic "computer use" server is what it already does for
 sees that someone is in control, can stop it at once, and gets a record. The plan keeps that promise for an AI.
 
 Non-goals for this plan: ChatGPT (see above), the Mac App Store build, the iPhone/iPad apps, and controlling *other*
-Macs on the tailnet (listed as a later option, open decision 2).
+Macs on the tailnet (listed as a later option under open decisions).
 
 ## 1. Architecture
 
@@ -168,8 +167,9 @@ The first time an app connects, Open0 shows a prompt (a window like `PairingView
   (`SCContentFilter(excludingApplications:)`) and input refuses when the target window belongs to one (frontmost app and
   window under the point via Accessibility, as `TextFocus` already does).
 - **Rate limits:** 10 input actions per second, 2 screenshots per second, 1000 characters per `type`, one AI
-  connection at a time. A phone session and an AI session can't control at once: whoever is second is refused
-  (open decision 3 can change this to "phone wins").
+  connection at a time. A phone session and an AI session never control at once, and **the phone wins**: a phone
+  connecting pauses the AI (its input tools fail with "a device is using this Mac") until the phone disconnects, and an
+  AI can't start Control while a phone is connected.
 
 ### Record
 
@@ -335,14 +335,13 @@ indicator and the hard limits are most of the work. The owner chose See and Cont
 ## Open decisions (owner)
 
 Decided on Dec 4, 2026: an opt-in `run_command` (phase 3); a compiled, signed Swift relay (no Node, no `sh` + `nc`);
-a separate `open0dev/claude-plugin` repo; See and Control together as the first implementation PR.
+a separate `open0dev/claude-plugin` repo; See and Control together as the first implementation PR; "Always allow"
+may cover Control, with the 30-minute lapse; when a phone and an AI both want the Mac, the phone wins. Plan approved.
 
 Still open:
 
-1. **"Always allow" for Control:** allowed with the 30-minute lapse (proposed), or per connection only.
-2. **Other Macs:** later, an AI on one Mac could control another Mac on the tailnet through the existing Open0
+1. **Other Macs:** later, an AI on one Mac could control another Mac on the tailnet through the existing Open0
    protocol, with that Mac's own consent. Out of scope now; worth doing?
-3. **Phone vs AI at once:** second one refused (proposed), or the phone always takes over.
 
 ## Sources
 
