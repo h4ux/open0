@@ -54,7 +54,7 @@ your Macs is in the request.
 
 ## Others
 
-- **Vercel** hosts the backend and **Neon** stores its data.
+- **Vercel** hosts the backend and open0.dev, and **Neon** stores the backend's data.
 - **Apple** delivers push notifications, and may give developers crash and TestFlight data if you choose to share it.
 - **Tailscale** and the relays used by Tailcat help connect your devices. They may process
   connection details such as IP addresses under their operators' own policies.
