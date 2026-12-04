@@ -9,7 +9,10 @@ Please report privately through a GitHub Security Advisory on this repository
 vulnerabilities, and leave real hostnames, addresses, keys and QR codes out of the report.
 If you can't use GitHub, email support@open0.dev. Email is not encrypted, so ask for a
 private channel first and leave exploit details out of that first message.
-Only the latest code on `main` is supported while Open0 is pre-alpha.
+You'll get a reply within 7 days. Once a fix is ready, it ships in a new release and the advisory is
+published with credit to you, unless you prefer otherwise.
+
+Only the latest release is supported: fixes go into a new version, not into older ones.
 
 ## Verifying a download
 
