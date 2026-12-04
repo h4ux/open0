@@ -4,7 +4,7 @@
 
 - iPhone, iPad and Mac: Mission Control and App Windows buttons in a screen session, and an option to pin the session controls so they stay open.
 - Mac: Control with the arrow keys, Home, End and the function keys now trigger the Mac's own shortcuts (Mission Control, switching Spaces) when sent from another device.
-- Mac: the source is moving to the open0dev organization on GitHub. This version keeps finding updates after the move; update to it before then.
+- The source moved to https://github.com/open0dev/open0. Old links redirect there. Macs on 0.4.0 or 0.4.1 don't find this update by themselves: download it once from https://open0.dev.
 
 ## 0.4.1
 

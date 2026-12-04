@@ -84,7 +84,7 @@ final class HardeningTests: XCTestCase {
         XCTAssertLessThan(AppVersion("0.2.9")!, AppVersion("v0.10")!)
         XCTAssertEqual(AppVersion("1.0")!, AppVersion("1")!)
         for bad in ["", "v", "1..2", "1.2-beta", "../1", "1.2.3.4.5"] { XCTAssertNil(AppVersion(bad), bad) }
-        func release(_ tag: String, draft: Bool = false, host: String = "github.com/h4ux/open0") -> String {
+        func release(_ tag: String, draft: Bool = false, host: String = "github.com/open0dev/open0") -> String {
             let v = tag.dropFirst()
             return "{\"tag_name\":\"\(tag)\",\"draft\":\(draft),\"assets\":[{\"name\":\"x\",\"browser_download_url\":\"https://\(host)/releases/download/\(tag)/Open0-\(v)-mac.zip\"}]}"
         }
@@ -92,8 +92,8 @@ final class HardeningTests: XCTestCase {
         let found = GitHubRelease.newest(in: try JSONDecoder().decode([GitHubRelease].self, from: Data(json.utf8)))
         XCTAssertEqual(found?.version.description, "0.3.0")
 
-        // After the move to the organization, releases link to the new owner. Other owners are still refused.
-        let moved = "[" + [release("v0.4.1"), release("v0.4.2", host: "github.com/open0dev/open0"), release("v0.5.0", host: "github.com/someone/open0")].joined(separator: ",") + "]"
+        // Releases from before the move to the organization still count. Other owners are refused.
+        let moved = "[" + [release("v0.4.1", host: "github.com/h4ux/open0"), release("v0.4.2"), release("v0.5.0", host: "github.com/someone/open0")].joined(separator: ",") + "]"
         let newest = GitHubRelease.newest(in: try JSONDecoder().decode([GitHubRelease].self, from: Data(moved.utf8)))
         XCTAssertEqual(newest?.version.description, "0.4.2")
         XCTAssertEqual(newest?.download.absoluteString, "https://github.com/open0dev/open0/releases/download/v0.4.2/Open0-0.4.2-mac.zip")
