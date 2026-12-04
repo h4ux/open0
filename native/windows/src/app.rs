@@ -7,7 +7,7 @@ use crate::tray;
 use crate::vault::Dpapi;
 use crate::wide::w;
 use open0_host::engine::{DeviceRow, Snapshot};
-use open0_host::{net::Tailcat, store::Store, Access, Event, Host, Timing};
+use open0_host::{net::Tailcat, store::Store, Access, Event, Features, Host, Timing};
 use open0_proto::DeviceInfo;
 use std::cell::RefCell;
 use std::collections::VecDeque;
@@ -117,7 +117,7 @@ pub fn run() {
     let store = Store::open(&state_path(), Box::new(Dpapi));
     let host = Host::new(
         Arc::new(Tailcat),
-        Arc::new(WinDesktop::default()),
+        Features::screen(Arc::new(WinDesktop::default())),
         store,
         computer_name(),
         device_info(),

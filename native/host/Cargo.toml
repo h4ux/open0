@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 [package]
 name = "open0-host"
-description = "Open0 host engine for the Windows helper: pairing, Get Help, trusted devices, sessions"
+description = "Open0 host engine for Windows and Linux: pairing, Get Help, trusted devices, sessions"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

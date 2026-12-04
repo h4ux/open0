@@ -13,7 +13,9 @@
 //! never lets the session in.
 
 use open0_host::engine::Snapshot;
-use open0_host::{net::Tailcat, store::Store, Access, Desktop, Event, Host, NoVideo, Timing, Video, VideoOut};
+use open0_host::{
+    net::Tailcat, store::Store, Access, Desktop, Event, Features, Host, NoVideo, Timing, Video, VideoOut,
+};
 use open0_proto::{DeviceInfo, DisplayInfo, InputEvent};
 use std::io::BufRead;
 use std::sync::{mpsc, Arc};
@@ -42,7 +44,7 @@ fn main() {
     let (tx, rx) = mpsc::channel();
     let host = Host::new(
         Arc::new(Tailcat),
-        Arc::new(LogDesktop),
+        Features::screen(Arc::new(LogDesktop)),
         Store::memory(),
         "Open0 test host".into(),
         DeviceInfo { kind: "pc".into(), model: Some("Windows PC".into()), os: Some("Windows 11".into()) },

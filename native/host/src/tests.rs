@@ -58,8 +58,12 @@ fn timing() -> Timing {
 }
 
 fn rig() -> Rig {
-    let net = Arc::new(FakeNet::default());
     let desktop = Arc::new(FakeDesktop::default());
+    rig_with(desktop.clone(), Features::screen(desktop), "pc")
+}
+
+fn rig_with(desktop: Arc<FakeDesktop>, features: Features, kind: &str) -> Rig {
+    let net = Arc::new(FakeNet::default());
     let allow = Arc::new(Mutex::new(true));
     let prompts = Arc::new(Mutex::new(Vec::new()));
     let host_slot: Arc<Mutex<Option<Host>>> = Arc::default();
@@ -67,10 +71,10 @@ fn rig() -> Rig {
         let (allow, prompts, slot) = (allow.clone(), prompts.clone(), host_slot.clone());
         Host::new(
             net.clone(),
-            desktop.clone(),
+            features,
             Store::memory(),
             "Test PC".into(),
-            DeviceInfo { kind: "pc".into(), model: Some("Windows PC".into()), os: Some("Windows 11".into()) },
+            DeviceInfo { kind: kind.into(), model: None, os: None },
             timing(),
             move |e| {
                 if let Event::PairingRequest(p) = e {
@@ -136,6 +140,16 @@ fn pair(r: &Rig, access: Access, key: &str) -> Result<Paired, Refused> {
 
 /// Connects and authenticates like a client; returns the session client and `authOK`.
 fn connect(r: &Rig, p: &Paired, secret: Option<&[u8]>) -> Result<(Client, AuthOk), Refused> {
+    connect_as(r, p, secret, None, false)
+}
+
+fn connect_as(
+    r: &Rig,
+    p: &Paired,
+    secret: Option<&[u8]>,
+    kind: Option<SessionKind>,
+    probe: bool,
+) -> Result<(Client, AuthOk), Refused> {
     let address = p.response.routes.tailcat_address.as_ref().unwrap();
     let mut c = Client::dial(&r.net, address, &p.key).map_err(|e| Refused::new(e.to_string()))?;
     let host_nonce = open0_proto::crypto::random_bytes(32);
@@ -145,8 +159,9 @@ fn connect(r: &Rig, p: &Paired, secret: Option<&[u8]>) -> Result<(Client, AuthOk
             protocol_version: 1,
             device_id: Some(p.response.device_id.clone()),
             device_name: "Ann's iPhone".into(),
-            probe: None,
-            kind: None,
+            probe: probe.then_some(true),
+            kind,
+            terminal_size: kind.and(Some(TerminalSize { cols: 1000, rows: 40 })),
             find_macs: None,
             device: None,
             host_nonce: Some(host_nonce.clone()),
@@ -342,6 +357,7 @@ fn terminal_sessions_are_refused_with_no_terminal() {
             device_name: "x".into(),
             probe: None,
             kind: Some(SessionKind::Terminal),
+            terminal_size: None,
             find_macs: None,
             device: None,
             host_nonce: None,
@@ -367,4 +383,142 @@ fn names_from_devices_are_cleaned() {
     assert_eq!(safe_name("  Ann\u{0}'s\nPhone  "), "Ann'sPhone");
     assert_eq!(safe_name("\n"), "Device");
     assert_eq!(safe_name(&"x".repeat(100)).len(), 40);
+}
+
+// MARK: Terminals
+
+/// Shells as a log: what was written, sizes, and which keys are open. Output is echoed back.
+#[derive(Default)]
+struct FakeTerminals {
+    log: Arc<Mutex<Vec<String>>>,
+    open: Mutex<Vec<String>>,
+}
+
+struct FakeShell {
+    key: String,
+    log: Arc<Mutex<Vec<String>>>,
+    out: Out,
+}
+
+impl Terminals for FakeTerminals {
+    fn attach(&self, key: &str, size: TerminalSize, out: Out) -> std::io::Result<Box<dyn Terminal>> {
+        let mut open = self.open.lock().unwrap();
+        if open.iter().any(|k| k == key) {
+            out(MessageType::TerminalReplay, b"earlier".to_vec());
+        } else {
+            open.push(key.into());
+        }
+        self.log.lock().unwrap().push(format!("attach {key} {}x{}", size.cols, size.rows));
+        Ok(Box::new(FakeShell { key: key.into(), log: self.log.clone(), out }))
+    }
+    fn end(&self, key: &str) {
+        self.open.lock().unwrap().retain(|k| k != key);
+        self.log.lock().unwrap().push(format!("end {key}"));
+    }
+    fn end_all(&self) {
+        self.open.lock().unwrap().clear();
+        self.log.lock().unwrap().push("end all".into());
+    }
+}
+
+impl Terminal for FakeShell {
+    fn write(&self, data: &[u8]) {
+        (self.out)(MessageType::TerminalData, data.to_vec());
+    }
+    fn resize(&self, size: TerminalSize) {
+        self.log.lock().unwrap().push(format!("resize {}x{}", size.cols, size.rows));
+    }
+    fn detach(&self) {
+        self.log.lock().unwrap().push(format!("detach {}", self.key));
+    }
+}
+
+fn server_rig() -> (Rig, Arc<FakeTerminals>) {
+    let terminals = Arc::new(FakeTerminals::default());
+    let r = rig_with(Arc::default(), Features::terminal(terminals.clone()), "linux");
+    (r, terminals)
+}
+
+fn logged(t: &FakeTerminals) -> Vec<String> {
+    t.log.lock().unwrap().clone()
+}
+
+#[test]
+fn a_server_offers_a_terminal_and_refuses_the_screen() {
+    let (r, terminals) = server_rig();
+    let p = pair(&r, Access::Trusted, "nodekey:phone").unwrap();
+    assert_eq!(p.response.hosts_terminal, Some(true));
+    assert_eq!(p.response.hosts_screen, Some(false));
+
+    // Screen (and clients that don't say, which mean screen) are refused in plain words.
+    let refused = connect(&r, &p, None).err().expect("refused");
+    assert_eq!(refused.reason, "This computer doesn't share its screen yet. Use Terminal.");
+    assert_eq!(refused.no_terminal, None);
+
+    // A probe gets in, and hears what this computer offers.
+    let (_, ok) = connect_as(&r, &p, None, None, true).unwrap();
+    assert_eq!(ok.kind, Some(SessionKind::Terminal));
+    assert_eq!(ok.hosts_screen, Some(false));
+
+    let (mut c, ok) = connect_as(&r, &p, None, Some(SessionKind::Terminal), false).unwrap();
+    assert_eq!(ok.kind, Some(SessionKind::Terminal));
+    assert_eq!(ok.hosts_terminal, Some(true));
+    assert!(ok.displays.is_empty() && ok.accepts_quality.is_none());
+    let key = terminal_key(&p.response.device_id);
+    // The size the client asked for, clamped.
+    wait_until("attach", || logged(&terminals).contains(&format!("attach {key} 500x40")));
+
+    c.tx.send(MessageType::TerminalData, b"ls\r").unwrap();
+    let f = c.next().unwrap();
+    assert_eq!((f.kind, f.payload.as_slice()), (MessageType::TerminalData, &b"ls\r"[..]));
+    c.tx.send_json(MessageType::TerminalResize, &TerminalSize { cols: 1, rows: 30 }).unwrap();
+    wait_until("resize", || logged(&terminals).contains(&"resize 10x30".to_string()));
+    assert_eq!(r.host.snapshot().session.map(|s| s.kind), Some(SessionKind::Terminal));
+
+    // Dropping the session leaves the shell; coming back re-attaches with what it missed.
+    c.stream.close();
+    wait_until("detach", || logged(&terminals).contains(&format!("detach {key}")));
+    assert!(!logged(&terminals).iter().any(|l| l.starts_with("end")));
+    let (mut c, _) = connect_as(&r, &p, None, Some(SessionKind::Terminal), false).unwrap();
+    let f = c.next().unwrap();
+    assert_eq!((f.kind, f.payload.as_slice()), (MessageType::TerminalReplay, &b"earlier"[..]));
+
+    // Removing the device ends its shell.
+    r.host.remove_device(&p.response.device_id);
+    wait_until("shell ended", || logged(&terminals).contains(&format!("end {key}")));
+    assert_eq!(c.rx.next_frame().ok().flatten().map(|f| f.kind), None);
+}
+
+#[test]
+fn a_new_terminal_session_replaces_the_old_one_for_that_device_only() {
+    let (r, _) = server_rig();
+    let p = pair(&r, Access::Trusted, "nodekey:phone").unwrap();
+    let q = pair(&r, Access::Trusted, "nodekey:mac").unwrap();
+    let (mut first, _) = connect_as(&r, &p, None, Some(SessionKind::Terminal), false).unwrap();
+    let (_other, _) = connect_as(&r, &q, None, Some(SessionKind::Terminal), false).unwrap();
+    wait_until("two sessions", || r.host.snapshot().sessions.len() == 2);
+    let (_second, _) = connect_as(&r, &p, None, Some(SessionKind::Terminal), false).unwrap();
+    assert_eq!(first.rx.next_frame().ok().flatten().map(|f| f.kind), None, "older session closed");
+    wait_until("still two sessions", || r.host.snapshot().sessions.len() == 2);
+}
+
+#[test]
+fn the_helpers_shell_ends_with_the_help() {
+    let (r, terminals) = server_rig();
+    let p = pair(&r, Access::Help, "nodekey:helper").unwrap();
+    assert_eq!(p.response.one_time, Some(true));
+    let (_c, _) = connect_as(&r, &p, None, Some(SessionKind::Terminal), false).unwrap();
+    r.host.end_help();
+    let key = terminal_key(&p.response.device_id);
+    wait_until("shell ended", || logged(&terminals).contains(&format!("end {key}")));
+}
+
+#[test]
+fn a_pc_with_a_screen_says_pc() {
+    let r = rig();
+    let p = pair(&r, Access::Trusted, "nodekey:phone").unwrap();
+    assert_eq!(p.response.hosts_screen, None);
+    let refused = connect_as(&r, &p, None, Some(SessionKind::Terminal), false).err().expect("refused");
+    assert_eq!(refused.reason, "This PC doesn't offer a terminal.");
+    assert_eq!(refused.no_terminal, Some(true));
 }

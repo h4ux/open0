@@ -7,7 +7,7 @@
 
 use open0_host::net::{FrameReader, Sender, Stream, Tailcat};
 use open0_host::store::Store;
-use open0_host::{Access, Desktop, Event, Host, NoVideo, Timing, Video, VideoOut};
+use open0_host::{Access, Desktop, Event, Features, Host, NoVideo, Timing, Video, VideoOut};
 use open0_proto::crypto::{host_proof, random_bytes, session};
 use open0_proto::pairing::PairingInvite;
 use open0_proto::wire::MAX_FRAME;
@@ -42,7 +42,7 @@ fn get_help_over_real_tailcat() {
         let slot = slot.clone();
         Host::new(
             Arc::new(Tailcat),
-            Arc::new(Quiet),
+            Features::screen(Arc::new(Quiet)),
             Store::memory(),
             "Test PC".into(),
             DeviceInfo { kind: "pc".into(), model: None, os: None },
@@ -94,6 +94,7 @@ fn get_help_over_real_tailcat() {
             device_name: "Test phone".into(),
             probe: None,
             kind: None,
+            terminal_size: None,
             find_macs: None,
             device: None,
             host_nonce: Some(nonce.clone()),
