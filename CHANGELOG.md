@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+- Mac: Settings is a sidebar window, like System Settings: General, Connections, Devices, Permissions, Screen Sharing, AI Apps, Security & Privacy, Notifications, Other Macs, Updates and About. It opens on the page you used last.
+- Mac: Connections decides how devices reach this Mac (Tailscale, Tailcat or both); the Tailcat switch in the menu is gone. Devices lists every device with its terminal switch, Add a Device…, auto-remove and Remove All….
+- Mac: Screen Sharing quality presets: Smooth, Balanced, Sharp or Custom.
+- Mac: General can set the name devices see for this Mac.
+- Mac: a new menu panel: status at the top, the live session first, Add Device, Control a Mac and Help Someone, and your three most recent devices.
+- Mac: Add a Device shows a countdown for the code and Share Link…; the Allow prompt and the AI prompt are smaller and centred; Liquid Glass on macOS 26 and later.
+- iPhone and iPad: Settings regrouped into Appearance, Sessions, Security & Privacy, Notifications, Siri and widgets, iCloud, Help & Tips and About. New: Start with Trackpad or Touch, a lower quality on cellular data, and the list of saved Mac passwords.
+- iPhone and iPad: the list is now called Macs, with a Tailscale chip, one status line per Mac, and ⋯ for Mac Info: rename, Connect using, saved password and Forget. Add a Mac is one sheet: Macs found on your tailnet first, then the camera, then typing a name.
+- iPhone and iPad: in a session, one bar at the bottom holds quality, pointer, keyboard, trackpad, clipboard and the click buttons; Mission Control, App Windows, Practice Gestures and Keep Controls Open are under ≡. Close is always one tap.
+- iPhone, iPad and Mac: a Mac that allows only one session (the coming Windows helper's Get Help) is forgotten when that session ends.
+- The demo Mac answers faster.
+
 ## 0.5.0
 
 - Mac: AI apps on the same Mac, such as Claude Code, can see the screen and, if you allow it, use the mouse, keyboard and
