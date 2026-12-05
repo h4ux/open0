@@ -18,12 +18,14 @@ final class WatchModel: NSObject, ObservableObject {
     private static let savedKey = "state.v1"
 
     private override init() {
+        let saved = WatchWire.decode(WatchState.self, UserDefaults.standard.data(forKey: Self.savedKey)) ?? WatchState()
         #if DEBUG
         demo = UserDefaults.standard.bool(forKey: "demo")
+        state = demo ? WatchDemo.state() : saved
         #else
         demo = false
+        state = saved
         #endif
-        state = demo ? WatchDemo.state() : WatchWire.decode(WatchState.self, UserDefaults.standard.data(forKey: Self.savedKey)) ?? WatchState()
         super.init()
     }
 

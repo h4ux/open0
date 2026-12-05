@@ -32,6 +32,8 @@ targets:
       - Strings
     dependencies:
       - target: PortholeWidgets
+      - target: PortholeWatchApp        # Apple Watch companion, in Open0.app/Watch
+        copy: { destination: productsDirectory, subpath: "$(CONTENTS_FOLDER_PATH)/Watch" }
       - package: SwiftTerm
       - package: Porthole
         product: PortholeCore
@@ -113,10 +115,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
   # Apple Watch companion (docs/WATCH.md): a remote for the iPhone app over WatchConnectivity. Holds no secrets.
-  # Not embedded in PortholeiOS yet: that needs the App ID app.porthole.ios.watchkitapp registered first.
-  # Then add to PortholeiOS's dependencies:
-  #   - target: PortholeWatchApp
-  #     copy: { destination: productsDirectory, subpath: "$(CONTENTS_FOLDER_PATH)/Watch" }
+  # Embedded in PortholeiOS; `fastlane ios register` registers its App ID.
   PortholeWatchApp:
     type: application
     platform: watchOS
