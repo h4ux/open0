@@ -280,7 +280,7 @@ struct ClientSessionView: View {
                 }
             }
             .padding(20)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .panelGlass(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
     }
 }
