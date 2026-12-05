@@ -95,6 +95,86 @@
         }
       }
     },
+    "%@ asks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ fragt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ pregunta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ demande"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ chiede"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@からの質問"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ pergunta"
+          }
+        }
+      }
+    },
+    "%@ asks for access": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ bittet um Zugriff"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ pide acceso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ demande l’accès"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ chiede l’accesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@がアクセスを求めています"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ pede acesso"
+          }
+        }
+      }
+    },
     "%@ connected to Open0": {
       "localizations": {
         "de": {
@@ -131,6 +211,46 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "%@ se conectou ao Open0"
+          }
+        }
+      }
+    },
+    "%@ didn't take the answer. It may have timed out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ hat die Antwort nicht angenommen. Vielleicht ist die Zeit abgelaufen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ no aceptó la respuesta. Puede que se haya agotado el tiempo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ n’a pas pris la réponse. Le délai est peut-être dépassé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ non ha accettato la risposta. Forse il tempo è scaduto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@は回答を受け取りませんでした。時間切れの可能性があります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ não aceitou a resposta. Talvez o tempo tenha acabado."
           }
         }
       }
@@ -461,6 +581,46 @@
         }
       }
     },
+    "%@ wants to connect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ möchte sich verbinden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ quiere conectarse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ veut se connecter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ vuole connettersi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@が接続を求めています"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ quer se conectar"
+          }
+        }
+      }
+    },
     "%@ wants to control this Mac": {
       "localizations": {
         "de": {
@@ -497,6 +657,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ quer controlar este Mac"
+          }
+        }
+      }
+    },
+    "%@ wants to pair": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ möchte koppeln"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ quiere enlazarse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ veut être jumelé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ vuole abbinarsi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@がペアリングを求めています"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ quer parear"
           }
         }
       }
@@ -775,6 +975,52 @@
         }
       }
     },
+    "%@ · since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · seit %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · since %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · desde %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · depuis %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · da %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · %@から"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · desde %@"
+          }
+        }
+      }
+    },
     "%@%@": {
       "localizations": {
         "en": {
@@ -825,6 +1071,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld Mbps"
+          }
+        }
+      }
+    },
+    "%lld connected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld verbunden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld conectados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld connectés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld connessi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld台が接続中"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld conectados"
           }
         }
       }
@@ -1712,6 +1998,46 @@
         }
       }
     },
+    "AI": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "KI"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "IA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "IA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "IA"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AI"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "IA"
+          }
+        }
+      }
+    },
     "AI Apps": {
       "localizations": {
         "de": {
@@ -2308,6 +2634,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar um Mac"
+          }
+        }
+      }
+    },
+    "Add a Mac in Open0 on your iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Füge auf deinem iPhone in Open0 einen Mac hinzu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Añade un Mac en Open0 en tu iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajoutez un Mac dans Open0 sur votre iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiungi un Mac in Open0 sul tuo iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhoneのOpen0でMacを追加してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adicione um Mac no Open0 do seu iPhone."
           }
         }
       }
@@ -3078,6 +3444,46 @@
         }
       }
     },
+    "Allow this request": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese Anfrage erlauben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir esta solicitud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser cette demande"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consenti questa richiesta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このリクエストを許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir esta solicitação"
+          }
+        }
+      }
+    },
     "Allowed": {
       "localizations": {
         "de": {
@@ -3194,6 +3600,46 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Permitido na sua tailnet"
+          }
+        }
+      }
+    },
+    "Allowed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Erlaubt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autorisé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consentito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "許可しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitido."
           }
         }
       }
@@ -3638,6 +4084,126 @@
         }
       }
     },
+    "Answer from Apple Watch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Von der Apple Watch antworten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Responder desde el Apple Watch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Répondre depuis l’Apple Watch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rispondi da Apple Watch"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apple Watchから応答"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Responder pelo Apple Watch"
+          }
+        }
+      }
+    },
+    "Answer on your iPhone or Mac. Allow needs a passcode on this Watch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Antworte auf deinem iPhone oder Mac. Zum Erlauben braucht diese Watch einen Code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Responde en tu iPhone o Mac. Para permitir, este Watch necesita un código."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Répondez sur votre iPhone ou votre Mac. Pour autoriser, cette Watch doit avoir un code."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rispondi sul tuo iPhone o Mac. Per consentire, questo Watch deve avere un codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhoneまたはMacで応答してください。許可するにはこのWatchにパスコードが必要です。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Responda no iPhone ou no Mac. Para permitir, este Watch precisa de um código."
+          }
+        }
+      }
+    },
+    "Answers from Apple Watch are off in Open0 on your iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Antworten von der Apple Watch sind in Open0 auf deinem iPhone aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las respuestas desde el Apple Watch están desactivadas en Open0 en tu iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les réponses depuis l’Apple Watch sont désactivées dans Open0 sur votre iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le risposte da Apple Watch sono disattivate in Open0 sul tuo iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhoneのOpen0でApple Watchからの応答がオフになっています。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "As respostas pelo Apple Watch estão desativadas no Open0 do seu iPhone."
+          }
+        }
+      }
+    },
     "App Windows": {
       "localizations": {
         "de": {
@@ -3834,6 +4400,46 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "Apps como o Claude Code se conectam apenas por uma conexão local neste Mac; nada é aberto para a rede. Cada app pede aqui primeiro. Por si só, isso permite que vejam a tela."
+          }
+        }
+      }
+    },
+    "As of %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stand %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A las %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@時点"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Às %@"
           }
         }
       }
@@ -4594,6 +5200,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelado."
+          }
+        }
+      }
+    },
+    "Capture didn't start: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aufnahme nicht gestartet: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La captura no empezó: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La capture n’a pas démarré : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La registrazione non è partita: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "キャプチャを開始できませんでした: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A captura não começou: %@"
           }
         }
       }
@@ -8078,6 +8724,86 @@
         }
       }
     },
+    "Denied.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abgelehnt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Denegado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Refusé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rifiutato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "拒否しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Negado."
+          }
+        }
+      }
+    },
+    "Deny": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ablehnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Denegar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Refuser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rifiuta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "拒否"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Negar"
+          }
+        }
+      }
+    },
     "Details for testing": {
       "localizations": {
         "de": {
@@ -8354,6 +9080,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desconectado"
+          }
+        }
+      }
+    },
+    "Disconnected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Getrennt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desconectado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Déconnecté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Disconnesso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "接続を解除しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desconectado."
           }
         }
       }
@@ -9038,6 +9804,86 @@
         }
       }
     },
+    "End every session": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle Sitzungen beenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Terminar todas las sesiones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettre fin à toutes les sessions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Termina tutte le sessioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "すべてのセッションを終了"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encerrar todas as sessões"
+          }
+        }
+      }
+    },
+    "End every session?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle Sitzungen beenden?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Terminar todas las sesiones?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettre fin à toutes les sessions ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Terminare tutte le sessioni?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "すべてのセッションを終了しますか？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Encerrar todas as sessões?"
+          }
+        }
+      }
+    },
     "End of input (Control-D)": {
       "localizations": {
         "de": {
@@ -9074,6 +9920,132 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fim da entrada (Control-D)"
+          }
+        }
+      }
+    },
+    "Ended ^[%lld session](inflect: true) on ^[%lld Mac](inflect: true).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "^[%lld Sitzung](inflect: true) auf ^[%lld Mac](inflect: true) beendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Ended ^[%1$lld session](inflect: true) on ^[%2$lld Mac](inflect: true)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se terminaron ^[%lld sesión](inflect: true) en ^[%lld Mac](inflect: true)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "^[%lld session](inflect: true) terminée sur ^[%lld Mac](inflect: true)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Terminate ^[%lld sessione](inflect: true) su ^[%lld Mac](inflect: true)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%2$lld台のMacで%1$lld件のセッションを終了しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "^[%lld sessão](inflect: true) encerrada em ^[%lld Mac](inflect: true)."
+          }
+        }
+      }
+    },
+    "Ended this iPhone's %lld sessions.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld Sitzungen dieses iPhones beendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se terminaron %lld sesiones de este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld sessions de cet iPhone terminées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Terminate %lld sessioni di questo iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このiPhoneの%lld件のセッションを終了しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%lld sessões deste iPhone encerradas."
+          }
+        }
+      }
+    },
+    "Ended this iPhone's session.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sitzung dieses iPhones beendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se terminó la sesión de este iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Session de cet iPhone terminée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sessione di questo iPhone terminata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このiPhoneのセッションを終了しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sessão deste iPhone encerrada."
           }
         }
       }
@@ -14410,6 +15382,46 @@
         }
       }
     },
+    "No one is connected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Niemand ist verbunden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No hay nadie conectado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Personne n’est connecté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nessuno è connesso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "接続中の人はいません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ninguém está conectado."
+          }
+        }
+      }
+    },
     "No other Macs with Open0 found.": {
       "localizations": {
         "de": {
@@ -14886,6 +15898,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ainda não verificado"
+          }
+        }
+      }
+    },
+    "Not known": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Unbekannt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desconocido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inconnu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sconosciuto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "不明"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desconhecido"
           }
         }
       }
@@ -15370,6 +16422,46 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OK"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OK"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OK"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OK"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OK"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "de": {
@@ -15846,6 +16938,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uma vez por dia: um ID aleatório, versão do app, versão do macOS e tipo de dispositivo. Desativar isso apaga o que foi enviado."
+          }
+        }
+      }
+    },
+    "Online": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Online"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En línea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En ligne"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Online"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "オンライン"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "On-line"
           }
         }
       }
@@ -17930,6 +19062,86 @@
         }
       }
     },
+    "Other devices and the pause need Open0 on your Macs to be updated.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Für andere Geräte und die Pause muss Open0 auf deinen Macs aktualisiert werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para otros dispositivos y la pausa hay que actualizar Open0 en tus Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour les autres appareils et la pause, mettez à jour Open0 sur vos Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Per gli altri dispositivi e la pausa serve aggiornare Open0 sui tuoi Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ほかのデバイスと一時停止には、MacのOpen0のアップデートが必要です。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para outros dispositivos e a pausa, atualize o Open0 nos seus Macs."
+          }
+        }
+      }
+    },
+    "Other devices need Open0 on your Macs to be updated.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Für andere Geräte muss Open0 auf deinen Macs aktualisiert werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para otros dispositivos hay que actualizar Open0 en tus Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour les autres appareils, mettez à jour Open0 sur vos Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Per gli altri dispositivi serve aggiornare Open0 sui tuoi Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ほかのデバイスには、MacのOpen0のアップデートが必要です。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para outros dispositivos, atualize o Open0 nos seus Macs."
+          }
+        }
+      }
+    },
     "Pair": {
       "localizations": {
         "de": {
@@ -18646,6 +19858,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colar no Outro Mac"
+          }
+        }
+      }
+    },
+    "Pause access for 1 hour": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zugriff 1 Stunde pausieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pausar el acceso 1 hora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suspendre l’accès 1 heure"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sospendi l’accesso per 1 ora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アクセスを1時間停止"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pausar o acesso por 1 hora"
           }
         }
       }
@@ -24776,6 +26028,46 @@
         }
       }
     },
+    "Stop AI": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "KI stoppen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Detener IA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêter l’IA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ferma IA"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AIを停止"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parar IA"
+          }
+        }
+      }
+    },
     "Stop the command (Control-C)": {
       "localizations": {
         "de": {
@@ -24896,6 +26188,46 @@
         }
       }
     },
+    "Stopped.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gestoppt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Detenido."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fermato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "停止しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Parado."
+          }
+        }
+      }
+    },
     "Suggest changes": {
       "localizations": {
         "de": {
@@ -25012,6 +26344,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suspender (Control-Z)"
+          }
+        }
+      }
+    },
+    "Swipe to disconnect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zum Trennen wischen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desliza para desconectar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Balayez pour déconnecter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scorri per disconnettere"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "スワイプして接続を解除"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deslize para desconectar"
           }
         }
       }
@@ -27142,6 +28514,46 @@
         }
       }
     },
+    "The screen picker didn't open: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bildschirmauswahl hat sich nicht geöffnet: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El selector de pantalla no se abrió: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le sélecteur d’écran ne s’est pas ouvert : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il selettore dello schermo non si è aperto: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画面の選択が開きませんでした: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O seletor de tela não abriu: %@"
+          }
+        }
+      }
+    },
     "The shell ended.": {
       "localizations": {
         "de": {
@@ -27942,6 +29354,86 @@
         }
       }
     },
+    "This iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieses iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este iPhone"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet iPhone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このiPhone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este iPhone"
+          }
+        }
+      }
+    },
+    "This iPhone had no sessions open.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dieses iPhone hatte keine Sitzungen offen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este iPhone no tenía sesiones abiertas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cet iPhone n’avait aucune session ouverte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questo iPhone non aveva sessioni aperte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このiPhoneで開いているセッションはありませんでした。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Este iPhone não tinha sessões abertas."
+          }
+        }
+      }
+    },
     "This is a demo. Nothing runs, and nothing leaves your device.\nType help to see what you can try.": {
       "localizations": {
         "de": {
@@ -28138,6 +29630,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Isto emparelha via Tailcat. O link funciona uma vez e expira em alguns minutos."
+          }
+        }
+      }
+    },
+    "This request has ended.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Diese Anfrage ist beendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta solicitud ha terminado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cette demande est terminée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Questa richiesta è terminata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このリクエストは終了しました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Esta solicitação terminou."
           }
         }
       }
@@ -28982,6 +30514,46 @@
         }
       }
     },
+    "Unlock your Watch and wear it to allow.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Entsperre deine Watch und trage sie, um zu erlauben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desbloquea tu Watch y llévalo puesto para permitir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Déverrouillez votre Watch et portez-la pour autoriser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sblocca il Watch e indossalo per consentire."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "許可するにはWatchのロックを解除して手首に着けてください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Desbloqueie o Watch e use-o no pulso para permitir."
+          }
+        }
+      }
+    },
     "Unlocks this Mac when it is at the login window. Kept on this device only.": {
       "localizations": {
         "de": {
@@ -29178,6 +30750,166 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atualize o Open0 no Mac para usar o terminal."
+          }
+        }
+      }
+    },
+    "Update Open0 on this Mac to answer from your Watch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualisiere Open0 auf diesem Mac, um von deiner Watch zu antworten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualiza Open0 en este Mac para responder desde tu Watch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettez à jour Open0 sur ce Mac pour répondre depuis votre Watch."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiorna Open0 su questo Mac per rispondere dal Watch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "WatchからこのMacに応答するには、このMacのOpen0をアップデートしてください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualize o Open0 neste Mac para responder pelo Watch."
+          }
+        }
+      }
+    },
+    "Update Open0 on this Mac to disconnect other devices from your Watch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualisiere Open0 auf diesem Mac, um andere Geräte von deiner Watch zu trennen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualiza Open0 en este Mac para desconectar otros dispositivos desde tu Watch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettez à jour Open0 sur ce Mac pour déconnecter d’autres appareils depuis votre Watch."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiorna Open0 su questo Mac per disconnettere altri dispositivi dal Watch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Watchからほかのデバイスの接続を解除するには、このMacのOpen0をアップデートしてください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualize o Open0 neste Mac para desconectar outros dispositivos pelo Watch."
+          }
+        }
+      }
+    },
+    "Update Open0 on this Mac to stop AI apps from your Watch.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualisiere Open0 auf diesem Mac, um KI-Apps von deiner Watch zu stoppen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualiza Open0 en este Mac para detener apps de IA desde tu Watch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettez à jour Open0 sur ce Mac pour arrêter les apps d’IA depuis votre Watch."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiorna Open0 su questo Mac per fermare le app di IA dal Watch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "WatchからAIアプリを停止するには、このMacのOpen0をアップデートしてください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualize o Open0 neste Mac para parar apps de IA pelo Watch."
+          }
+        }
+      }
+    },
+    "Update Open0 on your iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aktualisiere Open0 auf deinem iPhone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Actualiza Open0 en tu iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettez à jour Open0 sur votre iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiorna Open0 sul tuo iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhoneのOpen0をアップデートしてください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Atualize o Open0 no seu iPhone."
           }
         }
       }
@@ -30468,6 +32200,46 @@
         }
       }
     },
+    "Your Watch shows your Macs and who is connected, and can end sessions. With this on, it can also answer when a Mac asks. Allow needs your Watch unlocked and on your wrist.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Deine Watch zeigt deine Macs und wer verbunden ist und kann Sitzungen beenden. Ist dies an, kann sie auch antworten, wenn ein Mac fragt. Zum Erlauben muss deine Watch entsperrt sein und am Handgelenk."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu Watch muestra tus Mac y quién está conectado, y puede terminar sesiones. Con esto activado, también puede responder cuando un Mac pregunta. Para permitir, tu Watch debe estar desbloqueado y en tu muñeca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre Watch affiche vos Mac et qui est connecté, et peut mettre fin aux sessions. Avec ce réglage, elle peut aussi répondre quand un Mac demande. Pour autoriser, votre Watch doit être déverrouillée et à votre poignet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il Watch mostra i tuoi Mac e chi è connesso, e può terminare le sessioni. Con questa opzione può anche rispondere quando un Mac chiede. Per consentire, il Watch deve essere sbloccato e al polso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "WatchにはMacと接続中の相手が表示され、セッションを終了できます。オンにすると、Macからの確認にも応答できます。許可するにはWatchのロックが解除され、手首に着けている必要があります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seu Watch mostra seus Macs e quem está conectado, e pode encerrar sessões. Com isto ativado, ele também pode responder quando um Mac pergunta. Para permitir, o Watch precisa estar desbloqueado e no pulso."
+          }
+        }
+      }
+    },
     "Your access is about to end": {
       "localizations": {
         "de": {
@@ -30504,6 +32276,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seu acesso está prestes a terminar"
+          }
+        }
+      }
+    },
+    "Your iPhone didn't answer. Try again, or answer on your iPhone or Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein iPhone hat nicht geantwortet. Versuche es noch einmal oder antworte auf deinem iPhone oder Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu iPhone no respondió. Inténtalo de nuevo o responde en tu iPhone o Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre iPhone n’a pas répondu. Réessayez, ou répondez sur votre iPhone ou votre Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il tuo iPhone non ha risposto. Riprova o rispondi sul tuo iPhone o Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhoneから応答がありません。もう一度試すか、iPhoneまたはMacで応答してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seu iPhone não respondeu. Tente de novo ou responda no iPhone ou no Mac."
+          }
+        }
+      }
+    },
+    "Your iPhone isn't reachable. Answer on your iPhone or Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein iPhone ist nicht erreichbar. Antworte auf deinem iPhone oder Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se puede contactar con tu iPhone. Responde en tu iPhone o Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre iPhone est injoignable. Répondez sur votre iPhone ou votre Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il tuo iPhone non è raggiungibile. Rispondi sul tuo iPhone o Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhoneに接続できません。iPhoneまたはMacで応答してください。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Não foi possível falar com seu iPhone. Responda no iPhone ou no Mac."
           }
         }
       }
@@ -30988,6 +32840,52 @@
         }
       }
     },
+    "^[%lld Mac](inflect: true) · ^[%lld session](inflect: true)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "^[%lld Mac](inflect: true) · ^[%lld Sitzung](inflect: true)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "^[%1$lld Mac](inflect: true) · ^[%2$lld session](inflect: true)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "^[%lld Mac](inflect: true) · ^[%lld sesión](inflect: true)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "^[%lld Mac](inflect: true) · ^[%lld session](inflect: true)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "^[%lld Mac](inflect: true) · ^[%lld sessione](inflect: true)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mac %lld台 · セッション %lld件"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "^[%lld Mac](inflect: true) · ^[%lld sessão](inflect: true)"
+          }
+        }
+      }
+    },
     "a long time (never, per your settings)": {
       "localizations": {
         "de": {
@@ -31224,6 +33122,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud"
+          }
+        }
+      }
+    },
+    "iOS stopped the capture: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS hat die Aufnahme beendet: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS detuvo la captura: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS a arrêté la capture : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS ha interrotto la registrazione: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOSがキャプチャを停止しました: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O iOS parou a captura: %@"
           }
         }
       }
@@ -31510,6 +33448,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "O macOS pergunta neste Mac antes que um terminal abra Documentos, Mesa, Downloads e locais semelhantes, e o comando aguarda até que alguém responda. Para evitar isso, ative o Open0 em Acesso Total ao Disco, depois encerre e reabra o Open0. Se ele não estiver na lista, escolha Mostrar no Finder e arraste o Open0 para a lista. Todos os dispositivos que você permitir abrir um terminal poderão ler esses locais."
+          }
+        }
+      }
+    },
+    "on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "auf %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "sur %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "su %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@で"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "em %@"
           }
         }
       }
@@ -31833,6 +33811,9 @@
           }
         }
       }
+    },
+    "·": {
+      "shouldTranslate": false
     },
     "⌃C": {
       "shouldTranslate": false

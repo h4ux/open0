@@ -23,6 +23,7 @@ struct PortholeApp: App {
         Incoming.emptyOutbox()
         SessionActivity.endLeftovers()
         AppTips.start()
+        WatchBridge.shared.start()
         #if DEBUG
         // For screenshots and tests: open the demo at once.
         if let k = UserDefaults.standard.string(forKey: "demo") { HomeView.startDemo = SessionKind(rawValue: k) }
@@ -56,6 +57,8 @@ struct PortholeApp: App {
                     if let link = OpenLink(url: url) { OpenRouter.shared.wanted = link }
                     else if let invite = PairingInvite(url: url) { incomingLink = invite }
                 }
+                .onReceive(hosts.$status) { WatchBridge.shared.statuses($0) }
+                .onAppear { let h = hosts; WatchBridge.shared.refreshMacs = { [weak h] in h?.refreshStatus() } }
                 .onContinueUserActivity(CSSearchableItemActionType) { a in
                     if let id = a.userInfo?[CSSearchableItemActivityIdentifier] as? String { OpenRouter.shared.wanted = OpenLink(mac: id, terminal: false) }
                 }

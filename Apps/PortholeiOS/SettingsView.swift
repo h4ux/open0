@@ -255,9 +255,19 @@ private struct SiriPage: View {
     @EnvironmentObject private var hosts: HostsModel
     @AppStorage(SystemLinks.key) private var systemLinks = true
     @AppStorage(SessionActivity.key) private var liveActivity = true
+    @AppStorage(WatchBridge.answersKey) private var watchAnswers = true
+    @ObservedObject private var watch = WatchBridge.shared
 
     var body: some View {
         Form {
+            if watch.paired {
+                Section {
+                    Toggle("Answer from Apple Watch", isOn: $watchAnswers)
+                        .onChange(of: watchAnswers) { watch.settingChanged() }
+                } footer: {
+                    Text("Your Watch shows your Macs and who is connected, and can end sessions. With this on, it can also answer when a Mac asks. Allow needs your Watch unlocked and on your wrist.")
+                }
+            }
             Section {
                 Toggle("Show my Macs in Siri, Spotlight and widgets", isOn: $systemLinks)
                     .onChange(of: systemLinks) { hosts.publish() }
