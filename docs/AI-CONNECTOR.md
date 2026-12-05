@@ -85,6 +85,9 @@ So the listing should say Claude Code and Cowork, not "Claude Desktop". An `.mcp
 
 ## 2. Tools
 
+Since 0.6: `elements`, `read_text`, `wait_for`, `press`, `set_value`, `element` on click, type and scroll, and
+`region` and `changed_since` on screenshot, described in [AI-NEXT.md](AI-NEXT.md).
+
 All coordinates are **pixels of the last screenshot of that display**; the server maps them back to points, so the
 model never deals with Retina scale or display origins. Each tool has a `title` and `readOnlyHint` /
 `destructiveHint` annotations, which the [Software Directory Policy][policy] requires (5.E), and read and write tools
