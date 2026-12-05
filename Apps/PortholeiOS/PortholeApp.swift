@@ -57,6 +57,8 @@ struct PortholeApp: App {
                     if let link = OpenLink(url: url) { OpenRouter.shared.wanted = link }
                     else if let invite = PairingInvite(url: url) { incomingLink = invite }
                 }
+                .onReceive(hosts.$status) { WatchBridge.shared.statuses($0) }
+                .onAppear { let h = hosts; WatchBridge.shared.refreshMacs = { [weak h] in h?.refreshStatus() } }
                 .onContinueUserActivity(CSSearchableItemActionType) { a in
                     if let id = a.userInfo?[CSSearchableItemActivityIdentifier] as? String { OpenRouter.shared.wanted = OpenLink(mac: id, terminal: false) }
                 }

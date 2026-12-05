@@ -977,16 +977,16 @@
     },
     "%@ · since %@": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ · since %2$@"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "%@ · seit %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · since %2$@"
           }
         },
         "es": {
@@ -5200,6 +5200,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelado."
+          }
+        }
+      }
+    },
+    "Capture didn't start: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aufnahme nicht gestartet: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La captura no empezó: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La capture n’a pas démarré : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La registrazione non è partita: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "キャプチャを開始できませんでした: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A captura não começou: %@"
           }
         }
       }
@@ -9886,16 +9926,16 @@
     },
     "Ended ^[%lld session](inflect: true) on ^[%lld Mac](inflect: true).": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Ended ^[%1$lld session](inflect: true) on ^[%2$lld Mac](inflect: true)."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "^[%lld Sitzung](inflect: true) auf ^[%lld Mac](inflect: true) beendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Ended ^[%1$lld session](inflect: true) on ^[%2$lld Mac](inflect: true)."
           }
         },
         "es": {
@@ -28474,6 +28514,46 @@
         }
       }
     },
+    "The screen picker didn't open: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bildschirmauswahl hat sich nicht geöffnet: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El selector de pantalla no se abrió: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le sélecteur d’écran ne s’est pas ouvert : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il selettore dello schermo non si è aperto: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画面の選択が開きませんでした: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O seletor de tela não abriu: %@"
+          }
+        }
+      }
+    },
     "The shell ended.": {
       "localizations": {
         "de": {
@@ -32762,16 +32842,16 @@
     },
     "^[%lld Mac](inflect: true) · ^[%lld session](inflect: true)": {
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "^[%1$lld Mac](inflect: true) · ^[%2$lld session](inflect: true)"
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "needs_review",
             "value": "^[%lld Mac](inflect: true) · ^[%lld Sitzung](inflect: true)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "^[%1$lld Mac](inflect: true) · ^[%2$lld session](inflect: true)"
           }
         },
         "es": {
@@ -33042,6 +33122,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud"
+          }
+        }
+      }
+    },
+    "iOS stopped the capture: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS hat die Aufnahme beendet: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS detuvo la captura: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS a arrêté la capture : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS ha interrotto la registrazione: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOSがキャプチャを停止しました: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O iOS parou a captura: %@"
           }
         }
       }

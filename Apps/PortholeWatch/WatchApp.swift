@@ -134,6 +134,8 @@ struct MacRow: View {
                 Text("\(mac.sessions.count) connected")
             } else if mac.online == true {
                 Text("Online")
+            } else if mac.online == false {
+                Text("Not reachable")
             } else if let last = mac.mac.last {
                 Text("Used \(last, format: .relative(presentation: .named))")
             } else {

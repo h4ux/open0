@@ -27,6 +27,10 @@ final class WatchBridge: NSObject, ObservableObject {
     private var live: [String: Live] = [:]
     /// Questions a Mac is waiting on. Filled by the `approve` session (docs/AI-NEXT.md, #35) once Macs send them.
     private var requests: [WatchRequest] = []
+    /// From the status lights: true when the Mac answered, false when it couldn't be reached.
+    private var online: [String: Bool] = [:]
+    /// Asks every Mac whether it's on (`HostsModel.refreshStatus`); set by the app.
+    var refreshMacs: (() -> Void)?
     /// Sends an answer to the Mac that asked; true once the Mac took it. Set by the `approve` session.
     var answerHandler: ((WatchRequest, Bool) async -> Bool)?
 
@@ -44,6 +48,20 @@ final class WatchBridge: NSObject, ObservableObject {
         }
         guard new != macs else { return }
         macs = new
+        publish()
+    }
+
+    func statuses(_ all: [String: MacStatus]) {
+        var new = online.filter { all[$0.key] != nil }
+        for (id, st) in all {
+            switch st {
+            case .ready, .noAccess: new[id] = true
+            case .off: new[id] = false
+            case .checking: break
+            }
+        }
+        guard new != online else { return }
+        online = new
         publish()
     }
 
@@ -80,7 +98,7 @@ final class WatchBridge: NSObject, ObservableObject {
             let mine = live.filter { $0.value.macID == m.id }.sorted { $0.value.since < $1.value.since }
             let sessions = mine.map { WatchSession(id: $0.key, peer: String(localized: "This iPhone"), kind: $0.value.kind == .terminal ? .terminal : .screen,
                                                    since: $0.value.since, here: true) }
-            return WatchMac(mac: m, online: mine.isEmpty ? nil : true, sessions: sessions)
+            return WatchMac(mac: m, online: mine.isEmpty ? online[m.id] : true, sessions: sessions)
         }
         return WatchState(macs: watchMacs, requests: requests.filter { $0.expires > now }, asOf: now, answers: Self.answers)
     }
@@ -97,6 +115,7 @@ final class WatchBridge: NSObject, ObservableObject {
     func handle(_ c: WatchCommand) async -> WatchReply {
         switch c {
         case .refresh:
+            refreshMacs?()      // new lights arrive later as a new state
             return WatchReply(ok: true, state: state)
 
         case .answer(let id, let allow):

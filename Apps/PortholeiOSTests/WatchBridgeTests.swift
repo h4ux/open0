@@ -78,6 +78,17 @@ final class WatchBridgeTests: XCTestCase {
         XCTAssertFalse(twice.ok, "a request takes one answer")
     }
 
+    func testStatusLightsShowOnTheWatch() {
+        let bridge = WatchBridge()
+        bridge.update([PairedHost(id: "a", name: "A", routes: routes, port: 7300, pairedAt: Date()),
+                       PairedHost(id: "b", name: "B", routes: routes, port: 7300, pairedAt: Date()),
+                       PairedHost(id: "c", name: "C", routes: routes, port: 7300, pairedAt: Date())])
+        bridge.statuses(["a": .ready, "b": .off("asleep"), "c": .checking])
+        XCTAssertEqual(bridge.state.macs.map(\.online), [true, false, nil])
+        bridge.statuses(["a": .noAccess("no"), "b": .checking, "c": .off("x")])
+        XCTAssertEqual(bridge.state.macs.map(\.online), [true, false, false], "checking keeps the last known light")
+    }
+
     func testExpiredRequestsAreNotSent() {
         let bridge = WatchBridge()
         bridge.ask(WatchRequest(id: "old", kind: .consent, macID: "h1", macName: "Studio", from: "Claude", text: "See", expires: Date().addingTimeInterval(-1)))
