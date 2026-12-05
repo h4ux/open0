@@ -112,7 +112,9 @@ fixed kinds and never names a Mac or device ([PRIVACY.md](../PRIVACY.md)). That 
 2. The person taps it. The app connects to that Mac as usual (Tailscale or Tailcat, with host key pinning) with a new
    session kind, `approve`: control messages only, no video, no input.
 3. The Mac sends the pending request (app name, scope or question, and optionally a small screenshot when the scope is
-   See or Control and the person turned that on). The phone answers, Face ID first.
+   See or Control and the person turned that on). The phone answers, Face ID first. Thumbnails are opt-in: off until
+   the person turns on "Show a preview with requests" in Settings › AI (owner's decision, Dec 5, 2026). Blocked apps
+   and Open0's own windows are left out of it, as they are of screenshots.
 
 Protocol additions (in `docs/PROTOCOL.md`): `hello.kind = approve`; `aiPending {id, peer, scope?, question?, thumb?}`,
 `aiAnswer {id, consent}`, `aiStatus {state, peer, since}`, `aiStop`. A host that doesn't know `approve` refuses it, and
@@ -178,7 +180,7 @@ translations (2 days).
 
 1. ~~View-only sessions don't pause the AI~~: decided yes, Dec 5, 2026.
 2. ~~Sensitive-button approvals: on by default, or opt-in?~~: decided on by default, Dec 5, 2026.
-3. Approval thumbnails: allowed at all, and on by default?
+3. ~~Approval thumbnails: allowed at all, and on by default?~~: decided allowed, opt-in, Dec 5, 2026.
 4. Benchmark publishing: results page on open0.dev, a blog post, or both.
 
 ## Sources
