@@ -84,6 +84,18 @@ struct Card<Content: View>: View {
     }
 }
 
+extension View {
+    /// Liquid Glass on macOS 26 and later, a material below. Both follow Reduce Transparency.
+    @ViewBuilder
+    func panelGlass<S: Shape>(_ shape: S) -> some View {
+        if #available(macOS 26, *) {
+            glassEffect(.regular, in: shape)
+        } else {
+            background(.regularMaterial, in: shape)
+        }
+    }
+}
+
 struct StatusDot: View {
     var color: Color
     var pulsing = false

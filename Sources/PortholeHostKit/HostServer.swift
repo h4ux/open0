@@ -70,7 +70,13 @@ public struct HostSnapshot: Sendable {
 
 public final class HostServer: @unchecked Sendable {
     public var onEvent: (@Sendable (HostEvent) -> Void)?
-    public let hostName: String
+    /// The Mac's own name, from System Settings › General › Sharing.
+    public let systemName: String
+    /// What devices see: Settings › General's name, or the Mac's own.
+    public var hostName: String {
+        let chosen = settings.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return chosen.isEmpty ? systemName : String(chosen.prefix(63))
+    }
 
     private let store: HostStore
     private let audit: AuditLog
@@ -116,7 +122,7 @@ public final class HostServer: @unchecked Sendable {
         store = try HostStore()
         audit = AuditLog(directory: store.url.deletingLastPathComponent())
         push = PushSender(store: store)
-        hostName = Host.current().localizedName ?? "Mac"
+        systemName = Host.current().localizedName ?? "Mac"
         ai = AIHost(directory: store.url.deletingLastPathComponent(), store: store,
                     phoneInControl: { [weak self] in self?.phoneInControl ?? false },
                     emit: { [weak self] in self?.emit($0) })
