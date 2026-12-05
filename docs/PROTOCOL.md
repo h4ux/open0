@@ -20,13 +20,16 @@ closes. The ACL already decided whether the device could reach the Mac.
 
 ```
 client → host   pairRequest  {protocolVersion, token, deviceName, tailcatPublicKey}
-host   → client pairResponse {hostID, hostName, deviceID, deviceSecret, routes{tailcatAddress?, tailscaleEndpoint?}, port, hostsTerminal?}
+host   → client pairResponse {hostID, hostName, deviceID, deviceSecret, routes{tailcatAddress?, tailscaleEndpoint?}, port, hostsTerminal?, oneTime?}
                 or refused   {reason, noTerminal?}
 ```
 
 Before answering, the person at the Mac is shown a 4-digit code, the first 4 bytes of
 SHA-256("porthole-v1-pairing-code" ‖ token ‖ tailcatPublicKey) as a big-endian number mod 10000, and must
 allow it within 90 s. The device shows the same code.
+
+`oneTime: true` (Get Help on a PC, see [WINDOWS.md](WINDOWS.md)) means the access lasts for one session: the client forgets the
+host when that session closes, and never syncs it. Clients that don't know the field keep the entry, which then fails to connect.
 
 Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token b64url>[&ts=<ip:port>]`
 (Tailcat), or `porthole://pair?v=1&name=…&port=…&ts=<ip:port>` (Tailscale quick-add, no secret).

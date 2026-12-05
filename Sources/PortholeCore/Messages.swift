@@ -216,8 +216,11 @@ public struct PairResponse: Codable, Sendable {
     /// As in `AuthOK`.
     public var hostsTerminal: Bool?
     public var device: DeviceInfo?
+    /// Access for one session only (Get Help on a PC): the client forgets the host when the session closes.
+    public var oneTime: Bool?
     public init(hostID: String, hostName: String, deviceID: String, deviceSecret: Data, routes: HostRoutes, port: UInt16,
-                hostsTerminal: Bool? = nil, device: DeviceInfo? = nil) {
+                hostsTerminal: Bool? = nil, device: DeviceInfo? = nil, oneTime: Bool? = nil) {
+        self.oneTime = oneTime
         self.device = device
         self.hostsTerminal = hostsTerminal
         self.hostID = hostID
