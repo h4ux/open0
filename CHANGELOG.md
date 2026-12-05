@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Mac: AI apps see less and miss less. New tools: `elements` lists the front window's controls and text (password
+  fields without their values), `press` and `set_value` act on them by id without moving the pointer, `read_text`
+  reads text on screen on the Mac, and `wait_for` waits for text or a still screen. `click`, `type` and `scroll` take an
+  element id; `screenshot` takes a `region` and `changed_since`. Same refusals and log as before; the log records
+  counts, never what's on screen. Details: docs/AI-NEXT.md.
+- `bench/`: a benchmark of screenshot-only against elements-first, on ten tasks.
+
 ## 0.5.0
 
 - Mac: AI apps on the same Mac, such as Claude Code, can see the screen and, if you allow it, use the mouse, keyboard and
