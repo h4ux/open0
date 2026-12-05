@@ -46,6 +46,7 @@ public final class AuditLog: @unchecked Sendable {
         case .stateChanged, .pairingOpened, .pairingClosed: return nil   // too noisy to keep
         case .pairingRequested(let r): return "Pairing requested by \(r.name)"   // never the code
         case .paired(let name): return "Paired with \(name)"
+        case .allowed(let name): return "Allowed \(name) over Tailscale"
         case .revoked(let name, let reason): return "Removed \(name) (\(reason))"
         case .sessionStarted(let s): return "\(s.peerName) connected (\(String(describing: s.kind)))"
         case .sessionEnded(let s): return "\(s.peerName) disconnected"

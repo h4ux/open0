@@ -22,6 +22,7 @@ public enum MessageType: UInt8, Sendable {
     case pairRequest = 5    // client -> host   JSON PairRequest
     case pairResponse = 6   // host   -> client JSON PairResponse
     case refused = 7        // host   -> client JSON Refused (then close)
+    case waiting = 8        // host   -> client empty: the Mac is asking its person (only if Hello.canWait)
 
     // Session
     case ping = 16          // either way, JSON Ping

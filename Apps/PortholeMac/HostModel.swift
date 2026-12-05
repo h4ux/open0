@@ -36,6 +36,7 @@ final class HostModel: ObservableObject {
     /// An AI app's bar sits under a device's and can't be turned off.
     private let aiBar = InUseBarController(row: 1)
     private let aiConsent = AIConsentController()
+    private let deviceApproval = DeviceApprovalController()
     private let aiHotKey = AIHotKey()
     private var askedAccessibility = false
     private var lastRefusalNotice = Date.distantPast
@@ -176,9 +177,14 @@ final class HostModel: ObservableObject {
             if pairing?.kind == .tailcat { pairing = nil }
             if pairingResult == nil { pairingResult = String(localized: "This code can't be used any more.") }
             pairingRequest = nil
+        case .pairingRequested(let r) where r.code.isEmpty:
+            // A device on the tailnet, not a pairing code: asked in a panel of its own.
+            deviceApproval.show(r) { [weak self] request, allow in self?.server?.answerPairing(request, allow: allow) }
         case .pairingRequested(let r):
             pairingRequest = r
             NSApp.activate(ignoringOtherApps: true)
+        case .allowed(let name):
+            notify(String(localized: "Allowed \(name)"), String(localized: "It can now use this Mac over Tailscale. Remove it in Settings › Devices."))
         case .paired(let name):
             pairingResult = String(localized: "\(name) is paired.")
             notify(String(localized: "Paired \(name)"), String(localized: "It can now connect to this Mac over Tailcat."))
@@ -237,9 +243,20 @@ final class HostModel: ObservableObject {
         refresh()
     }
 
-    /// Every paired device. Each needs a new code to connect again.
+    func removeTailnet(_ device: TailnetDevice) {
+        server?.removeTailnetDevice(id: device.id)
+        refresh()
+    }
+
+    func clearHistory() {
+        server?.clearHistory()
+        refresh()
+    }
+
+    /// Every device. Paired ones need a new code to connect again; tailnet ones are asked about again.
     func revokeAll() async {
         for d in snapshot?.devices ?? [] { await server?.revoke(deviceID: d.id) }
+        for d in snapshot?.tailnetDevices ?? [] { server?.removeTailnetDevice(id: d.id) }
         refresh()
     }
 

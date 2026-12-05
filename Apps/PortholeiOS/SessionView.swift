@@ -233,7 +233,8 @@ struct SessionView: View {
         case .connecting:
             VStack(spacing: 14) {
                 ProgressView().controlSize(.large).tint(.white)
-                Text("Connecting to \(model.host.name)…").foregroundStyle(.white.opacity(0.85))
+                Text(model.waitingForApproval ? "Waiting for \(model.host.name) to allow this device…" : "Connecting to \(model.host.name)…")
+                    .foregroundStyle(.white.opacity(0.85)).multilineTextAlignment(.center).frame(maxWidth: 320)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ended(let reason):

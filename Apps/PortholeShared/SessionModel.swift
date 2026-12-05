@@ -27,7 +27,14 @@ final class SessionModel: ObservableObject {
         case ended(String)
     }
 
-    @Published var state: State = .connecting
+    @Published var state: State = .connecting {
+        didSet { if case .ended = state { recordHistory() } }
+    }
+    /// The Mac is asking its person whether this device may use it.
+    @Published private(set) var waitingForApproval = false
+    /// For the history: when this connection started, and samples of how it went.
+    private var connectedAt: Date?
+    private var fpsTotal = 0.0, fpsSamples = 0, latencyTotal = 0.0, latencySamples = 0
     @Published var route = ""
     @Published var path = ""
     @Published var latencyMs: Int?
@@ -87,9 +94,12 @@ final class SessionModel: ObservableObject {
     private let onConnected: (DeviceInfo?, Data?, String) -> Void
     /// The Mac said whether it can open terminals.
     private let onHostsTerminal: (Bool) -> Void
+    /// The Mac's person removed this device.
+    private let onRemoved: () -> Void
 
     init(host: PairedHost, kind: SessionKind = .screen, onConnected: @escaping (DeviceInfo?, Data?, String) -> Void = { _, _, _ in },
-         onHostsTerminal: @escaping (Bool) -> Void = { _ in }) {
+         onHostsTerminal: @escaping (Bool) -> Void = { _ in }, onRemoved: @escaping () -> Void = {}) {
+        self.onRemoved = onRemoved
         self.host = host
         self.kind = kind
         self.onConnected = onConnected
@@ -109,10 +119,12 @@ final class SessionModel: ObservableObject {
         tasks.append(Task {
             do {
                 #if os(iOS)
-                let s = host.id == DemoMac.id ? DemoMac.open(kind) : try await Connector.connect(host, kind: kind, size: terminalSize)
+                let s = host.id == DemoMac.id ? DemoMac.open(kind)
+                    : try await Connector.connect(host, kind: kind, size: terminalSize, onWaiting: { [weak self] in self?.waitingForApproval = true })
                 #else
-                let s = try await Connector.connect(host, kind: kind, size: terminalSize)
+                let s = try await Connector.connect(host, kind: kind, size: terminalSize, onWaiting: { [weak self] in self?.waitingForApproval = true })
                 #endif
+                waitingForApproval = false
                 if Task.isCancelled {
                     s.channel.close()
                     if let c = s.tailcatClient { await c.close() }
@@ -120,6 +132,8 @@ final class SessionModel: ObservableObject {
                 }
                 session = s
                 route = s.route
+                connectedAt = Date()
+                (fpsTotal, fpsSamples, latencyTotal, latencySamples) = (0, 0, 0, 0)
                 shellStays = s.authOK.via == .tailcat
                 state = .connected
                 if kind == .terminal { watchForOutput() }
@@ -155,6 +169,11 @@ final class SessionModel: ObservableObject {
                 #endif
             } catch {
                 guard !Task.isCancelled else { return }
+                waitingForApproval = false
+                if case ConnectorError.removed = error {
+                    canRetry = false
+                    onRemoved()
+                }
                 if case ConnectorError.noTerminal = error {
                     canRetry = false
                     onHostsTerminal(false)
@@ -165,6 +184,7 @@ final class SessionModel: ObservableObject {
     }
 
     func stop() {
+        recordHistory()
         if kind == .screen { send(.releaseAll) }
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
@@ -174,6 +194,19 @@ final class SessionModel: ObservableObject {
             if let client = s.tailcatClient { Task { await client.close() } }
         }
         session = nil
+    }
+
+    /// Once per connection, when it ends.
+    private func recordHistory() {
+        guard let start = connectedAt else { return }
+        connectedAt = nil
+        #if os(iOS)
+        if host.id == DemoMac.id { return }
+        #endif
+        ConnectionHistory.add(ConnectionEntry(hostID: host.id, startedAt: start, seconds: Int(Date().timeIntervalSince(start).rounded()),
+                                              route: route, kind: kind.rawValue,
+                                              averageFPS: kind == .screen && fpsSamples > 0 ? fpsTotal / Double(fpsSamples) : nil,
+                                              averageLatencyMs: latencySamples > 0 ? latencyTotal / Double(latencySamples) : nil))
     }
 
     func send(_ event: InputEvent) {
@@ -373,7 +406,10 @@ final class SessionModel: ObservableObject {
                     case .pong:
                         if let p = try? frame.decodeJSON(Ping.self) {
                             let ms = Int((Ping.nowMicros() &- p.t) / 1000)
-                            await MainActor.run { self?.latencyMs = ms; self?.lastPong = Date() }
+                            await MainActor.run {
+                                self?.latencyMs = ms; self?.lastPong = Date()
+                                if ms >= 0, ms < 10_000 { self?.latencyTotal += Double(ms); self?.latencySamples += 1 }
+                            }
                         }
                     case .ping:
                         channel.pong(frame)
@@ -406,6 +442,7 @@ final class SessionModel: ObservableObject {
                     return
                 }
                 self.fps = renderer.takeFrameCount()
+                if self.fps > 0 { self.fpsTotal += Double(self.fps); self.fpsSamples += 1 }
                 self.watchQuality()
             }
         })

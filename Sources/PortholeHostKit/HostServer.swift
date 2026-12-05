@@ -12,6 +12,7 @@
 //    Revoking = delete the record + restart the Tailcat listener (same key and
 //    region, so the address is unchanged) to drop it from the allowlist.
 
+import CoreGraphics
 import Foundation
 import Network
 import PortholeCore
@@ -24,6 +25,8 @@ public enum HostEvent: Sendable {
     /// Answer with `answerPairing`.
     case pairingRequested(HostServer.PairingRequest)
     case paired(String)
+    /// The person allowed a device on the tailnet.
+    case allowed(String)
     case revoked(name: String, reason: String)
     case sessionStarted(SessionInfo)
     case sessionEnded(SessionInfo)
@@ -66,6 +69,10 @@ public struct HostSnapshot: Sendable {
     public var aiApps: [AIApp] = []
     /// The AI socket exists (Settings › AI is on and the host is running).
     public var aiListening = false
+    /// Devices allowed over Tailscale.
+    public var tailnetDevices: [TailnetDevice] = []
+    /// Finished sessions, newest first.
+    public var history: [ConnectionRecord] = []
 }
 
 public final class HostServer: @unchecked Sendable {
@@ -140,7 +147,8 @@ public final class HostServer: @unchecked Sendable {
                             tailcatActive: useTailcat && tailcatServer != nil, devices: state.devices,
                             session: activeSession?.info, pairing: pairing?.info, running: running,
                             savedLogins: state.unlockKeys.map(\.name), ai: aiStatus, aiRequest: aiRequest,
-                            aiApps: state.aiApps, aiListening: aiListening)
+                            aiApps: state.aiApps, aiListening: aiListening,
+                            tailnetDevices: state.tailnetDevices, history: state.history)
     }
 
     private var endpointLocked: String? {
@@ -399,6 +407,8 @@ public final class HostServer: @unchecked Sendable {
         // identity nobody keeps stands in.
         let allowed = [try Identity.generate().publicKey]
             + snap.devices.compactMap { $0.tailcatPublicKey.flatMap(NodePublicKey.init(rawValue:)) }
+            // Removed devices can still reach the listener, only to hear that they were removed.
+            + snap.removedDevices.filter(\.current).compactMap { $0.tailcatPublicKey.flatMap(NodePublicKey.init(rawValue:)) }
 
         let server = try TailcatServer(configuration: .init(identity: identity, relay: relay, allowedClients: allowed))
         let listener = try await server.listen(on: snap.settings.port)
@@ -521,13 +531,36 @@ public final class HostServer: @unchecked Sendable {
 
     public func revoke(deviceID: String, reason: String = "Revoked on this Mac") async {
         guard let device = store.device(id: deviceID) else { return }
-        store.update { $0.devices.removeAll { $0.id == deviceID }; $0.unlockKeys.removeAll { $0.deviceID == deviceID } }
+        store.update {
+            $0.devices.removeAll { $0.id == deviceID }; $0.unlockKeys.removeAll { $0.deviceID == deviceID }
+            $0.removedDevices = $0.removedDevices.filter(\.current)
+                + [RemovedDevice(deviceID: deviceID, tailcatPublicKey: device.tailcatPublicKey, removedAt: Date())]
+        }
         push.send(.removed, to: push.take(deviceIDs: [deviceID]))
         lock.lock(); let s = activeSession; lock.unlock()
         if s?.info.deviceID == deviceID { s?.stop() }
         endShells { $0 == "device:\(deviceID)" }
         emit(.revoked(name: device.name, reason: reason))
         await restartTailcat()
+    }
+
+    /// Removes a device allowed over Tailscale. Its next connection hears that it was removed, then it is a stranger again.
+    public func removeTailnetDevice(id: String) {
+        guard let device = store.snapshot.tailnetDevices.first(where: { $0.id == id }) else { return }
+        store.update {
+            $0.tailnetDevices.removeAll { $0.id == id }
+            $0.removedDevices = $0.removedDevices.filter(\.current)
+                + (InstallID.isValid(id) ? [RemovedDevice(installID: id, login: device.login, removedAt: Date())] : [])
+        }
+        lock.lock(); let s = activeSession; lock.unlock()
+        if s?.info.tailnetKey == id { s?.stop() }
+        emit(.revoked(name: device.name, reason: "Revoked on this Mac"))
+        emit(.stateChanged)
+    }
+
+    public func clearHistory() {
+        store.update { $0.history.removeAll() }
+        emit(.stateChanged)
     }
 
     /// Revokes Tailcat devices unused for longer than `autoRevokeDays`.
@@ -544,7 +577,11 @@ public final class HostServer: @unchecked Sendable {
         }
         guard !expired.isEmpty else { return }
         let ids = Set(expired.map(\.id))
-        store.update { $0.devices.removeAll { ids.contains($0.id) }; $0.unlockKeys.removeAll { k in k.deviceID.map(ids.contains) ?? false } }
+        store.update {
+            $0.devices.removeAll { ids.contains($0.id) }; $0.unlockKeys.removeAll { k in k.deviceID.map(ids.contains) ?? false }
+            $0.removedDevices = $0.removedDevices.filter(\.current)
+                + expired.map { RemovedDevice(deviceID: $0.id, tailcatPublicKey: $0.tailcatPublicKey, removedAt: now) }
+        }
         push.send(.removed, to: push.take(deviceIDs: ids))
         endShells { key in ids.contains { key == "device:\($0)" } }
         for d in expired {
@@ -596,10 +633,10 @@ public final class HostServer: @unchecked Sendable {
         }
     }
 
-    private func refuse(_ channel: MessageChannel, _ reason: String, noTerminal: Bool? = nil) {
+    private func refuse(_ channel: MessageChannel, _ reason: String, noTerminal: Bool? = nil, code: Refused.Code? = nil) {
         hostLog("!! Refused: \(reason)")
         emit(.refused(reason))
-        channel.send(.refused, json: Refused(reason: reason, noTerminal: noTerminal))
+        channel.send(.refused, json: Refused(reason: reason, noTerminal: noTerminal, code: code))
         channel.close()
     }
 
@@ -693,6 +730,8 @@ public final class HostServer: @unchecked Sendable {
         var shellKey: String?
         /// Proven to be signed in to Tailscale as this Mac's owner.
         var isOwner = false
+        /// A probe from a device the person hasn't allowed yet.
+        var needsApproval = false
 
         switch via {
         case .tailscale:
@@ -715,13 +754,41 @@ public final class HostServer: @unchecked Sendable {
                 isOwner = mine?.caseInsensitiveCompare(theirs) == .orderedSame
             }
             let name = peer.map(\.description).flatMap { $0.isEmpty ? nil : $0 } ?? "\(HelpCode.safeName(hello.deviceName)) (unverified name)"
+            let login = peer?.loginName?.lowercased()
+            let installID = InstallID.isValid(hello.installID) ? hello.installID : nil
+            let key = installID ?? "name:\(HelpCode.safeName(hello.deviceName))"
+            switch snap.tailnetAccess(installID: installID, key: key, login: login, isOwner: isOwner, probe: hello.probe == true) {
+            case .removed:
+                store.update { $0.removedDevices.removeAll { $0.installID == installID } }
+                return refuse(channel, "\(hostName) removed this device.", code: .removed)
+            case .allowed:
+                if hello.probe != true { touchTailnet(key, info: hello.device?.checked) }
+            case .allowOwner:
+                allowTailnet(key: key, name: name, login: login, info: hello.device?.checked)
+            case .needsApproval:
+                // Answered as before, so the device can add this Mac, but it learns it must ask first.
+                needsApproval = true
+            case .ask:
+                // The ACL let this device reach the Mac; the person here decides whether it may use it.
+                if hello.canWait == true { channel.send(.waiting) }
+                guard await askToPair(name: name, code: "") else {
+                    return refuse(channel, "\(hostName) didn't allow this device.", code: .notAllowed)
+                }
+                allowTailnet(key: key, name: name, login: login, info: hello.device?.checked)
+            }
             info = SessionInfo(peerName: name, via: .tailscale, deviceID: nil)
+            info.tailnetKey = key
             terminalAllowed = snap.settings.tailnetTerminal
             if let ip = peerIP, let login = peer?.loginName { shellKey = "tailnet:\(login.lowercased()):\(ip)" }
 
         case .tailcat:
             guard let deviceID = hello.deviceID, let device = store.device(id: deviceID) else {
-                return refuse(channel, "This device is no longer paired with \(hostName). Scan a new pairing code.")
+                if let id = hello.deviceID, snap.removedDevices.contains(where: { $0.deviceID == id }) {
+                    // Told now, so its key can leave the allowlist.
+                    store.update { $0.removedDevices.removeAll { $0.deviceID == id } }
+                    Task { [weak self] in try? await Task.sleep(for: .seconds(3)); await self?.restartTailcat() }
+                }
+                return refuse(channel, "\(hostName) removed this device. Scan a new pairing code to add it again.", code: .removed)
             }
             let nonce = SessionAuth.randomBytes(32)
             channel.send(.challenge, json: Challenge(hostName: hostName, nonce: nonce))
@@ -746,6 +813,10 @@ public final class HostServer: @unchecked Sendable {
             var ok = AuthOK(hostID: snap.hostID, hostName: hostName, via: via, peerDescription: info.peerName, displays: [],
                             hostsTerminal: TerminalShell.available, macs: macs)
             ok.device = .current
+            ok.needsApproval = needsApproval ? true : nil
+            let missing = (CGPreflightScreenCaptureAccess() ? [] : ["screenRecording"])
+                + (InputInjector.hasAccessibility(prompt: false) ? [] : ["accessibility"])
+            ok.missingPermissions = missing.isEmpty ? nil : missing
             let proof = proof(for: hello, hostID: snap.hostID, signingKey: snap.signingKey)
             ok.hostKey = proof?.key
             ok.hostProof = proof?.signature
@@ -817,9 +888,43 @@ public final class HostServer: @unchecked Sendable {
         if let temporaryKey { endShells { $0 == temporaryKey } }
 
         touch(deviceID: info.deviceID)
+        if let key = info.tailnetKey { touchTailnet(key) }
+        record(info, totals: session.sentTotals)
         lock.lock()
         if activeSession === session { activeSession = nil }
         lock.unlock()
         emit(.sessionEnded(info))
+    }
+
+    private func record(_ info: SessionInfo, totals: (frames: Int, bytes: Int)) {
+        let seconds = max(0, Int(Date().timeIntervalSince(info.startedAt).rounded()))
+        let screen = info.kind == .screen && seconds > 0 && totals.frames > 0
+        let entry = ConnectionRecord(deviceName: info.peerName, deviceKey: info.deviceID ?? info.tailnetKey,
+                                     startedAt: info.startedAt, seconds: seconds, via: info.via, kind: info.kind,
+                                     averageMbps: screen ? Double(totals.bytes) * 8 / Double(seconds) / 1_000_000 : nil,
+                                     averageFPS: screen ? Double(totals.frames) / Double(seconds) : nil)
+        store.update { state in
+            state.history.insert(entry, at: 0)
+            if state.history.count > ConnectionRecord.keep { state.history.removeLast(state.history.count - ConnectionRecord.keep) }
+        }
+    }
+
+    private func allowTailnet(key: String, name: String, login: String?, info: DeviceInfo?) {
+        store.update { state in
+            state.tailnetDevices.removeAll { $0.id == key }
+            state.tailnetDevices.append(TailnetDevice(id: key, name: name, login: login, allowedAt: Date(), lastUsed: Date(), info: info))
+        }
+        hostLog("✓ Allowed \(name) over Tailscale")
+        emit(.allowed(name))
+        emit(.stateChanged)
+    }
+
+    private func touchTailnet(_ key: String, info: DeviceInfo? = nil) {
+        store.update { state in
+            if let i = state.tailnetDevices.firstIndex(where: { $0.id == key }) {
+                state.tailnetDevices[i].lastUsed = Date()
+                if let info { state.tailnetDevices[i].info = info }
+            }
+        }
     }
 }

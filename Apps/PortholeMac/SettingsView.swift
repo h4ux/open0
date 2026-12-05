@@ -331,7 +331,26 @@ private struct DevicesPane: View {
                     .disabled(!model.isRunning)
                 }
             } footer: {
-                Caption("Devices on your tailnet don't pair. Your tailnet ACL decides which of them can connect.")
+                Caption("Paired over Tailcat with a code.")
+            }
+
+            Section {
+                let tailnet = model.snapshot?.tailnetDevices ?? []
+                if tailnet.isEmpty {
+                    Text("None yet. The first time a device on your tailnet connects, this Mac asks you.").foregroundStyle(.secondary)
+                }
+                ForEach(tailnet) { d in
+                    TailnetDeviceRow(device: d, inUse: model.snapshot?.session?.tailnetKey == d.id) { model.removeTailnet(d) }
+                }
+                Toggle(isOn: setting(model, \.trustMyTailnetDevices)) {
+                    Text("Allow my own devices without asking")
+                    Text("Devices signed in to Tailscale as you connect without the Allow question.")
+                }
+                .disabled(TailscaleDetector.canIdentifyPeers == false)
+            } header: {
+                Text("Allowed on your tailnet")
+            } footer: {
+                Caption("Your tailnet ACL decides which devices can reach this Mac. This Mac asks you before a new one can use it. A removed device forgets this Mac.")
             }
 
             Section {
@@ -346,16 +365,30 @@ private struct DevicesPane: View {
                 Caption("A device stays trusted as long as you keep using it. After this long without use, it's removed and has to scan a new code.")
                 LabeledContent {
                     Button("Remove All…", role: .destructive) { removingAll = true }
-                        .disabled(model.snapshot?.devices.isEmpty != false)
+                        .disabled(model.snapshot?.devices.isEmpty != false && model.snapshot?.tailnetDevices.isEmpty != false)
                 } label: {
-                    Text("Remove all paired devices")
-                    Text("It will need a new pairing code to connect again.")
+                    Text("Remove all devices")
+                    Text("Paired devices need a new code; tailnet devices are asked about again.")
                 }
-                .confirmationDialog("Remove all paired devices?", isPresented: $removingAll) {
+                .confirmationDialog("Remove all devices?", isPresented: $removingAll) {
                     Button("Remove All", role: .destructive) { Task { await model.revokeAll() } }
                 } message: {
-                    Text("It will need a new pairing code to connect again.")
+                    Text("Paired devices need a new code; tailnet devices are asked about again.")
                 }
+            }
+
+            Section {
+                let history = model.snapshot?.history ?? []
+                if history.isEmpty { Text("No sessions yet.").foregroundStyle(.secondary) }
+                ForEach(history.prefix(50)) { HostHistoryRow(record: $0) }
+            } header: {
+                HStack {
+                    Text("History")
+                    Spacer()
+                    Button("Clear") { model.clearHistory() }.controlSize(.small).disabled(model.snapshot?.history.isEmpty != false)
+                }
+            } footer: {
+                Caption("Who connected, when, for how long, how and how well. Kept only on this Mac, newest first.")
             }
 
             if let logins = model.snapshot?.savedLogins, !logins.isEmpty {
@@ -368,6 +401,59 @@ private struct DevicesPane: View {
                 }
             }
         }
+    }
+}
+
+private struct TailnetDeviceRow: View {
+    let device: TailnetDevice
+    let inUse: Bool
+    let remove: () -> Void
+    @State private var confirming = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: device.info?.symbol ?? "network").frame(width: 22).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(device.name).lineLimit(1)
+                Text([device.info?.summary, String(localized: "Used \(relative(device.lastActivity))")].compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+            Spacer()
+            if inUse { Text("In use").font(.caption.weight(.semibold)).foregroundStyle(.green) }
+            Button(role: .destructive) { confirming = true } label: { Image(systemName: "trash") }
+                .buttonStyle(.borderless)
+                .help("Remove \(device.name)").accessibilityLabel("Remove \(device.name)")
+        }
+        .confirmationDialog("Remove \(device.name)?", isPresented: $confirming) {
+            Button("Remove", role: .destructive, action: remove)
+        } message: {
+            Text("It forgets this Mac. If it connects again, this Mac asks you first.")
+        }
+    }
+}
+
+private struct HostHistoryRow: View {
+    let record: ConnectionRecord
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(record.deviceName).lineLimit(1)
+                Spacer()
+                Text(record.startedAt, format: .dateTime.month(.abbreviated).day().hour().minute()).foregroundStyle(.secondary)
+            }
+            Text(detail).font(.caption).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var detail: String {
+        var parts = [Duration.seconds(record.seconds).formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2)),
+                     record.kind == .terminal ? String(localized: "Terminal") : String(localized: "Screen"),
+                     record.via == .tailscale ? "Tailscale" : "Tailcat"]
+        if let fps = record.averageFPS { parts.append(String(localized: "\(Int(fps.rounded())) fps")) }
+        if let mbps = record.averageMbps { parts.append(String(format: "%.1f Mbps", mbps)) }
+        return parts.joined(separator: " · ")
     }
 }
 

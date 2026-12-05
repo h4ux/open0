@@ -38,6 +38,9 @@ struct PairedHost: Codable, Identifiable, Hashable {
     var hostKey: Data?
     /// Paired for one session only (Get Help on a PC): forgotten when that session closes, never synced.
     var oneTime: Bool?
+    /// The Mac last said this device may use it (over Tailscale its person allowed it). Keeps the Mac here
+    /// when another of your devices was removed from it.
+    var allowed: Bool?
     var symbol: String { device?.symbol ?? "desktopcomputer" }
 
     /// Synced from a device that pairs with it: this device has no way in yet.
@@ -110,6 +113,9 @@ enum Keychain {
 @MainActor
 final class HostsModel: ObservableObject {
     @Published private(set) var hosts: [PairedHost] = []
+    /// Each Mac's light: checked when the app comes to the front. Missing = not checked yet.
+    @Published var status: [String: MacStatus] = [:]
+    var statusTask: Task<Void, Never>?
 
     init() {
         if let data = Keychain.get("hosts"), let saved = try? JSONDecoder().decode([PairedHost].self, from: data) {
@@ -190,7 +196,7 @@ final class HostsModel: ObservableObject {
             UserDefaults.standard.set(forgotten, forKey: Self.forgottenKey)
 
             let local = hosts.filter { $0.oneTime != true }.map { h in
-                MacSync.Local(mac: h.synced, paired: h.deviceSecret != nil, fromSync: h.fromSync == true)
+                MacSync.Local(mac: h.synced, paired: h.deviceSecret != nil || h.allowed == true, fromSync: h.fromSync == true)
             }
             let result = MacSync.merge(local: local, remote: remote, unreadable: unreadable)
             let before = hosts
@@ -244,8 +250,16 @@ final class HostsModel: ObservableObject {
         }
         guard let i = hosts.firstIndex(where: { $0.id == host.id }) else { return }
         hosts[i].lastConnected = Date()
+        hosts[i].allowed = true
+        status[host.id] = .ready
         if let device { hosts[i].device = device }
         if hosts[i].hostKey == nil, let hostKey { hosts[i].hostKey = hostKey }
+        save()
+    }
+
+    func setAllowed(_ value: Bool, for host: PairedHost) {
+        guard let i = hosts.firstIndex(where: { $0.id == host.id }), hosts[i].allowed != (value ? true : nil) else { return }
+        hosts[i].allowed = value ? true : nil
         save()
     }
 
@@ -334,6 +348,7 @@ final class HostsModel: ObservableObject {
 
     private func drop(_ host: PairedHost) {
         UnlockStore.remove(host.id)
+        ConnectionHistory.forget(hostID: host.id)
         #if os(iOS)
         AccessReminder.cancel(hostID: host.id)
         Task { await PushModel.shared.forget(hostID: host.id) }
@@ -372,6 +387,12 @@ struct OpenedSession {
 
 enum ConnectorError: LocalizedError {
     case noRoute(String)
+    /// The Mac's person removed this device.
+    case removed(String)
+    /// The Mac's person didn't allow this device.
+    case notAllowed(String)
+    /// The Mac said no for another reason.
+    case refused(String)
     case notPaired
     case noTerminal(String)
     case notThisMac
@@ -379,7 +400,7 @@ enum ConnectorError: LocalizedError {
         switch self {
         case .notThisMac:
             return String(localized: "This isn't the Mac you added: it couldn't prove it's the same Open0. If Open0 was reinstalled or reset on that Mac, remove it here and add it again.")
-        case .noRoute(let why), .noTerminal(let why): return why
+        case .noRoute(let why), .noTerminal(let why), .removed(let why), .notAllowed(let why), .refused(let why): return why
         case .notPaired: return String(localized: "This Mac needs a pairing code for Tailcat. Scan one from the Mac's Open0 menu.")
         }
     }
@@ -500,8 +521,10 @@ enum Connector {
         return key
     }
 
+    /// `onWaiting`: the Mac is asking its person whether this device may use it.
     static func connect(_ host: PairedHost, kind: SessionKind = .screen, size: TerminalSize? = nil,
-                        probeOnly: Bool = false, findMacs: Bool = false) async throws -> OpenedSession {
+                        probeOnly: Bool = false, findMacs: Bool = false, timeout: Duration = .seconds(20),
+                        onWaiting: (@MainActor @Sendable () -> Void)? = nil) async throws -> OpenedSession {
         let identity = try deviceIdentity()
         let (stream, client, route) = try await open(tailscaleEndpoint: host.activeRoutes.tailscaleEndpoint,
                                                      tailcatAddress: host.activeRoutes.tailcatAddress,
@@ -512,10 +535,15 @@ enum Connector {
             let nonce = SessionAuth.randomBytes(HostProof.nonceLength)
             channel.send(.hello, json: Hello(deviceID: host.deviceID, deviceName: name, probe: probeOnly ? true : nil,
                                            kind: kind, terminalSize: size, findMacs: findMacs ? true : nil, device: .current,
-                                           hostNonce: nonce))
+                                           hostNonce: nonce, installID: InstallID.from(publicKey: identity.publicKey.rawValue),
+                                           canWait: probeOnly ? nil : true))
             // Over Tailscale the host answers authOK right away (the ACL already
             // let us in). Over Tailcat it challenges for the paired secret.
-            var frame = try await withTimeout(.seconds(20)) { try await channel.nextFrame() }
+            var frame = try await withTimeout(timeout) { try await channel.nextFrame() }
+            if frame.type == .waiting {
+                await onWaiting?()
+                frame = try await withTimeout(.seconds(100)) { try await channel.nextFrame() }
+            }
             if frame.type == .challenge {
                 // The secret is only ever used over Tailcat, whose address is fixed at pairing.
                 guard client != nil, let deviceID = host.deviceID, let secret = host.deviceSecret else { throw ConnectorError.notPaired }
@@ -526,7 +554,11 @@ enum Connector {
             if frame.type == .refused {
                 let refused = try? frame.decodeJSON(Refused.self)
                 let why = refused?.reason ?? String(localized: "The Mac refused the connection.")
-                throw refused?.noTerminal == true ? ConnectorError.noTerminal(why) : ConnectorError.noRoute(why)
+                switch refused?.code {
+                case .removed: throw ConnectorError.removed(why)
+                case .notAllowed: throw ConnectorError.notAllowed(why)
+                default: throw refused?.noTerminal == true ? ConnectorError.noTerminal(why) : ConnectorError.refused(why)
+                }
             }
             guard frame.type == .authOK else { throw WireError.unexpected("unexpected \(frame.type)") }
             let ok = try frame.decodeJSON(AuthOK.self)

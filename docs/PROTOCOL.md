@@ -37,7 +37,7 @@ Links: `porthole://pair?v=1&name=…&port=…&tc=<pairing tailcat addr>&t=<token
 ## Session handshake
 
 ```
-client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?, device?, hostNonce?}
+client → host   hello     {protocolVersion, deviceID?, deviceName, probe?, findMacs?, device?, hostNonce?, installID?, canWait?}
 
 over Tailscale (ACL already passed; host runs `tailscale whois`):
 host   → client authOK    {hostID, hostName, via, peerDescription, displays, autoRevokeDays? (Tailcat only), acceptsPush?, device?, hostKey?, hostProof?}
@@ -57,7 +57,20 @@ stays in the Mac's Keychain; resetting Open0 there makes a new one, and devices 
 `device` is `{kind, model?, os?}` (also in `pairRequest` and `pairResponse`), such as `{macbook, "MacBook Air", "macOS 27.2"}`.
 It is shown next to the name and decides nothing; receivers keep only plain short text and the kinds they know.
 
-Either path may end in `refused {reason}`. `hostsTerminal` (in `authOK` and `pairResponse`) and
+**Allowing devices (0.6.1).** The Mac's person allows each device once, over Tailscale too: the tailnet ACL decides who can
+reach the Mac, and the Mac decides who may use it. A device sends `installID`, 32 hex characters of SHA-256 over
+"porthole-v1-install" ‖ its device public key, the same on every connection from this install. Over Tailscale the Mac keys an
+allowed device by `installID` and the Tailscale login `whois` reports (or the device name, where whois can't run). A device
+it doesn't know gets, for `probe`, the usual `authOK` with `needsApproval: true`; for a session, the Mac asks its person, first sending
+`waiting` (type 8, empty) if the hello said `canWait: true`, and the client then waits up to 100 seconds for `authOK` or
+`refused {code: notAllowed}`. A setting lets devices signed in to Tailscale as the Mac's owner in without asking.
+
+When the person removes a device, the Mac remembers that for 30 days (for Tailcat, it keeps the device's key on the
+allowlist that long) and answers that device's next hello, probe or not, with `refused {code: removed}`, once; after that
+the device is unknown. A device told `removed` forgets the Mac and, with iCloud sync on, its other devices forget it too
+unless the Mac allows them on their own. Over Tailcat, an unknown `deviceID` is also `removed`.
+
+Either path may end in `refused {reason, code?}`. `hostsTerminal` (in `authOK` and `pairResponse`) and
 `noTerminal` say whether this build of the host can open terminals at all; clients hide Terminal when it can't. With `probe: true` the host sends
 `authOK` with no displays and closes without starting a session. With `findMacs: true` too, over Tailscale and only for a peer
 `whois` shows is signed in as the host's own Tailscale user, it adds `macs: [{name}]`: that user's other online Macs, by tailnet

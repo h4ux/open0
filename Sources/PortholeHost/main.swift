@@ -111,6 +111,7 @@ server.onEvent = { event in
         pendingPairing.set(r)
         print("\n\(r.name) wants to pair. Code: \(r.code)\nType y + Return only if that device shows the same code; n to refuse.")
     case .paired(let name): print("✓ Paired \(name)")
+    case .allowed(let name): print("✓ Allowed \(name) over Tailscale")
     case .revoked(let name, let reason): print("✗ Revoked \(name): \(reason)")
     case .sessionStarted(let s): print("▶︎ \(s.peerName) connected (\(s.kind.rawValue)) via \(s.via.rawValue)")
     case .sessionEnded(let s): print("■ \(s.peerName) disconnected")
