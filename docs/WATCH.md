@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Apple Watch companion: plan
 
-Status: **draft for the owner**, Dec 5, 2026. Post-launch work (after Monday, Dec 7). No app code yet.
+Status: **decisions made, awaiting approval**, Dec 5, 2026. Post-launch work (after Monday, Dec 7). No app code yet.
 
 The owner asked for "an Apple Watch companion for easy things like approval of connections or other things you can
 suggest". This plan picks the features, the way the Watch reaches a Mac, the security model, the screens, pricing and
@@ -19,7 +19,7 @@ says so.
   on the wrist (`LAPolicy.deviceOwnerAuthenticationWithWristDetection`), checked at the moment of the tap.
 - **First:** approve or deny AI requests, Stop and a kill switch, and see who is connected and disconnect them. Smart
   Stack and Live Activity come almost free with #35.
-- **Safety stays free.** Everything that protects a Mac is free; convenience is Premium, bought once on the iPhone.
+- **The Watch app is free, with every feature** (owner's decision, Dec 5, 2026).
 
 ## 1. Features
 
@@ -32,7 +32,7 @@ Open0 has three moments where a person says yes or no, and none of them is a per
 | **Tailcat pairing**: the Mac shows "<device> wants to control this Mac", a 4-digit code and Don't Allow / Codes Match, Allow (`PairingView`, `HostServer.answerPairing`). | Mac only, 90 s | Fair. The person is usually at the Mac to scan its QR, so the Watch helps mostly with a copied pairing link. Show the same code on the Watch. |
 | **AI consent**: an AI app asks for See, Control or Clipboard (AI-CONNECTOR.md). | Mac, and phone with #35 | Very good. The person has often walked away while the AI works. |
 | **AI "are you sure?"**: `ask_person` and sensitive buttons (Send, Buy, Pay, Delete, Submit…) from #35. | Mac, and phone with #35 | Very good, the best case for a wrist. |
-| *(new, optional)* **Ask before each connection**: a host setting that holds every new screen or terminal session until a chosen device says yes. | Doesn't exist | Good, but it changes a product decision: in Tailscale mode the tailnet ACL is the *only* gate. Off by default and opt-in, if at all (open decision 1). |
+| *(new, optional)* **Ask before each connection**: a host setting that holds every new screen or terminal session until a chosen device says yes. | Doesn't exist | Good. It adds a gate in Tailscale mode, where the tailnet ACL is the only gate today, so it's opt-in and off by default. Approved by the owner, Dec 5, 2026; built in M2. |
 
 ### Candidates, ranked
 
@@ -42,12 +42,13 @@ Value: how often it helps and how much. Effort: Watch, iPhone and Mac work toget
 |---|---|---|---|---|
 | 1 | **Approve or deny AI requests**: consent, `ask_person`, sensitive buttons. Request text, the app's name, a countdown; Deny or Allow. | High | M | **M1** |
 | 2 | **Stop AI** on one Mac, from the app, a notification or the Live Activity. | High | S | **M1** |
-| 3 | **Kill switch**: end every screen, terminal and AI session on every reachable Mac. Optionally also "pause remote access for 1 hour" (open decision 3). | High | S–M | **M1** |
+| 3 | **Kill switch**: end every screen, terminal and AI session on every reachable Mac. Also offers "pause remote access for 1 hour", unchecked by default, which only the person at the Mac or the timer can undo (decided Dec 5, 2026). | High | S–M | **M1** |
 | 4 | **Who is connected**, per Mac, with **Disconnect** per session. | High | S | **M1** |
 | 5 | **AI Live Activity in the Smart Stack**, with Stop. watchOS shows iPhone Live Activities in the Smart Stack; we add `.supplementalActivityFamilies([.small])` and a compact layout. Needs no Watch app. | High | S | **M0** |
 | 6 | **Actionable notifications**: Allow / Deny on the AI notification, which the Watch shows for the iPhone's notifications. Needs no Watch app. | High | S | **M0** |
 | 7 | **Tailcat pairing approval** with the 4-digit code. | Medium | S (after 1) | M1 |
 | 8 | **Complications and Smart Stack widgets**: Macs, last known state, active sessions, "AI working". | Medium | M | M2 |
+| 8b | **Ask before each connection** (opt-in host setting): a new screen or terminal session waits until a chosen iPhone or Watch allows it, or the person at the Mac does. The Mac's prompt always shows as well; 60 s without an answer refuses. | Medium–High | M | M2 |
 | 9 | **Job finished**: a terminal command run with `open0-host notify -- <cmd>` (or a shell's OSC 9 / 777 notification) tells the Watch when it ends, with its exit status. | Medium–High for terminal users | M | M2 |
 | 10 | **Siri, Action button and Control Center control** (watchOS 26+ controls): "Stop Open0", "Who's on my Mac?". | Medium | S | M2 |
 | 11 | **Lock a Mac** (Lock Screen now). Mac side via the existing input path or a public API found in the spike. Not in the Mac App Store build if the sandbox blocks it. | Medium | S–M | M3 |
@@ -65,7 +66,7 @@ Value: how often it helps and how much. Effort: Watch, iPhone and Mac work toget
 | **A. Watch → iPhone app (WatchConnectivity) → Mac** over the iPhone's `approve` session | The iPhone is on and reachable: nearby over Bluetooth, or both online over Wi-Fi/cellular | **Use it.** It has no new secrets on the Watch and no new server path, and the Mac sees an identity it already trusts. |
 | **B. Watch → Mac directly** over Tailscale or Tailcat | — | **Not possible.** Tailscale has no watchOS app. Tailcat is a userspace WireGuard node that needs UDP and long-lived sockets; watchOS allows Network framework and stream/WebSocket tasks only to audio-streaming and VoIP apps (Apple TN3135). It would also mean a device key on the Watch. |
 | **C. Push with buttons** | The iPhone gets the push | **Use it with A**: the iPhone's notification is shown on the Watch with its actions, and the answer runs on the iPhone. |
-| **D. End-to-end sealed relay** through the private backend: the Mac seals the request to the Watch's own key; the Watch fetches it over HTTPS and posts a signed answer that the Mac picks up | The iPhone is off or dead, the Watch is online | **Optional, later (M3).** It's the only way to answer with the phone away, but it adds a content path (sealed) through the backend and a PRIVACY.md change. Open decision 2. |
+| **D. End-to-end sealed relay** through the private backend: the Mac seals the request to the Watch's own key; the Watch fetches it over HTTPS and posts a signed answer that the Mac picks up | The iPhone is off or dead, the Watch is online | **Not planned** (owner's decision, Dec 5, 2026). It would be the only way to answer with the phone away, but it adds a content path through the backend, a PRIVACY.md change and a key on the Watch. |
 
 ### Flow (paths A + C)
 
@@ -100,7 +101,7 @@ Mac (HostServer)                 Backend (private)          iPhone app          
 |---|---|
 | iPhone in another room, on Wi-Fi | Everything (WatchConnectivity relays over Wi-Fi). |
 | iPhone elsewhere but online, Watch with cellular or on known Wi-Fi | Expected to work through Apple's relay; **spike item 3** confirms latency and background wakes. |
-| iPhone off or dead | Nothing from the Watch in M1–M2. The Mac prompt and the timeout cover it. Path D (M3, if approved) covers approvals and Stop. |
+| iPhone off or dead | Nothing from the Watch. The Mac prompt and the timeout cover it. |
 
 ### Security model
 
@@ -111,8 +112,7 @@ used on the Watch at all.
 
 **Allowed on the Watch:** the Mac list as in `ListedMac` (id, name, kind, symbol, last used), last known state per Mac
 (reachable, session count, AI working), and pending requests while they are pending. Requests are deleted when
-answered or expired. With path D only: the Watch's own P-256 key, made in the Watch's Secure Enclave, never exported or
-synced, registered with each Mac as a separate, revocable entry ("Apple Watch, via <phone>").
+answered or expired. The Watch has no key of its own.
 
 **Rules for answers:**
 
@@ -128,7 +128,7 @@ synced, registered with each Mac as a separate, revocable entry ("Apple Watch, v
   can be turned off), and when the app lock (`LockPolicy`) is on, Watch answers need it on as well. Answers carry the
   request id and are refused after it expires or after a first answer.
 - **The Mac decides what a Watch may do.** Answers arrive as the phone's identity with `via: watch`. Settings › AI gets
-  "Answers from Apple Watch: Deny and Stop only / Everything". Get Help devices can never answer, and in Tailscale mode
+  "Answers from Apple Watch: Everything / Deny and Stop only", **Everything** by default (owner's decision, Dec 5, 2026). Get Help devices can never answer, and in Tailscale mode
   only devices signed in as the Mac's own Tailscale user can (as in #35). The audit log records the device and
   `via: watch`.
 - **Who can disconnect whom:** the same devices that may answer AI requests. A device that can only connect can't
@@ -143,11 +143,11 @@ synced, registered with each Mac as a separate, revocable entry ("Apple Watch, v
 | `Apps/PortholeLinks/SessionAttributes.swift` and #35's `AIActivity` | Shown in the Smart Stack by adding `supplementalActivityFamilies([.small])` and a small layout in `PortholeWidgets`. The Stop button reuses #35's `LiveActivityIntent`. |
 | `Apps/PortholeWidgets/PortholeWidgets.swift` | The `MacsWidget` accessory views (circular, rectangular, inline) move to a file shared with a new Watch widget extension, which adds `accessoryCorner` and Smart Stack relevance. |
 | `Apps/PortholeShared/AppLock.swift` | The LocalAuthentication pattern, with the wrist-detection policy. |
-| `Sources/PortholeCore` | **Not linked on the Watch**: it re-exports TailcatKit. The Watch↔iPhone messages are a small Codable `WatchMessage` enum in a new shared folder, `Apps/PortholeWatchShared`. If path D is built, its sealing (CryptoKit) goes in a tiny new package target without TailcatKit, and `Backend.swift` (Foundation only) moves there so the Watch can use it. |
+| `Sources/PortholeCore` | **Not linked on the Watch**: it re-exports TailcatKit. The Watch↔iPhone messages are a small Codable `WatchMessage` enum in a new shared folder, `Apps/PortholeWatchShared`. |
 | `Sources/PortholeHostKit` | Mac side: `HostServer` events and snapshots already list sessions and pairing requests; `disconnectSession()` exists. New: per-session disconnect by id if missing, `endAll`, the `via` field, the setting above, and `open0-host notify`. |
 
 **Protocol additions** (written into `docs/PROTOCOL.md` when built, on #35's `approve` session): `sessions` (snapshot
-of connected peers: name, kind, since; no addresses), `disconnect {session}`, `endAll {pauseMinutes?}`,
+of connected peers: name, kind, since; no addresses), `disconnect {session}`, `endAll {pauseMinutes?}`, `askConnect {id, peer, kind}` / `askConnectAnswer {id, allow}`,
 `pairingPending {id, name, code}` / `pairingAnswer {id, allow}`, `jobDone {id, exit}` and `via: watch` on answers. A
 host that doesn't know a message refuses it, and the Watch says "Update Open0 on this Mac".
 
@@ -206,32 +206,27 @@ Text follows the apps' style: short, plain, the Mac's name in bold.
   (Mac name and state), inline.
 - **Control and Action button** (M2): "Stop Open0", which runs `EndAllSessionsIntent` after the confirmation sheet.
 
-## 4. Free vs Premium, target and IDs
+## 4. Pricing, target and IDs
 
-**Pricing (recommendation, open decision 4):**
+**Pricing (owner's decision, Dec 5, 2026): the Watch app is free, with every feature.**
 
-| Free | Premium (same purchase as the iPhone, no new product) |
-|---|---|
-| Approve or deny AI requests and pairing, Stop AI, kill switch, who is connected, Disconnect, the Live Activity | Complications and widgets with live state, job-finished alerts, named actions, Lock |
+The Watch never checks Premium. Every Watch feature in this plan works for everyone: approvals, Stop, the kill switch,
+who is connected, complications and widgets, job-finished alerts, named actions and Lock. Nothing is sold on the Watch.
 
-Safety shouldn't be behind a paywall, and the Mac app is free. One catch: adding a Mac on the iPhone needs Premium
-today, so a free user has no phone ↔ Mac link to approve with. Either free users may add a Mac for approvals only
-(no screen or terminal), or approvals need Premium in practice. Open decision 4.
-
-The Watch reads the entitlement itself with StoreKit 2 (`Transaction.currentEntitlements`, same Apple Account), so
-nothing about purchases goes through WatchConnectivity or any server. Builds from source have everything, as today.
+The Watch still needs a Mac added in the iPhone app, and adding a Mac on the iPhone needs Premium in the App Store app
+today. Whether a free iPhone may add a Mac for Watch use (approvals and the other Watch features, but no screen or
+terminal) is the one question left (section 6). Builds from source have everything, as today.
 
 **Target and IDs:**
 
 - A single-target watchOS app embedded in the iOS app, shipped in the same App Store record. No separate listing, no
-  separate price. "Supports running without iOS app installation": **NO** in M1–M2 (it needs the iPhone); revisit with
-  path D.
+  separate price. "Supports running without iOS app installation": **NO** (it needs the iPhone).
 - Bundle IDs under the iOS app's, as Apple requires: `app.porthole.ios.watchkitapp` and
   `app.porthole.ios.watchkitapp.widgets`. App group `group.app.porthole.ios.watch` (Watch side only; the iOS app group
   is not shared across devices anyway). The person sees "Open0".
 - Xcode target names `PortholeWatchApp` and `PortholeWatchWidgets` (not "PortholeWatcher", which is the Mac crash
   helper), added to `Apps/project.yml`. Folders `Apps/PortholeWatch`, `Apps/PortholeWatchShared`.
-- watchOS 11 minimum (Smart Stack Live Activities and the current widget APIs), watchOS 26 features (controls, Liquid
+- watchOS 11 minimum (owner's decision, Dec 5, 2026: Smart Stack Live Activities and the current widget APIs), watchOS 26 features (controls, Liquid
   Glass) when available. Pairs with the iOS 17+ app only on iOS 18+, which the Watch requires anyway.
 - Strings in the existing catalogs (`Apps/Strings`, `scripts/strings.py`), same languages.
 - `SPDX-License-Identifier: Apache-2.0` headers and Apache-2.0, like the iOS app's code. Apple frameworks only.
@@ -246,15 +241,15 @@ All after #35 Part 2 (the `approve` session, `attention` push and AI Live Activi
 | **M0: no Watch app** | Allow/Deny actions on the iPhone's AI notification (auth on Allow); `supplementalActivityFamilies` on the AI and session Live Activities with a small layout. Ships with or just after #35. | 2–3 days |
 | **Spike** | Items 1–3 below, on a real Watch (Series 9 or later) and iPhone, Tailscale and Tailcat, phone near and far. Go/no-go for the background `approve` session. | 2–3 days |
 | **M1: Watch app** | Home, Request, Mac and Kill switch screens; WatchConnectivity bridge; wrist auth; `sessions`, `disconnect`, `endAll`, `via: watch`; Mac setting and audit; pairing approval; tests and strings. | ~2 weeks |
-| **M2: glanceable** | Watch widget extension and complications; Siri, Action button and control; `open0-host notify` and `jobDone`. | ~1.5 weeks |
-| **M3: optional** | Lock; named actions; path D sealed relay with the PRIVACY.md change, if approved. | ~2 weeks |
+| **M2: glanceable** | Watch widget extension and complications; Siri, Action button and control; `open0-host notify` and `jobDone`; "Ask before each connection" on the Mac with `askConnect`. | ~2 weeks |
+| **M3** | Lock; named actions. | ~1.5 weeks |
 
-Rough total for M0–M2: about 4 weeks of one person.
+Rough total for M0–M2: about 4.5 weeks of one person; M3 another 1.5.
 
 ### Spike items
 
 1. A Watch `sendMessage` wakes the iPhone app in the background; can it start Tailcat (or use Tailscale) and finish an
-   `approve` round trip within the background time? If not, Watch actions need the iPhone app open, or path D.
+   `approve` round trip within the background time? If not, Watch actions need the iPhone app open ("Open on iPhone" with Handoff).
 2. Can a Notification Service Extension open an `approve` session to make the alert text (memory and time limits)?
 3. Latency and reliability of WatchConnectivity with the phone far away and both online.
 4. Which public macOS API locks the screen from a sandboxed and a non-sandboxed host (for M3).
@@ -266,25 +261,30 @@ Rough total for M0–M2: about 4 weeks of one person.
 - **Approval fatigue.** A wrist buzz for every sensitive button trains people to tap Allow. Requests on the Watch are
   opt-in per kind, the countdown shows, and Deny is the safe default when the person doesn't answer.
 - **Stale state.** The Watch knows only what the iPhone last fetched; every state shows its time.
-- **Product rule pressure.** "Ask before each connection" and "pause remote access" change how Open0 behaves in
-  Tailscale mode. Both stay opt-in and need the owner's yes.
+- **Product rule change.** "Ask before each connection" and "pause remote access" change how Open0 behaves in
+  Tailscale mode. The owner approved both (Dec 5, 2026); both stay opt-in, and CLAUDE.md's product decisions get a line
+  when they ship.
+- **Locking yourself out.** A paused Mac or one that asks before each connection can't be reached if no approver
+  answers. The pause has a timer, and the person at the Mac can always answer or resume.
 - **No Watch to test on in CI.** UI tests run in the watchOS simulator; the spike and releases need a real Watch.
 
-## 6. Open decisions (owner)
+## 6. Decisions
 
-1. **Ask before each connection.** Add an opt-in host setting that holds each new screen or terminal session until a
-   chosen device (iPhone or Watch) allows it? It adds a gate in Tailscale mode, where the ACL is the only gate today.
-   Recommendation: yes, off by default, M2.
-2. **Phone-away approvals (path D).** Allow a sealed, end-to-end encrypted relay through the private backend so the
-   Watch can answer with the iPhone off? It changes PRIVACY.md (sealed content passes through the backend) and gives the
-   Watch its own key (made on the Watch, never synced). Recommendation: not now; decide after M1 use.
-3. **Kill switch scope.** End sessions only, or also offer "pause remote access for 1 hour", which can only be undone at
-   the Mac or by the timer? Recommendation: offer it, unchecked by default.
-4. **Pricing.** Safety features free on the Watch? If so, may free users add a Mac on the iPhone for approvals only?
-   Recommendation: yes to both.
-5. **What may a Watch allow?** Default for the Mac's "Answers from Apple Watch": "Everything" or "Deny and Stop only".
-   Recommendation: "Everything" for AI requests and pairing, since the wrist check is strong; the Mac can narrow it.
-6. **Minimum watchOS.** watchOS 11 (recommended) or 10 (more Watches, no Smart Stack Live Activities).
+Decided by the owner, Dec 5, 2026:
+
+1. ~~Ask before each connection~~: yes, as an opt-in host setting, off by default, in M2.
+2. ~~Phone-away approvals through a sealed relay (path D)~~: no. With the iPhone off, the Mac prompt and the timeout
+   cover it.
+3. ~~Kill switch scope~~: also offer "pause remote access for 1 hour", unchecked by default.
+4. ~~Pricing~~: the Watch app is free, with every feature.
+5. ~~What a Watch may allow by default~~: Everything; the Mac can narrow it to Deny and Stop only.
+6. ~~Minimum watchOS~~: watchOS 11.
+
+Still open:
+
+7. **A free iPhone and the Watch.** Adding a Mac on the iPhone needs Premium today. May a free iPhone add a Mac for
+   Watch use only (no screen or terminal), so a free Watch has something to approve? Recommendation: yes; without it,
+   "free with every feature" only helps people who already have Premium.
 
 ## Sources
 
