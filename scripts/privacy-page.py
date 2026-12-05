@@ -75,7 +75,7 @@ def page():
 </section>
 </main>
 
-<footer class="wrap"><p>Open0 is open source under <a href="https://github.com/open0dev/open0/blob/main/LICENSE">Apache-2.0</a>. It's an independent project, not affiliated with or endorsed by Tailscale or Apple. Product names belong to their owners.</p></footer>
+<footer class="wrap"><p>Open0 is open source under <a href="https://github.com/open0dev/open0/blob/main/LICENSE">Apache-2.0</a>. It's an independent project, not affiliated with or endorsed by Tailscale, Apple or Anthropic. Product names belong to their owners.</p></footer>
 </body>
 </html>
 '''
