@@ -125,7 +125,7 @@ struct HomeView: View {
                     } else {
                         LazyVGrid(columns: asList ? [GridItem(.flexible(), alignment: .top)] : columns, spacing: 14) {
                             ForEach(hosts.hosts) { host in
-                                MacCard(host: host, asList: asList) { kind in
+                                MacCard(host: host, status: hosts.status[host.id], asList: asList) { kind in
                                     if host.needsPairing { add(); return }
                                     open(host, kind)
                                 }
@@ -188,14 +188,15 @@ struct HomeView: View {
             .onChange(of: incomingLink?.id, initial: true) { openLink() }
             .fullScreenCover(item: $active) { open in
                 let model = { SessionModel(host: open.host, kind: open.kind, onConnected: { hosts.markConnected(open.host, device: $0, hostKey: $1, answeredAs: $2) },
-                                             onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) }) }
+                                             onHostsTerminal: { hosts.setHostsTerminal($0, for: open.host) },
+                                             onRemoved: { hosts.removedByMac(open.host) }) }
                 Group {
                     switch open.kind {
                     case .screen: SessionView(model: model()).environmentObject(clipboard)
                     case .terminal: TerminalSessionView(model: model())
                     }
                 }
-                .onDisappear { hosts.sessionClosed(open.host) }
+                .onDisappear { hosts.sessionClosed(open.host); hosts.refreshStatus() }
             }
             .task {
                 #if DEBUG
@@ -204,10 +205,11 @@ struct HomeView: View {
                 await FeatureFlags.refresh(platform: "ios")
                 await Usage.countToday(platform: "ios", device: UIDevice.current.userInterfaceIdiom == .pad ? "tablet" : "phone")
                 await PushModel.shared.start()
+                hosts.refreshStatus()
             }
             .onChange(of: active?.id) { _, now in if now == nil { Incoming.emptyOutbox() } }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { onTailnet = TailscaleInterface.tailnetIPv4() != nil; hosts.sync() }
+                if phase == .active { onTailnet = TailscaleInterface.tailnetIPv4() != nil; hosts.sync(); if active == nil { hosts.refreshStatus() } }
                 openWanted()
             }
             .onChange(of: router.wanted, initial: true) { openWanted() }
@@ -362,6 +364,7 @@ struct OpenRequest: Identifiable {
 
 struct MacCard: View {
     let host: PairedHost
+    var status: MacStatus? = nil
     var asList = false
     let action: (SessionKind) -> Void
 
@@ -385,7 +388,11 @@ struct MacCard: View {
         let route: String? = host.usesTailscale ? "Tailscale" : (host.usesTailcat ? String(localized: "Paired") : nil)
         let used = host.lastConnected.map { String(localized: "Used \($0.formatted(.relative(presentation: .named)))") }
             ?? (host.needsPairing ? String(localized: "From iCloud. Pair to connect") : String(localized: "Not used yet"))
-        return [route, used].compactMap { $0 }.joined(separator: " · ")
+        // Grey or red says why first; green needs no words.
+        switch status {
+        case .off(let why)?, .noAccess(let why)?: return [why, route].compactMap { $0 }.joined(separator: " · ")
+        default: return [route, used].compactMap { $0 }.joined(separator: " · ")
+        }
     }
 
     private var icon: some View {
@@ -401,7 +408,10 @@ struct MacCard: View {
         Group {
             Text(host.name).font(.headline).foregroundStyle(.primary).lineLimit(1)
             if let what = host.device?.summary { Text(verbatim: what).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8) }
-            Text(statusLine).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                StatusLight(status: status).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                Text(statusLine).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
         }
     }
 

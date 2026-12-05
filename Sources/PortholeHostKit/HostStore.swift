@@ -46,6 +46,9 @@ public struct HostSettings: Codable, Equatable, Sendable {
     /// The name devices see. Empty uses the Mac's own name.
     public var displayName = ""
 
+    /// Over Tailscale, devices signed in as this Mac's owner come in without asking.
+    public var trustMyTailnetDevices = false
+
     public init() {}
 
     public init(from decoder: Decoder) throws {
@@ -67,6 +70,7 @@ public struct HostSettings: Codable, Equatable, Sendable {
         allowResize = try c.decodeIfPresent(Bool.self, forKey: .allowResize) ?? d.allowResize
         ai = (try? c.decodeIfPresent(AISettings.self, forKey: .ai)) ?? d.ai
         displayName = try c.decodeIfPresent(String.self, forKey: .displayName) ?? d.displayName
+        trustMyTailnetDevices = try c.decodeIfPresent(Bool.self, forKey: .trustMyTailnetDevices) ?? d.trustMyTailnetDevices
     }
 
     var streamConfig: ScreenStreamer.Config {
@@ -74,7 +78,78 @@ public struct HostSettings: Codable, Equatable, Sendable {
     }
 }
 
-/// A device paired over Tailcat. (Tailscale devices are never stored: the ACL decides.)
+/// A device the person allowed over Tailscale. The tailnet ACL decides who can reach the Mac; this decides who may use it.
+public struct TailnetDevice: Codable, Identifiable, Hashable, Sendable {
+    /// The device's `InstallID`, or "name:" and the device name where it sent none.
+    public var id: String
+    public var name: String
+    /// The Tailscale login whois reported when it was allowed. Nil where whois can't run (App Store build).
+    public var login: String?
+    public var allowedAt: Date
+    public var lastUsed: Date?
+    public var info: DeviceInfo?
+
+    public var lastActivity: Date { lastUsed ?? allowedAt }
+}
+
+/// A device the person removed, kept so the device can be told, once.
+struct RemovedDevice: Codable, Hashable, Sendable {
+    var deviceID: String?
+    var installID: String?
+    var login: String?
+    /// Kept on the Tailcat allowlist until told, so the device can hear it.
+    var tailcatPublicKey: String?
+    var removedAt: Date
+
+    static let keepDays = 30
+    var current: Bool { removedAt > Date().addingTimeInterval(-Double(Self.keepDays) * 86_400) }
+}
+
+/// One finished session, for the history in Settings › Devices.
+public struct ConnectionRecord: Codable, Identifiable, Hashable, Sendable {
+    public var id = UUID()
+    public var deviceName: String
+    /// `PairedDevice.id` or `TailnetDevice.id`.
+    public var deviceKey: String?
+    public var startedAt: Date
+    public var seconds: Int
+    public var via: ConnectionMode
+    public var kind: SessionKind
+    /// Average picture sent, when it was a screen session.
+    public var averageMbps: Double?
+    public var averageFPS: Double?
+
+    public init(deviceName: String, deviceKey: String?, startedAt: Date, seconds: Int, via: ConnectionMode,
+                kind: SessionKind, averageMbps: Double? = nil, averageFPS: Double? = nil) {
+        (self.deviceName, self.deviceKey, self.startedAt, self.seconds, self.via, self.kind, self.averageMbps, self.averageFPS)
+            = (deviceName, deviceKey, startedAt, seconds, via, kind, averageMbps, averageFPS)
+    }
+    static let keep = 300
+}
+
+/// What a Mac does with a hello over Tailscale.
+enum TailnetAccess: Equatable {
+    /// The person removed it: say so, once.
+    case removed
+    case allowed
+    /// Signed in as the Mac's owner, and the person lets those in without asking.
+    case allowOwner
+    /// A probe from a device not allowed yet: answer, flagged.
+    case needsApproval
+    /// A session from a device not allowed yet: ask the person.
+    case ask
+}
+
+extension HostState {
+    func tailnetAccess(installID: String?, key: String, login: String?, isOwner: Bool, probe: Bool) -> TailnetAccess {
+        if let installID, removedDevices.contains(where: { $0.current && $0.installID == installID && $0.login == login }) { return .removed }
+        if tailnetDevices.contains(where: { $0.id == key && $0.login == login }) { return .allowed }
+        if settings.trustMyTailnetDevices && isOwner { return .allowOwner }
+        return probe ? .needsApproval : .ask
+    }
+}
+
+/// A device paired over Tailcat.
 public struct PairedDevice: Codable, Identifiable, Hashable, Sendable {
     public var id: String
     public var name: String
@@ -109,6 +184,9 @@ struct HostState: Codable {
     var unlockKeys: [StoredUnlockKey] = []
     /// AI apps the person chose "Always Allow" for.
     var aiApps: [AIApp] = []
+    var tailnetDevices: [TailnetDevice] = []
+    var removedDevices: [RemovedDevice] = []
+    var history: [ConnectionRecord] = []
     /// The secrets above are blanked in the file and kept in the Keychain.
     var secretsInKeychain = false
 
@@ -125,6 +203,9 @@ struct HostState: Codable {
         pushGrants = try c.decodeIfPresent([StoredPushGrant].self, forKey: .pushGrants) ?? []
         unlockKeys = (try? c.decodeIfPresent([StoredUnlockKey].self, forKey: .unlockKeys)) ?? []
         aiApps = (try? c.decodeIfPresent([AIApp].self, forKey: .aiApps)) ?? []
+        tailnetDevices = (try? c.decodeIfPresent([TailnetDevice].self, forKey: .tailnetDevices)) ?? []
+        removedDevices = (try? c.decodeIfPresent([RemovedDevice].self, forKey: .removedDevices)) ?? []
+        history = (try? c.decodeIfPresent([ConnectionRecord].self, forKey: .history)) ?? []
         secretsInKeychain = try c.decodeIfPresent(Bool.self, forKey: .secretsInKeychain) ?? false
     }
 }

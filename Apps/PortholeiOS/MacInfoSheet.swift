@@ -77,6 +77,14 @@ struct MacInfoSheet: View {
                 }
 
                 Section {
+                    ConnectionHistoryList(entries: ConnectionHistory.entries(for: host.id))
+                } header: {
+                    Text("History")
+                } footer: {
+                    Text("Sessions from this device, newest first. Kept only here.")
+                }
+
+                Section {
                     Button(role: .destructive) { confirmForget = true } label: {
                         Text(hosts.syncOn ? String(localized: "Forget on All Devices") : String(localized: "Forget This Mac"))
                     }

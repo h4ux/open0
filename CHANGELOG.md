@@ -13,6 +13,10 @@
 - iPhone and iPad: in a session, one bar at the bottom holds quality, pointer, keyboard, trackpad, clipboard and the click buttons; Mission Control, App Windows, Practice Gestures and Keep Controls Open are under ≡. Close is always one tap.
 - iPhone, iPad and Mac: a Mac that allows only one session (the coming Windows helper's Get Help) is forgotten when that session ends.
 - The demo Mac answers faster.
+- Every Mac now asks Allow or Don't Allow the first time a new device connects, over Tailscale too (the tailnet ACL still decides who can reach it). Settings › Devices lists the allowed tailnet devices, with a switch to let your own devices in without asking.
+- Removing a device on a Mac now reaches the device: it forgets that Mac, and with iCloud sync on, your other devices forget it too unless the Mac allows them on their own.
+- Each Mac in your list has a light: grey when it can't be reached, red when it answers but this device can't use it (not allowed yet, or Open0 there lacks Screen Recording or Accessibility), green when it's ready.
+- Connection history on both sides: when, how long, Tailscale or Tailcat, screen or terminal, and how smooth it was. On iPhone and iPad in Mac Info, on a Mac under History… for each Mac and in Settings › Devices.
 
 ## 0.5.0
 

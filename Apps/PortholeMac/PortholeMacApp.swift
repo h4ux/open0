@@ -48,7 +48,8 @@ struct PortholeMacApp: App {
             if let open, let host = hosts.hosts.first(where: { $0.id == open.hostID }), !hosts.isThisMac(host) {
                 LockGate(reason: "connect", connectingTo: host.name) {
                     ClientSessionView(model: SessionModel(host: host, kind: open.kind, onConnected: { hosts.markConnected(host, device: $0, hostKey: $1, answeredAs: $2) },
-                                                          onHostsTerminal: { hosts.setHostsTerminal($0, for: host) }))
+                                                          onHostsTerminal: { hosts.setHostsTerminal($0, for: host) },
+                                                          onRemoved: { hosts.removedByMac(host) }))
                         .environmentObject(clipboard)
                 }
                 .onDisappear { hosts.sessionClosed(host) }
