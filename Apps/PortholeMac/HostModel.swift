@@ -263,14 +263,6 @@ final class HostModel: ObservableObject {
         }
     }
 
-    /// On: alongside Tailscale. Off: Tailscale only.
-    func setTailcat(_ on: Bool) {
-        Task {
-            if on, !(await AppLock.shared.require(String(localized: "turn on Tailcat"))) { return }
-            update { $0.mode = on ? .both : .tailscale }
-        }
-    }
-
     func setLaunchAtLogin(_ on: Bool) {
         do {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
