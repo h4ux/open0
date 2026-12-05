@@ -132,14 +132,13 @@ Updates come in two ways:
 **Stop** is a `LiveActivityIntent`. It opens an `approve` session and sends `aiStop`, the same as the Mac's Stop button.
 If the Mac can't be reached in 10 s, the intent says so.
 
-**Watch** opens a screen session marked view-only.
+**Watch** opens a screen session marked view-only, which doesn't pause the AI (below).
 
-### A decision to revisit
+### View-only sessions keep the AI running (decided)
 
-"Phone always wins" (AI-CONNECTOR.md) pauses the AI whenever a phone has a screen session. For Watch to work, a
-**view-only** session should not pause it, since the person is watching, not using the Mac. Proposal: view-only sessions
-don't take over, and tapping "Take over" in the session does, as today. An `approve` session never takes over.
-**Needs the owner's OK.**
+"Phone always wins" (AI-CONNECTOR.md) pauses the AI whenever a phone has a screen session. A **view-only** session is
+the exception: the person is watching, not using the Mac, so the AI keeps working. Tapping "Take over" in the session
+pauses it, as any screen session does today. An `approve` session never takes over. Owner's decision, Dec 5, 2026.
 
 ### Privacy and policy changes
 
@@ -176,7 +175,7 @@ translations (2 days).
 
 ## Open decisions (owner)
 
-1. View-only sessions don't pause the AI (Part 2, above).
+1. ~~View-only sessions don't pause the AI~~: decided yes, Dec 5, 2026.
 2. Sensitive-button approvals: on by default, or opt-in?
 3. Approval thumbnails: allowed at all, and on by default?
 4. Benchmark publishing: results page on open0.dev, a blog post, or both.
