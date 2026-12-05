@@ -23,6 +23,7 @@ struct PortholeApp: App {
         Incoming.emptyOutbox()
         SessionActivity.endLeftovers()
         AppTips.start()
+        WatchBridge.shared.start()
         #if DEBUG
         // For screenshots and tests: open the demo at once.
         if let k = UserDefaults.standard.string(forKey: "demo") { HomeView.startDemo = SessionKind(rawValue: k) }
