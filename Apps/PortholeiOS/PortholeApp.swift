@@ -181,7 +181,9 @@ struct HomeView: View {
                 TutorialView(mode: hSize == .regular && vSize == .regular ? .direct : .trackpad) { showTutorial = false }
                     .preferredColorScheme(.dark)
             }
-            .sheet(isPresented: $showPrivacy) { SettingsView().themed().environmentObject(hosts).environmentObject(clipboard) }
+            .sheet(isPresented: $showPrivacy) { SettingsView { kind in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { active = OpenRequest(host: DemoMac.host, kind: kind) }      // after the sheet closes
+                }.themed().environmentObject(hosts).environmentObject(clipboard) }
             .alert("Rename this Mac", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } }), presenting: renaming) { host in
                 TextField(host.macName ?? host.name, text: $newName)
                 Button("Rename") { hosts.rename(host, to: newName) }

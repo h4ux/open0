@@ -28,12 +28,15 @@ struct SessionView: View {
     /// Opened by a click on the Mac, so a click elsewhere closes it again.
     @State private var keyboardWasAutomatic = false
     static let autoKeyboardKey = "autoKeyboard", laptopKey = "laptopLayout", hingeKey = "hasHinge", pinKey = "pinSessionControls"
+    /// "Trackpad", "Touch", or empty for touch where there is room and trackpad otherwise.
+    static let defaultPointerKey = "defaultPointer"
     @AppStorage(autoKeyboardKey) private var autoKeyboard = true
     @AppStorage(laptopKey) private var laptopAllowed = true
     @AppStorage(TrackpadLayout.key) private var showTrackpad = false
     @AppStorage(hingeKey) private var hasHinge = false
     /// Keep the controls open instead of tucking them away after connecting.
     @AppStorage(pinKey) private var pinControls = false
+    @AppStorage(defaultPointerKey) private var defaultPointer = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityDifferentiateWithoutColor) private var noColor
     private let tip = ExtrasTip()
@@ -46,6 +49,7 @@ struct SessionView: View {
     private var pointerMode: PointerMode {
         if laptop { return .trackpad }
         if let chosen = model.chosenPointerMode { return chosen }
+        if let start = PointerMode(rawValue: defaultPointer) { return start }       // Settings › Sessions
         return horizontalSizeClass == .regular && verticalSizeClass == .regular ? .direct : .trackpad
     }
 

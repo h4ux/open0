@@ -46,6 +46,8 @@ final class SessionModel: ObservableObject {
     @Published private(set) var canRetry = true
     private var advisor = QualityAdvisor()
     static let suggestKey = "suggestQuality"
+    /// The quality to start with on cellular data or a hotspot. Missing or "high": the same as Wi-Fi.
+    static let cellularKey = "cellularQuality"
 
     /// Gets the Mac's key once it proves one, so a reconnect checks it too.
     private(set) var host: PairedHost
@@ -95,6 +97,7 @@ final class SessionModel: ObservableObject {
     }
 
     func start() {
+        NetworkCost.start()
         stop()
         latencyMs = nil
         suggestion = nil
@@ -125,6 +128,9 @@ final class SessionModel: ObservableObject {
                 // The answer must come from the Mac the password was saved for.
                 canUnlock = kind == .screen && s.authOK.acceptsUnlock == true && s.authOK.hostID == host.id
                 advisor.restart(LockPolicy.now())
+                // Settings › Sessions › On cellular data. Only for a new session's first quality.
+                if canChangeQuality, quality == .high, NetworkCost.expensive,
+                   let q = QualityLevel(rawValue: UserDefaults.standard.string(forKey: Self.cellularKey) ?? "") { quality = q }
                 if canChangeQuality, quality != .high { s.channel.send(.quality, json: QualityRequest(level: quality)) }
                 let proven = s.authOK.hostID == host.id ? s.hostKey : nil
                 if host.hostKey == nil, let proven { host.hostKey = proven }

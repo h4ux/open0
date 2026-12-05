@@ -43,6 +43,9 @@ public struct HostSettings: Codable, Equatable, Sendable {
     /// AI apps on this Mac, through the local MCP socket. Off by default.
     public var ai = AISettings()
 
+    /// The name devices see. Empty uses the Mac's own name.
+    public var displayName = ""
+
     public init() {}
 
     public init(from decoder: Decoder) throws {
@@ -63,6 +66,7 @@ public struct HostSettings: Codable, Equatable, Sendable {
         shareAudio = try c.decodeIfPresent(Bool.self, forKey: .shareAudio) ?? d.shareAudio
         allowResize = try c.decodeIfPresent(Bool.self, forKey: .allowResize) ?? d.allowResize
         ai = (try? c.decodeIfPresent(AISettings.self, forKey: .ai)) ?? d.ai
+        displayName = try c.decodeIfPresent(String.self, forKey: .displayName) ?? d.displayName
     }
 
     var streamConfig: ScreenStreamer.Config {

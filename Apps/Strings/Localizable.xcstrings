@@ -55,6 +55,46 @@
         }
       }
     },
+    "%@ connected to Open0": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ ist mit Open0 verbunden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ se ha conectado a Open0"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ s’est connecté à Open0"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ si è connesso a Open0"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@がOpen0に接続しました"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ se conectou ao Open0"
+          }
+        }
+      }
+    },
     "%@ disconnected": {
       "localizations": {
         "de": {
@@ -335,6 +375,52 @@
         }
       }
     },
+    "%@ wants to %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ wants to %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ möchte %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ quiere %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ souhaite %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ vuole %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@が次を求めています：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ quer %@"
+          }
+        }
+      }
+    },
     "%@ wants to control this Mac": {
       "localizations": {
         "de": {
@@ -415,6 +501,17 @@
         }
       }
     },
+    "%@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      },
+      "shouldTranslate": false
+    },
     "%@ · %@ · %@": {
       "localizations": {
         "en": {
@@ -468,6 +565,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@ · apenas visualização"
+          }
+        }
+      }
+    },
+    "%@ · %@ · ⌃⌥⌘. stops": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ · %2$@ · ⌃⌥⌘. stops"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · %@ · ⌃⌥⌘. stoppt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · %@ · ⌃⌥⌘. detiene"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · %@ · ⌃⌥⌘. arrête"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · %@ · ⌃⌥⌘. interrompe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · %@ · ⌃⌥⌘.で停止"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ · %@ · ⌃⌥⌘. interrompe"
           }
         }
       }
@@ -1329,6 +1472,46 @@
         }
       }
     },
+    "A bar shows while an app is connected; Stop or ⌃⌥⌘. ends it. Moving the mouse pauses it, and a connected device always comes first. Password fields, the lock screen, blocked apps and Open0's own windows are always off-limits. Everything it does is in the connection log.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Solange eine App verbunden ist, wird eine Leiste angezeigt; Stoppen oder ⌃⌥⌘. beendet sie. Wenn du die Maus bewegst, pausiert sie, und ein verbundenes Gerät hat immer Vorrang. Passwortfelder, der Sperrbildschirm, blockierte Apps und die Fenster von Open0 sind immer tabu. Alles, was sie tut, steht im Verbindungsprotokoll."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mientras una app está conectada se muestra una barra; Detener o ⌃⌥⌘. la desconecta. Al mover el ratón se pausa, y un dispositivo conectado siempre tiene prioridad. Los campos de contraseña, la pantalla de bloqueo, las apps bloqueadas y las ventanas de Open0 están siempre fuera de su alcance. Todo lo que hace queda en el registro de conexiones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une barre s’affiche tant qu’une app est connectée ; Arrêter ou ⌃⌥⌘. y met fin. Déplacer la souris la met en pause, et un appareil connecté passe toujours en premier. Les champs de mot de passe, l’écran verrouillé, les apps bloquées et les fenêtres d’Open0 lui sont toujours interdits. Tout ce qu’elle fait figure dans le journal des connexions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mentre un’app è connessa compare una barra; Interrompi o ⌃⌥⌘. la chiude. Muovendo il mouse si mette in pausa, e un dispositivo connesso ha sempre la precedenza. I campi password, la schermata di blocco, le app bloccate e le finestre di Open0 sono sempre esclusi. Tutto ciò che fa è nel registro delle connessioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アプリの接続中はバーが表示され、「停止」または⌃⌥⌘.で終了します。マウスを動かすと一時停止し、接続中のデバイスが常に優先されます。パスワード欄、ロック画面、ブロックしたアプリ、Open0自身のウインドウには決して触れません。行った操作はすべて接続ログに記録されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uma barra aparece enquanto um app está conectado; Parar ou ⌃⌥⌘. encerra. Mover o mouse pausa o app, e um dispositivo conectado sempre tem prioridade. Campos de senha, a tela de bloqueio, apps bloqueados e as janelas do Open0 estão sempre fora do alcance. Tudo o que ele faz fica no registro de conexões."
+          }
+        }
+      }
+    },
     "A device stays trusted as long as you keep using it. After this long without use, it's removed and has to scan a new code.": {
       "localizations": {
         "de": {
@@ -1409,6 +1592,86 @@
         }
       }
     },
+    "AI Apps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "KI-Apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps de IA"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps d’IA"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "App IA"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AIアプリ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps de IA"
+          }
+        }
+      }
+    },
+    "AI apps start this command to reach Open0. Claude Code can also install the Open0 plugin.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "KI-Apps starten diesen Befehl, um Open0 zu erreichen. Claude Code kann auch das Open0-Plugin installieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las apps de IA ejecutan este comando para acceder a Open0. Claude Code también puede instalar el plugin de Open0."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les apps d’IA lancent cette commande pour accéder à Open0. Claude Code peut aussi installer le plugin Open0."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le app IA avviano questo comando per raggiungere Open0. Claude Code può anche installare il plugin di Open0."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AIアプリはこのコマンドを起動してOpen0に接続します。Claude CodeはOpen0プラグインをインストールすることもできます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps de IA executam este comando para acessar o Open0. O Claude Code também pode instalar o plugin do Open0."
+          }
+        }
+      }
+    },
     "API access token or client secret": {
       "localizations": {
         "de": {
@@ -1485,46 +1748,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sobre"
-          }
-        }
-      }
-    },
-    "Access": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugriff"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acceso"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accès"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accesso"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アクセス"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acesso"
           }
         }
       }
@@ -1725,6 +1948,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar %@?"
+          }
+        }
+      }
+    },
+    "Add App…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "App hinzufügen …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Añadir app…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajouter une app…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aggiungi app…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アプリを追加…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adicionar App…"
           }
         }
       }
@@ -2335,6 +2598,46 @@
         }
       }
     },
+    "Allow Once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Einmal erlauben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir una vez"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser une fois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consenti una volta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "1回だけ許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir Uma Vez"
+          }
+        }
+      }
+    },
     "Allow it on the Mac if it shows the same code.": {
       "localizations": {
         "de": {
@@ -2615,6 +2918,86 @@
         }
       }
     },
+    "Also let them read and write the clipboard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Auch die Zwischenablage lesen und schreiben lassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir también leer y escribir el portapapeles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les laisser aussi lire et écrire le presse-papiers"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consenti anche di leggere e scrivere gli appunti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "クリップボードの読み書きも許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir também ler e escrever na área de transferência"
+          }
+        }
+      }
+    },
+    "Also let them use the mouse and keyboard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Auch Maus und Tastatur benutzen lassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir también usar el ratón y el teclado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les laisser aussi utiliser la souris et le clavier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consenti anche di usare mouse e tastiera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "マウスとキーボードの使用も許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir também usar o mouse e o teclado"
+          }
+        }
+      }
+    },
     "Also offers release candidates: newer versions that are still being tested.": {
       "localizations": {
         "de": {
@@ -2731,6 +3114,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sempre"
+          }
+        }
+      }
+    },
+    "Always Allow": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Immer erlauben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Permitir siempre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toujours autoriser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Consenti sempre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "常に許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sempre Permitir"
+          }
+        }
+      }
+    },
+    "Always allowed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Immer erlaubt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Siempre permitido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Toujours autorisé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sempre consentito"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "常に許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sempre permitido"
+          }
+        }
+      }
+    },
+    "An AI app can now use this Mac as you allowed. Press ⌃⌥⌘. to stop it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eine KI-App kann diesen Mac jetzt so nutzen, wie du es erlaubt hast. Drücke ⌃⌥⌘., um sie zu stoppen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Una app de IA ya puede usar este Mac como has permitido. Pulsa ⌃⌥⌘. para detenerla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une app d’IA peut maintenant utiliser ce Mac comme vous l’avez autorisé. Appuyez sur ⌃⌥⌘. pour l’arrêter."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un’app IA ora può usare questo Mac come hai consentito. Premi ⌃⌥⌘. per interromperla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AIアプリが許可した範囲でこのMacを使えるようになりました。停止するには⌃⌥⌘.を押します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Um app de IA agora pode usar este Mac como você permitiu. Pressione ⌃⌥⌘. para interrompê-lo."
           }
         }
       }
@@ -2891,6 +3394,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aplicar"
+          }
+        }
+      }
+    },
+    "Apps such as Claude Code connect through a local connection on this Mac only; nothing is opened to the network. Each app asks you here first. On its own this lets them see the screen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps wie Claude Code verbinden sich nur über eine lokale Verbindung auf diesem Mac; nichts wird zum Netzwerk hin geöffnet. Jede App fragt dich hier zuerst. Allein damit können sie den Bildschirm sehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps como Claude Code se conectan solo mediante una conexión local en este Mac; no se abre nada a la red. Cada app te lo pide aquí primero. Por sí solo, esto les permite ver la pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les apps comme Claude Code se connectent uniquement par une connexion locale sur ce Mac ; rien n’est ouvert au réseau. Chaque app vous le demande d’abord ici. À lui seul, cela leur permet de voir l’écran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "App come Claude Code si connettono solo tramite una connessione locale su questo Mac; nulla viene aperto alla rete. Ogni app te lo chiede prima qui. Di per sé, questo consente loro di vedere lo schermo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude CodeなどのアプリはこのMac上のローカル接続だけを使い、ネットワークには何も公開しません。各アプリはまずここで許可を求めます。これだけでは画面を見ることのみ可能です。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps como o Claude Code se conectam apenas por uma conexão local neste Mac; nada é aberto para a rede. Cada app pede aqui primeiro. Por si só, isso permite que vejam a tela."
           }
         }
       }
@@ -3135,6 +3678,46 @@
         }
       }
     },
+    "Automatic uses touch where there is room, as on an iPad, and the trackpad otherwise. You can switch in any session.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatisch nutzt Touch, wo Platz ist, etwa auf einem iPad, und sonst das Trackpad. Du kannst in jeder Sitzung wechseln."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automático usa el modo táctil donde hay espacio, como en un iPad, y el trackpad en los demás casos. Puedes cambiarlo en cualquier sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatique utilise le tactile quand il y a de la place, comme sur un iPad, et le trackpad sinon. Vous pouvez changer dans chaque session."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatico usa il tocco dove c’è spazio, come su iPad, e il trackpad negli altri casi. Puoi cambiare in qualsiasi sessione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "「自動」はiPadのように画面が広い場合はタッチを、それ以外はトラックパッドを使います。どのセッションでも切り替えられます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automático usa o toque onde há espaço, como no iPad, e o trackpad nos demais casos. Você pode trocar em qualquer sessão."
+          }
+        }
+      }
+    },
     "Back": {
       "localizations": {
         "de": {
@@ -3175,6 +3758,46 @@
         }
       }
     },
+    "Balanced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ausgewogen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Equilibrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Équilibrée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilanciata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "バランス"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Equilibrada"
+          }
+        }
+      }
+    },
     "Bitrate": {
       "localizations": {
         "de": {
@@ -3211,6 +3834,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taxa de Bits"
+          }
+        }
+      }
+    },
+    "Blocked apps": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Blockierte Apps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps bloqueadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps bloquées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "App bloccate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ブロックしたアプリ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Apps bloqueados"
           }
         }
       }
@@ -3531,6 +4194,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cancelado."
+          }
+        }
+      }
+    },
+    "Capture didn't start: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Aufnahme ist nicht gestartet: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La captura no se inició: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La capture n’a pas démarré : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La registrazione non è partita: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "キャプチャを開始できませんでした：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "A captura não começou: %@"
           }
         }
       }
@@ -4695,6 +5398,46 @@
         }
       }
     },
+    "Connect an app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "App verbinden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conectar una app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connecter une app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connetti un’app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アプリを接続"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conectar um app"
+          }
+        }
+      }
+    },
     "Connect using": {
       "localizations": {
         "de": {
@@ -5175,6 +5918,46 @@
         }
       }
     },
+    "Connections": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Verbindungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conexiones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connexions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Connessioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "接続"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conexões"
+          }
+        }
+      }
+    },
     "Control": {
       "localizations": {
         "de": {
@@ -5375,6 +6158,46 @@
         }
       }
     },
+    "Controlling Other Macs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Andere Macs steuern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Controlar otros Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Contrôler d’autres Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Controllare altri Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ほかのMacを操作"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Controlar Outros Macs"
+          }
+        }
+      }
+    },
     "Controlling this Mac": {
       "localizations": {
         "de": {
@@ -5411,6 +6234,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Controlando este Mac"
+          }
+        }
+      }
+    },
+    "Controls": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bedienelemente"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Controles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Commandes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Controlli"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コントロール"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Controles"
           }
         }
       }
@@ -5695,6 +6558,46 @@
         }
       }
     },
+    "Copy Command": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Befehl kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiar comando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copier la commande"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copia comando"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コマンドをコピー"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiar Comando"
+          }
+        }
+      }
+    },
     "Copy Link": {
       "localizations": {
         "de": {
@@ -5731,6 +6634,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiar Link"
+          }
+        }
+      }
+    },
+    "Copy for Claude Code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Für Claude Code kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiar para Claude Code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copier pour Claude Code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copia per Claude Code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Claude Code用にコピー"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Copiar para o Claude Code"
           }
         }
       }
@@ -6455,6 +7398,46 @@
         }
       }
     },
+    "Custom": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eigene"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Personalizada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Personnalisée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Personalizzata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "カスタム"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Personalizada"
+          }
+        }
+      }
+    },
     "Dark": {
       "localizations": {
         "de": {
@@ -6691,6 +7674,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Controle do Dispositivo e Acesso a Dados"
+          }
+        }
+      }
+    },
+    "Devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geräte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dispositivos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Appareils"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dispositivi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "デバイス"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dispositivos"
+          }
+        }
+      }
+    },
+    "Devices on your tailnet don't pair. Your tailnet ACL decides which of them can connect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Geräte in deinem Tailnet werden nicht gekoppelt. Die ACL deines Tailnets entscheidet, welche sich verbinden dürfen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los dispositivos de tu tailnet no se enlazan. La ACL de tu tailnet decide cuáles pueden conectarse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les appareils de votre tailnet ne se jumellent pas. L’ACL de votre tailnet décide lesquels peuvent se connecter."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "I dispositivi della tua tailnet non si abbinano. L’ACL della tua tailnet decide quali possono connettersi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "tailnet上のデバイスはペアリングしません。どのデバイスが接続できるかはtailnetのACLで決まります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dispositivos na sua tailnet não são emparelhados. A ACL da sua tailnet decide quais podem se conectar."
           }
         }
       }
@@ -8095,6 +9158,126 @@
         }
       }
     },
+    "For fast networks: 40 Mbps, 60 fps, full resolution.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Für schnelle Netze: 40 Mbit/s, 60 fps, volle Auflösung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para redes rápidas: 40 Mbps, 60 fps, resolución completa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour les réseaux rapides : 40 Mbit/s, 60 i/s, pleine résolution."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Per reti veloci: 40 Mbps, 60 fps, risoluzione piena."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "高速なネットワーク向け：40 Mbps、60 fps、フル解像度。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para redes rápidas: 40 Mbps, 60 fps, resolução total."
+          }
+        }
+      }
+    },
+    "For slow or relayed connections: 10 Mbps, 60 fps, up to 1920 px wide.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Für langsame oder weitergeleitete Verbindungen: 10 Mbit/s, 60 fps, bis 1920 px breit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para conexiones lentas o retransmitidas: 10 Mbps, 60 fps, hasta 1920 px de ancho."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour les connexions lentes ou relayées : 10 Mbit/s, 60 i/s, jusqu’à 1920 px de large."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Per connessioni lente o inoltrate: 10 Mbps, 60 fps, fino a 1920 px di larghezza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "低速または中継経由の接続向け：10 Mbps、60 fps、幅最大1920 px。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para conexões lentas ou retransmitidas: 10 Mbps, 60 fps, até 1920 px de largura."
+          }
+        }
+      }
+    },
+    "For when this Mac controls another one. Suggestions appear when the connection gets slower or faster.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Für den Fall, dass dieser Mac einen anderen steuert. Vorschläge erscheinen, wenn die Verbindung langsamer oder schneller wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para cuando este Mac controla otro. Aparecen sugerencias cuando la conexión se vuelve más lenta o más rápida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lorsque ce Mac en contrôle un autre. Des suggestions apparaissent quand la connexion ralentit ou accélère."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Per quando questo Mac ne controlla un altro. I suggerimenti compaiono quando la connessione rallenta o accelera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMacでほかのMacを操作するときの設定です。接続が遅くなったり速くなったりすると提案が表示されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Para quando este Mac controla outro. Sugestões aparecem quando a conexão fica mais lenta ou mais rápida."
+          }
+        }
+      }
+    },
     "Forget": {
       "localizations": {
         "de": {
@@ -9021,6 +10204,46 @@
         }
       }
     },
+    "Help & Tips": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hilfe & Tipps"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ayuda y consejos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aide et astuces"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aiuto e suggerimenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ヘルプとヒント"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ajuda e Dicas"
+          }
+        }
+      }
+    },
     "Help Someone": {
       "localizations": {
         "de": {
@@ -9541,6 +10764,46 @@
         }
       }
     },
+    "It asked through Open0 from %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Anfrage kam über Open0 von %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Lo pidió a través de Open0 desde %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La demande est venue par Open0 depuis %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La richiesta è arrivata tramite Open0 da %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@からOpen0経由でリクエストされました。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O pedido veio pelo Open0 a partir de %@."
+          }
+        }
+      }
+    },
     "It can no longer control this Mac until it connects again.": {
       "localizations": {
         "de": {
@@ -9577,6 +10840,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ele não pode mais controlar este Mac até se conectar novamente."
+          }
+        }
+      }
+    },
+    "It can no longer use this Mac until it connects again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sie kann diesen Mac erst wieder nutzen, wenn sie sich erneut verbindet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ya no puede usar este Mac hasta que se vuelva a conectar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elle ne peut plus utiliser ce Mac tant qu’elle ne s’est pas reconnectée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non può più usare questo Mac finché non si riconnette."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "再接続するまでこのMacを使えません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ele não poderá mais usar este Mac até se conectar novamente."
           }
         }
       }
@@ -9661,6 +10964,46 @@
         }
       }
     },
+    "It says it is %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sie gibt an, %@ zu sein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dice ser %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elle se présente comme %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dichiara di essere %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@と名乗っています。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ele diz ser %@."
+          }
+        }
+      }
+    },
     "It stopped unexpectedly and is running again.": {
       "localizations": {
         "de": {
@@ -9697,6 +11040,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ele parou inesperadamente e está em execução novamente."
+          }
+        }
+      }
+    },
+    "It will be able to click, type and press keys in other apps as you. Password fields, the lock screen, blocked apps and Open0 are off-limits. Move the mouse to take over; press ⌃⌥⌘. to stop it. An unused permission lapses after 30 minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sie kann in anderen Apps in deinem Namen klicken, tippen und Tasten drücken. Passwortfelder, der Sperrbildschirm, blockierte Apps und Open0 sind tabu. Bewege die Maus, um zu übernehmen; drücke ⌃⌥⌘., um sie zu stoppen. Eine ungenutzte Erlaubnis verfällt nach 30 Minuten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Podrá hacer clic, escribir y pulsar teclas en otras apps en tu nombre. Los campos de contraseña, la pantalla de bloqueo, las apps bloqueadas y Open0 quedan fuera de su alcance. Mueve el ratón para tomar el control; pulsa ⌃⌥⌘. para detenerla. Un permiso sin usar caduca a los 30 minutos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elle pourra cliquer, saisir du texte et appuyer sur des touches dans d’autres apps en votre nom. Les champs de mot de passe, l’écran verrouillé, les apps bloquées et Open0 lui sont interdits. Déplacez la souris pour reprendre la main ; appuyez sur ⌃⌥⌘. pour l’arrêter. Une autorisation inutilisée expire après 30 minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Potrà fare clic, scrivere e premere tasti in altre app al posto tuo. I campi password, la schermata di blocco, le app bloccate e Open0 sono esclusi. Muovi il mouse per riprendere il controllo; premi ⌃⌥⌘. per interromperla. Un permesso non usato scade dopo 30 minuti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ほかのアプリであなたとしてクリック、入力、キー操作ができるようになります。パスワード欄、ロック画面、ブロックしたアプリ、Open0には触れません。マウスを動かすと操作を取り戻せ、⌃⌥⌘.で停止します。使われない許可は30分で失効します。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ele poderá clicar, digitar e pressionar teclas em outros apps como você. Campos de senha, a tela de bloqueio, apps bloqueados e o Open0 ficam fora do alcance. Mova o mouse para assumir o controle; pressione ⌃⌥⌘. para interrompê-lo. Uma permissão não usada expira após 30 minutos."
+          }
+        }
+      }
+    },
+    "It will be able to read what you copy and replace it. Passwords copied from a password manager are never given out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sie kann lesen, was du kopierst, und es ersetzen. Aus einem Passwortmanager kopierte Passwörter werden nie herausgegeben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Podrá leer lo que copias y reemplazarlo. Las contraseñas copiadas de un gestor de contraseñas nunca se entregan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elle pourra lire ce que vous copiez et le remplacer. Les mots de passe copiés depuis un gestionnaire de mots de passe ne sont jamais transmis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Potrà leggere ciò che copi e sostituirlo. Le password copiate da un gestore di password non vengono mai fornite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コピーした内容を読み取り、置き換えられるようになります。パスワードマネージャからコピーしたパスワードは決して渡されません。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ele poderá ler o que você copia e substituir. Senhas copiadas de um gerenciador de senhas nunca são fornecidas."
+          }
+        }
+      }
+    },
+    "It will get screenshots of this Mac, which its AI service receives. Password managers, blocked apps and Open0's own windows are left out.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sie erhält Bildschirmfotos dieses Macs, die ihr KI-Dienst empfängt. Passwortmanager, blockierte Apps und die Fenster von Open0 werden ausgelassen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Recibirá capturas de pantalla de este Mac, que llegan a su servicio de IA. Los gestores de contraseñas, las apps bloqueadas y las ventanas de Open0 se excluyen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Elle recevra des captures d’écran de ce Mac, transmises à son service d’IA. Les gestionnaires de mots de passe, les apps bloquées et les fenêtres d’Open0 en sont exclus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Riceverà istantanee dello schermo di questo Mac, che arrivano al suo servizio IA. I gestori di password, le app bloccate e le finestre di Open0 sono esclusi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMacのスクリーンショットを受け取り、そのAIサービスに送られます。パスワードマネージャ、ブロックしたアプリ、Open0自身のウインドウは除外されます。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ele receberá capturas de tela deste Mac, que chegam ao seu serviço de IA. Gerenciadores de senhas, apps bloqueados e as janelas do Open0 ficam de fora."
           }
         }
       }
@@ -9781,6 +11244,86 @@
         }
       }
     },
+    "Keep controls open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bedienelemente offen lassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mantener los controles abiertos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Garder les commandes ouvertes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mantieni aperti i controlli"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "コントロールを開いたままにする"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Manter os controles abertos"
+          }
+        }
+      }
+    },
+    "Keep the session toolbar pinned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sitzungsleiste angeheftet lassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mantener fijada la barra de la sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Garder la barre de session épinglée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mantieni fissata la barra della sessione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "セッションのツールバーを固定"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Manter a barra da sessão fixada"
+          }
+        }
+      }
+    },
     "Keep the toolbar showing in full screen": {
       "localizations": {
         "de": {
@@ -9857,6 +11400,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manter este Mac desperto"
+          }
+        }
+      }
+    },
+    "Kept on this device only, and read with %@ each time. To save or change one, use a Mac's menu on the home screen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nur auf diesem Gerät gespeichert und jedes Mal mit %@ gelesen. Zum Speichern oder Ändern nutze das Menü eines Macs auf dem Startbildschirm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se guardan solo en este dispositivo y se leen con %@ cada vez. Para guardar o cambiar una, usa el menú de un Mac en la pantalla de inicio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conservés sur cet appareil uniquement et lus avec %@ à chaque fois. Pour en enregistrer ou en modifier un, utilisez le menu d’un Mac sur l’écran d’accueil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Conservate solo su questo dispositivo e lette con %@ ogni volta. Per salvarne o cambiarne una, usa il menu di un Mac nella schermata principale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このデバイスにのみ保存され、毎回%@で読み取られます。保存や変更はホーム画面のMacのメニューから行います。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Guardadas apenas neste dispositivo e lidas com %@ a cada vez. Para salvar ou alterar uma, use o menu de um Mac na tela inicial."
+          }
+        }
+      }
+    },
+    "Keyboard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tastatur"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Teclado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Clavier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tastiera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "キーボード"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Teclado"
           }
         }
       }
@@ -9941,6 +11564,46 @@
         }
       }
     },
+    "Left out of screenshots and never clicked or typed into. Password managers are here to start with.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Werden in Bildschirmfotos ausgelassen und nie angeklickt oder beschrieben. Passwortmanager stehen schon zu Beginn hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Se excluyen de las capturas y nunca se hace clic ni se escribe en ellas. Los gestores de contraseñas ya están incluidos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Exclues des captures d’écran ; aucun clic ni saisie n’y est jamais fait. Les gestionnaires de mots de passe y figurent d’office."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Escluse dalle istantanee e mai cliccate né usate per scrivere. I gestori di password sono già inclusi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "スクリーンショットから除外され、クリックや入力も行われません。パスワードマネージャは最初から含まれています。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ficam de fora das capturas de tela e nunca recebem cliques nem digitação. Gerenciadores de senhas já vêm incluídos."
+          }
+        }
+      }
+    },
     "Let %@ open a terminal": {
       "localizations": {
         "de": {
@@ -9981,42 +11644,42 @@
         }
       }
     },
-    "Let Open0 add the rule for you, with a Tailscale key. You see the change before anything is saved.": {
+    "Let AI apps on this Mac use Open0": {
       "localizations": {
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Lass Open0 die Regel mit einem Tailscale-Schlüssel für dich hinzufügen. Du siehst die Änderung, bevor etwas gesichert wird."
+            "state": "needs_review",
+            "value": "KI-Apps auf diesem Mac Open0 nutzen lassen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Deja que Open0 añada la regla por ti con una clave de Tailscale. Verás el cambio antes de que se guarde nada."
+            "state": "needs_review",
+            "value": "Permitir que las apps de IA de este Mac usen Open0"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Laissez Open0 ajouter la règle pour vous avec une clé Tailscale. Vous verrez la modification avant l'enregistrement."
+            "state": "needs_review",
+            "value": "Laisser les apps d’IA de ce Mac utiliser Open0"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Lascia che Open0 aggiunga la regola per te, con una chiave Tailscale. Vedrai la modifica prima che venga salvato qualcosa."
+            "state": "needs_review",
+            "value": "Consenti alle app IA di questo Mac di usare Open0"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Tailscaleキーを使用して、Open0にルールを追加させます。保存前に変更内容を確認できます。"
+            "state": "needs_review",
+            "value": "このMacのAIアプリにOpen0の使用を許可"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Deixe o Open0 adicionar a regra para você, com uma chave do Tailscale. Você vê a alteração antes que algo seja salvo."
+            "state": "needs_review",
+            "value": "Permitir que apps de IA deste Mac usem o Open0"
           }
         }
       }
@@ -11347,6 +13010,46 @@
         }
       }
     },
+    "Name shown to devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Name für Geräte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nombre visible para los dispositivos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nom affiché aux appareils"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nome mostrato ai dispositivi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "デバイスに表示される名前"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nome mostrado aos dispositivos"
+          }
+        }
+      }
+    },
     "Name, Tailscale IP or Open0 link": {
       "localizations": {
         "de": {
@@ -12347,6 +14050,46 @@
         }
       }
     },
+    "Notifications": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mitteilungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Notificaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Notifications"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Notifiche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "通知"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Notificações"
+          }
+        }
+      }
+    },
     "Notify me about my Macs": {
       "localizations": {
         "de": {
@@ -12503,6 +14246,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ativado"
+          }
+        }
+      }
+    },
+    "On cellular data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bei Mobilfunk"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Con datos móviles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En données cellulaires"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Con dati cellulare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "モバイルデータ通信時"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Com dados celulares"
           }
         }
       }
@@ -14307,42 +16090,42 @@
         }
       }
     },
-    "Open0 keeps a record on this Mac of when devices connect, pair or are turned away. It stays on this Mac and is never sent anywhere.": {
+    "Open0 keeps a record on this Mac of when devices and AI apps connect, pair, act or are turned away. It stays on this Mac and is never sent anywhere.": {
       "localizations": {
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Open0 zeichnet auf diesem Mac auf, wann Geräte sich verbinden, koppeln oder abgewiesen werden. Diese Daten bleiben auf diesem Mac und werden niemals weitergegeben."
+            "state": "needs_review",
+            "value": "Open0 protokolliert auf diesem Mac, wann sich Geräte und KI-Apps verbinden, koppeln, handeln oder abgewiesen werden. Das Protokoll bleibt auf diesem Mac und wird nirgendwohin gesendet."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Open0 mantiene un registro en este Mac de cuándo los dispositivos se conectan, se enlazan o se rechazan. Permanece en este Mac y nunca se envía a ningún sitio."
+            "state": "needs_review",
+            "value": "Open0 guarda en este Mac un registro de cuándo los dispositivos y las apps de IA se conectan, se enlazan, actúan o son rechazados. Se queda en este Mac y nunca se envía a ningún sitio."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Open0 conserve un historique sur ce Mac des connexions, jumelages et refus d'appareils. Ces données restent sur ce Mac et ne sont jamais transmises."
+            "state": "needs_review",
+            "value": "Open0 enregistre sur ce Mac quand des appareils et des apps d’IA se connectent, se jumellent, agissent ou sont refusés. Ce journal reste sur ce Mac et n’est jamais envoyé ailleurs."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Open0 conserva un registro su questo Mac di quando i dispositivi si connettono, vengono abbinati o rifiutati. Rimane su questo Mac e non viene mai inviato altrove."
+            "state": "needs_review",
+            "value": "Open0 tiene su questo Mac un registro di quando dispositivi e app IA si connettono, si abbinano, agiscono o vengono respinti. Resta su questo Mac e non viene mai inviato altrove."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Open0は、デバイスの接続、ペアリング、または拒否の履歴をこのMacに保存します。このデータはMac内に保持され、外部に送信されることはありません。"
+            "state": "needs_review",
+            "value": "Open0は、デバイスやAIアプリが接続、ペアリング、操作した日時や拒否された日時をこのMacに記録します。記録はこのMacに残り、どこにも送信されません。"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "translated",
-            "value": "O Open0 mantém um registro neste Mac de quando dispositivos conectam, emparelham ou são rejeitados. Ele permanece neste Mac e nunca é enviado a lugar algum."
+            "state": "needs_review",
+            "value": "O Open0 mantém neste Mac um registro de quando dispositivos e apps de IA se conectam, emparelham, agem ou são recusados. Ele fica neste Mac e nunca é enviado a lugar algum."
           }
         }
       }
@@ -14783,6 +16566,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laranja"
+          }
+        }
+      }
+    },
+    "Other Macs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Andere Macs"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Otros Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autres Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Altri Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ほかのMac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Outros Macs"
           }
         }
       }
@@ -15347,42 +17170,42 @@
         }
       }
     },
-    "Phones that ask for access notices are told.": {
+    "Permissions": {
       "localizations": {
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Telefone, die Zugriffsbenachrichtigungen anfordern, werden informiert."
+            "state": "needs_review",
+            "value": "Berechtigungen"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Se avisa a los teléfonos que solicitan notificaciones de acceso."
+            "state": "needs_review",
+            "value": "Permisos"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Les téléphones demandant des notifications d'accès sont prévenus."
+            "state": "needs_review",
+            "value": "Autorisations"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "I telefoni che richiedono avvisi di accesso vengono informati."
+            "state": "needs_review",
+            "value": "Permessi"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "アクセス通知を要求するiPhoneには通知されます。"
+            "state": "needs_review",
+            "value": "権限"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Telefones que pedem avisos de acesso são notificados."
+            "state": "needs_review",
+            "value": "Permissões"
           }
         }
       }
@@ -16153,6 +17976,46 @@
         }
       }
     },
+    "Privacy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Datenschutz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Privacidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Confidentialité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "プライバシー"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Privacidade"
+          }
+        }
+      }
+    },
     "Privacy Policy": {
       "localizations": {
         "de": {
@@ -16397,37 +18260,37 @@
       "localizations": {
         "de": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "„Beenden“ hält es geschlossen; „Sofort beenden“ zählt als Absturz. Nach drei Abstürzen in zehn Minuten bleibt es geschlossen."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "Si sales, se mantendrá cerrado; forzar salida cuenta como un fallo. Tras tres fallos en diez minutos, se mantendrá cerrado."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "Le quitter le maintient fermé ; Forcer à quitter compte comme un plantage. Après trois plantages en dix minutes, il reste fermé."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "Uscire lo mantiene chiuso; l'Uscita forzata conta come un arresto anomalo. Dopo tre arresti anomali in dieci minuti, rimane chiuso."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "「終了」すると閉じたままになりますが、「強制終了」はクラッシュとしてカウントされます。10分間に3回クラッシュすると閉じたままになります。"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "Encerrar o mantém fechado; Forçar Encerrar conta como uma falha. Após três falhas em dez minutos, ele permanece fechado."
           }
         }
@@ -16673,46 +18536,6 @@
         }
       }
     },
-    "Reliability": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zuverlässigkeit"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiabilidad"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fiabilité"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Affidabilità"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "信頼性"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confiabilidade"
-          }
-        }
-      }
-    },
     "Remembers the last %lld things you copy, in the menu and in a session's toolbar, so you can put one back on the clipboard here and on a Mac you're connected to. Kept in memory only, never saved to disk, and passwords are skipped.": {
       "localizations": {
         "de": {
@@ -16953,6 +18776,46 @@
         }
       }
     },
+    "Remove All…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle entfernen …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eliminar todo…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tout supprimer…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rimuovi tutto…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "すべて削除…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remover Tudo…"
+          }
+        }
+      }
+    },
     "Remove Saved Password": {
       "localizations": {
         "de": {
@@ -17029,6 +18892,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remover Lista Sincronizada do iCloud…"
+          }
+        }
+      }
+    },
+    "Remove all paired devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle gekoppelten Geräte entfernen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Eliminar todos los dispositivos enlazados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer tous les appareils jumelés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rimuovi tutti i dispositivi abbinati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ペアリング済みのデバイスをすべて削除"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remover todos os dispositivos emparelhados"
+          }
+        }
+      }
+    },
+    "Remove all paired devices?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Alle gekoppelten Geräte entfernen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "¿Eliminar todos los dispositivos enlazados?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Supprimer tous les appareils jumelés ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rimuovere tutti i dispositivi abbinati?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ペアリング済みのデバイスをすべて削除しますか？"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Remover todos os dispositivos emparelhados?"
           }
         }
       }
@@ -17793,6 +19736,46 @@
         }
       }
     },
+    "Same as Wi-Fi": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wie im WLAN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Igual que con Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Comme en Wi-Fi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Come in Wi-Fi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wi-Fiと同じ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Igual ao Wi-Fi"
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "de": {
@@ -18153,6 +20136,46 @@
         }
       }
     },
+    "Saved Mac passwords": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gespeicherte Mac-Passwörter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Contraseñas de Mac guardadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mots de passe Mac enregistrés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Password Mac salvate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "保存したMacのパスワード"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Senhas de Mac salvas"
+          }
+        }
+      }
+    },
     "Saved logins": {
       "localizations": {
         "de": {
@@ -18429,6 +20452,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gravação de Tela"
+          }
+        }
+      }
+    },
+    "Screen Sharing": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bildschirmfreigabe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compartir pantalla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Partage d’écran"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Condivisione schermo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画面共有"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Compartilhamento de Tela"
           }
         }
       }
@@ -18793,6 +20856,46 @@
         }
       }
     },
+    "Security & Privacy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sicherheit & Datenschutz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seguridad y privacidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sécurité et confidentialité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sicurezza e privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "セキュリティとプライバシー"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Segurança e Privacidade"
+          }
+        }
+      }
+    },
     "See and control your Macs' screens": {
       "localizations": {
         "de": {
@@ -18829,6 +20932,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ver e controlar as telas dos seus Macs"
+          }
+        }
+      }
+    },
+    "Seeing the screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sieht den Bildschirm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Viendo la pantalla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Voit l’écran"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vede lo schermo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画面を表示中"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vendo a tela"
           }
         }
       }
@@ -19113,6 +21256,86 @@
         }
       }
     },
+    "Sessions": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sitzungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sesiones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sessions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sessioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "セッション"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sessões"
+          }
+        }
+      }
+    },
+    "Sessions on cellular data or a hotspot start at this quality, to use less data.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sitzungen über Mobilfunk oder einen Hotspot starten mit dieser Qualität, um weniger Daten zu verbrauchen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Las sesiones con datos móviles o un punto de acceso empiezan con esta calidad para usar menos datos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les sessions en données cellulaires ou via un partage de connexion démarrent avec cette qualité, pour consommer moins de données."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le sessioni con dati cellulare o un hotspot partono con questa qualità, per consumare meno dati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "モバイルデータ通信やインターネット共有でのセッションは、データ使用量を抑えるためこの画質で始まります。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sessões com dados celulares ou um hotspot começam nesta qualidade, para usar menos dados."
+          }
+        }
+      }
+    },
     "Set Up Rules…": {
       "localizations": {
         "de": {
@@ -19389,6 +21612,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compartilhar log"
+          }
+        }
+      }
+    },
+    "Sharp": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Scharf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nítida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nette"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nitida"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "高精細"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nítida"
           }
         }
       }
@@ -19953,6 +22216,46 @@
         }
       }
     },
+    "Show this iPhone's screen to someone on a Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Zeige den Bildschirm dieses iPhone jemandem an einem Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostrar la pantalla de este iPhone a alguien en un Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Montrer l’écran de cet iPhone à quelqu’un sur un Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostra lo schermo di questo iPhone a qualcuno su un Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このiPhoneの画面をMacの相手に見せる"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mostrar a tela deste iPhone para alguém em um Mac"
+          }
+        }
+      }
+    },
     "Show trackpad": {
       "localizations": {
         "de": {
@@ -20153,42 +22456,42 @@
         }
       }
     },
-    "Siri and widgets": {
+    "Siri, Widgets & Lock Screen": {
       "localizations": {
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Siri und Widgets"
+            "state": "needs_review",
+            "value": "Siri, Widgets & Sperrbildschirm"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Siri y widgets"
+            "state": "needs_review",
+            "value": "Siri, widgets y pantalla de bloqueo"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Siri et les widgets"
+            "state": "needs_review",
+            "value": "Siri, widgets et écran verrouillé"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Siri e widget"
+            "state": "needs_review",
+            "value": "Siri, widget e schermata di blocco"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Siriとウィジェット"
+            "state": "needs_review",
+            "value": "Siri、ウィジェット、ロック画面"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Siri e widgets"
+            "state": "needs_review",
+            "value": "Siri, Widgets e Tela de Bloqueio"
           }
         }
       }
@@ -20269,6 +22572,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conexão lenta. Diminuir a qualidade?"
+          }
+        }
+      }
+    },
+    "Smooth": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Flüssig"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fluida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fluide"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fluida"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "なめらか"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Fluida"
           }
         }
       }
@@ -20433,6 +22776,46 @@
         }
       }
     },
+    "Start with": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Starten mit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Empezar con"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Démarrer avec"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inizia con"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "開始時のモード"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Começar com"
+          }
+        }
+      }
+    },
     "Starting…": {
       "localizations": {
         "de": {
@@ -20469,6 +22852,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Iniciando…"
+          }
+        }
+      }
+    },
+    "Startup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Start"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inicio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Démarrage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Avvio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "起動"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inicialização"
           }
         }
       }
@@ -20669,6 +23092,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sugerir alterações"
+          }
+        }
+      }
+    },
+    "Suggest quality changes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Qualitätsänderungen vorschlagen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sugerir cambios de calidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suggérer des changements de qualité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suggerisci cambi di qualità"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画質の変更を提案"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sugerir mudanças de qualidade"
           }
         }
       }
@@ -20909,46 +23372,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tailcat"
-          }
-        }
-      }
-    },
-    "Tailcat (paired devices)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailcat (gekoppelte Geräte)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailcat (dispositivos enlazados)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailcat (appareils jumelés)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailcat (dispositivi abbinati)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailcat（ペアリング済みデバイス）"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tailcat (dispositivos emparelhados)"
           }
         }
       }
@@ -22353,6 +24776,46 @@
         }
       }
     },
+    "The default: 20 Mbps, 60 fps, up to 3024 px wide.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Der Standard: 20 Mbit/s, 60 fps, bis 3024 px breit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La predeterminada: 20 Mbps, 60 fps, hasta 3024 px de ancho."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Par défaut : 20 Mbit/s, 60 i/s, jusqu’à 3024 px de large."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quella predefinita: 20 Mbps, 60 fps, fino a 3024 px di larghezza."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "デフォルト：20 Mbps、60 fps、幅最大3024 px。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O padrão: 20 Mbps, 60 fps, até 3024 px de largura."
+          }
+        }
+      }
+    },
     "The demo Mac doesn't keep files. A real Mac saves them in Downloads.": {
       "localizations": {
         "de": {
@@ -22715,6 +25178,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "A senha salva foi removida porque %@ mudou neste dispositivo. Salve-a novamente."
+          }
+        }
+      }
+    },
+    "The screen picker didn't open: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Die Bildschirmauswahl hat sich nicht geöffnet: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El selector de pantalla no se abrió: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le sélecteur d’écran ne s’est pas ouvert : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il selettore dello schermo non si è aperto: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "画面の選択画面が開きませんでした：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O seletor de tela não abriu: %@"
           }
         }
       }
@@ -24079,6 +26582,46 @@
         }
       }
     },
+    "Try a demo terminal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Demo-Terminal ausprobieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Probar un terminal de demostración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Essayer un terminal de démo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Prova un terminale demo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "デモのターミナルを試す"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Experimentar um terminal de demonstração"
+          }
+        }
+      }
+    },
     "Turn on Tailscale on this device (same tailnet as the Mac), then try again.": {
       "localizations": {
         "de": {
@@ -24879,42 +27422,42 @@
         }
       }
     },
-    "Version": {
+    "Version %@": {
       "localizations": {
         "de": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Version"
+            "state": "needs_review",
+            "value": "Version %@"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Versión"
+            "state": "needs_review",
+            "value": "Versión %@"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Version"
+            "state": "needs_review",
+            "value": "Version %@"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Versione"
+            "state": "needs_review",
+            "value": "Versione %@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "バージョン"
+            "state": "needs_review",
+            "value": "バージョン %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Versão"
+            "state": "needs_review",
+            "value": "Versão %@"
           }
         }
       }
@@ -25081,6 +27624,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aguardando que permitam…"
+          }
+        }
+      }
+    },
+    "Waiting: a device is connected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Wartet: Ein Gerät ist verbunden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En espera: hay un dispositivo conectado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "En attente : un appareil est connecté"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "In attesa: un dispositivo è connesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "待機中：デバイスが接続されています"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aguardando: um dispositivo está conectado"
           }
         }
       }
@@ -25725,6 +28308,46 @@
         }
       }
     },
+    "Your iPhone, iPad and other Macs show this name. Leave it empty to use this Mac's own name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dein iPhone, iPad und andere Macs zeigen diesen Namen. Lass das Feld leer, um den Namen dieses Macs zu verwenden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu iPhone, iPad y otros Mac muestran este nombre. Déjalo vacío para usar el nombre de este Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre iPhone, iPad et vos autres Mac affichent ce nom. Laissez vide pour utiliser le nom de ce Mac."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhone, iPad e gli altri Mac mostrano questo nome. Lascia vuoto per usare il nome di questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhone、iPad、ほかのMacにはこの名前が表示されます。空欄にするとこのMacの名前を使います。"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seu iPhone, iPad e outros Macs mostram este nome. Deixe vazio para usar o nome deste Mac."
+          }
+        }
+      }
+    },
     "Your name, shown on their iPhone": {
       "localizations": {
         "de": {
@@ -26365,6 +28988,132 @@
         }
       }
     },
+    "iOS stopped the capture: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS hat die Aufnahme gestoppt: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS detuvo la captura: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS a arrêté la capture : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOS ha interrotto la registrazione: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iOSがキャプチャを停止しました：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "O iOS interrompeu a captura: %@"
+          }
+        }
+      }
+    },
+    "iPhone Duo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhone Duo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhone Duo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhone Duo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhone Duo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhone Duo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "iPhone Duo"
+          }
+        }
+      }
+    },
+    "let %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "let %1$@ %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ erlauben: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "permitir a %@ %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "laisser %@ %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "consenti a %@ di %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@に許可：%@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "permitir que %@ possa %@"
+          }
+        }
+      }
+    },
     "let %@ open a terminal": {
       "localizations": {
         "de": {
@@ -26405,6 +29154,46 @@
         }
       }
     },
+    "let AI apps use this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "KI-Apps diesen Mac nutzen lassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "permitir que las apps de IA usen este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "laisser les apps d’IA utiliser ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "consenti alle app IA di usare questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "AIアプリにこのMacの使用を許可"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "permitir que apps de IA usem este Mac"
+          }
+        }
+      }
+    },
     "log in to %@": {
       "localizations": {
         "de": {
@@ -26441,6 +29230,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "iniciar sessão em %@"
+          }
+        }
+      }
+    },
+    "macOS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "macOS"
           }
         }
       }
@@ -26521,6 +29350,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "porthole://pair?…"
+          }
+        }
+      }
+    },
+    "read and write this Mac's clipboard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "die Zwischenablage dieses Macs lesen und schreiben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "leer y escribir el portapapeles de este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "lire et écrire le presse-papiers de ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "leggere e scrivere gli appunti di questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMacのクリップボードの読み書き"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ler e escrever na área de transferência deste Mac"
+          }
+        }
+      }
+    },
+    "see this Mac's screen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "den Bildschirm dieses Macs sehen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ver la pantalla de este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "voir l’écran de ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "vedere lo schermo di questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMacの画面の表示"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ver a tela deste Mac"
           }
         }
       }
@@ -26721,6 +29630,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "ativar o Tailcat"
+          }
+        }
+      }
+    },
+    "use this Mac's mouse and keyboard": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Maus und Tastatur dieses Macs benutzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "usar el ratón y el teclado de este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "utiliser la souris et le clavier de ce Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "usare mouse e tastiera di questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このMacのマウスとキーボードの使用"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "usar o mouse e o teclado deste Mac"
           }
         }
       }

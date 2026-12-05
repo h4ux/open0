@@ -237,6 +237,12 @@ final class HostModel: ObservableObject {
         refresh()
     }
 
+    /// Every paired device. Each needs a new code to connect again.
+    func revokeAll() async {
+        for d in snapshot?.devices ?? [] { await server?.revoke(deviceID: d.id) }
+        refresh()
+    }
+
     func removeSavedLogins() {
         server?.removeSavedLogins()
         refresh()
