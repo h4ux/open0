@@ -213,9 +213,9 @@ Text follows the apps' style: short, plain, the Mac's name in bold.
 The Watch never checks Premium. Every Watch feature in this plan works for everyone: approvals, Stop, the kill switch,
 who is connected, complications and widgets, job-finished alerts, named actions and Lock. Nothing is sold on the Watch.
 
-The Watch still needs a Mac added in the iPhone app, and adding a Mac on the iPhone needs Premium in the App Store app
-today. Whether a free iPhone may add a Mac for Watch use (approvals and the other Watch features, but no screen or
-terminal) is the one question left (section 6). Builds from source have everything, as today.
+The Watch works with the Macs added in the iPhone app, and adding a Mac on the iPhone stays Premium (owner's
+decision, Dec 5, 2026): there is no "Watch only" way to add a Mac. So in practice the Watch is for people with Premium
+on the iPhone, at no extra cost. The Mac prompt still works for everyone. Builds from source have everything, as today.
 
 **Target and IDs:**
 
@@ -280,11 +280,9 @@ Decided by the owner, Dec 5, 2026:
 5. ~~What a Watch may allow by default~~: Everything; the Mac can narrow it to Deny and Stop only.
 6. ~~Minimum watchOS~~: watchOS 11.
 
-Still open:
+7. ~~May a free iPhone add a Mac for Watch use only?~~: no. Adding a Mac needs Premium, as today.
 
-7. **A free iPhone and the Watch.** Adding a Mac on the iPhone needs Premium today. May a free iPhone add a Mac for
-   Watch use only (no screen or terminal), so a free Watch has something to approve? Recommendation: yes; without it,
-   "free with every feature" only helps people who already have Premium.
+All decisions are made; the plan is ready to build once the owner approves this PR (after #35 Part 2).
 
 ## Sources
 
