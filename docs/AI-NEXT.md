@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # AI connector, next: see less, and your phone in the loop
 
-Status: **draft for the owner's review**, Dec 4, 2026. Builds on [AI-CONNECTOR.md](AI-CONNECTOR.md) (shipped in #19:
+Status: **decisions made, awaiting approval**, Dec 5, 2026. Builds on [AI-CONNECTOR.md](AI-CONNECTOR.md) (shipped in #19:
 See and Control over a local MCP socket). Two parts that can ship apart:
 
 1. **Elements first:** Claude reads what is on screen as text and acts on named controls, so most steps need no
@@ -79,8 +79,9 @@ screenshot-only (the 0.5 tool set) and elements-first. Same harness, same Mac, s
   10. In Mail (offline account), draft a reply to a fixture message without sending it.
 - **Measured:** success (checked by a script, not by the model), input and output tokens, wall time, number of tool
   calls, number of screenshots. Raw JSON results are published with the summary.
-- **Published as:** a page on open0.dev and a post with the table, the script and how to rerun it. The headline uses the
-  measured median, whatever it is.
+- **Published as:** both (owner's decision, Dec 5, 2026). A page on open0.dev holds the table, the script, the raw
+  results and how to rerun it, updated each release. A post (Show HN, X) carries the headline and links to the page.
+  The headline uses the measured median, whatever it is.
 
 ### Effort
 
@@ -181,7 +182,9 @@ translations (2 days).
 1. ~~View-only sessions don't pause the AI~~: decided yes, Dec 5, 2026.
 2. ~~Sensitive-button approvals: on by default, or opt-in?~~: decided on by default, Dec 5, 2026.
 3. ~~Approval thumbnails: allowed at all, and on by default?~~: decided allowed, opt-in, Dec 5, 2026.
-4. Benchmark publishing: results page on open0.dev, a blog post, or both.
+4. ~~Benchmark publishing: results page on open0.dev, a blog post, or both.~~: decided both, Dec 5, 2026.
+
+All four are decided; the plan is ready to build once the owner approves this PR.
 
 ## Sources
 
