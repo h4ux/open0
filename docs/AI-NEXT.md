@@ -95,9 +95,10 @@ About 1.5 weeks: `elements`/`press`/`set_value` and the pruning (4–5 days, mos
   also as a notification on phones the person chose. Either answer wins; the other closes.
 - **"Are you sure?" from Claude.** A new tool, `ask_person`, lets Claude ask before an irreversible step ("Send this
   email to 3 people?"). It shows on the Mac and on the chosen phones, and returns yes, no or no answer after a timeout.
-- **Sensitive buttons.** Optional: when Claude presses or clicks an element whose label is Send, Buy, Pay, Delete, Submit
-  or the like (a short, editable list), Open0 asks the person first, whatever Claude asked. This is Open0's check, not
-  the model's.
+- **Sensitive buttons.** On by default: when Claude presses or clicks an element whose label is Send, Buy, Pay, Delete,
+  Submit or the like (a short, editable list), Open0 asks the person first, whatever Claude asked. This is Open0's check,
+  not the model's. It works without a phone too (the prompt shows on the Mac), and Settings › AI can turn it off.
+  Owner's decision, Dec 5, 2026.
 - **Live Activity.** While an AI app is connected, the phone's Lock Screen and Dynamic Island show "Claude on <Mac>":
   working, waiting for you, or done, with a Stop button.
 - **Watch.** Tapping the Live Activity opens a view-only screen session of that Mac.
@@ -176,7 +177,7 @@ translations (2 days).
 ## Open decisions (owner)
 
 1. ~~View-only sessions don't pause the AI~~: decided yes, Dec 5, 2026.
-2. Sensitive-button approvals: on by default, or opt-in?
+2. ~~Sensitive-button approvals: on by default, or opt-in?~~: decided on by default, Dec 5, 2026.
 3. Approval thumbnails: allowed at all, and on by default?
 4. Benchmark publishing: results page on open0.dev, a blog post, or both.
 
